@@ -257,10 +257,11 @@ let CARDO=0;function cardShow(){/* 카드 세 장: 누르면 그 강화가 이 �
  el.querySelectorAll('.cd').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=L[+b.dataset.i];Q.cardPick(c);sfx('up');b.classList.add('pk');el.classList.add('done');setTimeout(()=>{el.hidden=true;el.classList.remove('done');CARDO=0;TUTP=0;tipK='';hud(1)},380)})}
 /* ───── 자동 업데이트: 30초마다 version.json을 보고, 새 버전이면 마당에선 바로 새로고침, 전투 중엔 작은 단추 ───── */
 let NEWV=0,nvT=0;const myVer=()=>{const e=$('ver');return e?e.textContent.trim():''};
-function nvCheck(){if(!/^https?:/.test(location.protocol))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&myVer()&&j.v!==myVer())NEWV=1}).catch(()=>{})}
+function nvCheck(){if(!/^https?:/.test(location.protocol))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&myVer()&&j.v!==myVer()){NEWV=1;nvMaybe()}}).catch(()=>{})}
+function nvMaybe(){/* 마당이고 대화·연출·안내·창이 없으면 바로 새 버전으로 */if(NEWV&&HUBON&&!STY&&!CUT&&!TUTS&&!open)nvGo()}
 function nvGo(){try{save()}catch{}location.reload()}
-function nvTick(dt){if((nvT-=dt)<=0){nvT=30;nvCheck()}if(!NEWV)return;if(HUBON&&!STY&&!CUT&&!TUTS&&!open){nvGo();return}let b=$('newv');if(!b){b=document.createElement('button');b.id='newv';b.textContent='새 버전 ↻';b.onclick=e=>{e.stopPropagation();nvGo()};document.body.appendChild(b)}b.hidden=!!(STY||CUT)}
-setTimeout(nvCheck,4000);
+function nvTick(dt){if(!NEWV)return;nvMaybe();let b=$('newv');if(!b){b=document.createElement('button');b.id='newv';b.textContent='새 버전 ↻';b.onclick=e=>{e.stopPropagation();nvGo()};document.body.appendChild(b)}b.hidden=!!(STY||CUT)}
+setTimeout(nvCheck,4000);setInterval(nvCheck,30000)/* 화면 그리기가 멈춰 있어도(앱이 뒤에 있어도) 확인 */;document.addEventListener('visibilitychange',()=>{if(!document.hidden)nvCheck()})/* 앱으로 돌아오면 바로 확인 */;
 function tutTick(){nvTick(1/60);cardTick();if(TUTS){const s=TUTS.L[TUTS.i];if(s&&s.src)TSRC=s.src()}cutHide();bubTick();cutMaskTick();{/* 대화·연출 중엔 화면 UI를 모두 숨긴다 */const st=$('story'),on=!!(CUT||(st&&!st.hidden));if(document.body.classList.contains('cin')!=on)document.body.classList.toggle('cin',on)}const el=$('tut');if(!TUTS||!el)return;const s=TUTS.L[TUTS.i];if(s.until&&s.until()){tutNext();return}TUTP=s.run?0:1;
  const hl=el.querySelector('.hl'),ar=el.querySelector('.ar'),tb=el.querySelector('.tb'),R2=s.r||30;let H=null,A=null,ang=0;
  if(s.drag){/* 끌어다 놓기: 감싸는 상자 없이, 화살표만 출발에서 도착으로 미끄러진다 (도착 자리는 맵에서 금빛) */const d=s.drag();if(d){const[a,b]=d;const q=((performance.now()-TUTS.t0)/1300)%1,k=Math.min(1,q/.75),e=k*k*(3-2*k);A=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI-90;ar.style.opacity=q>.85?0:1}}
