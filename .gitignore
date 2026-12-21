@@ -3,3 +3,5 @@ dist/
 main.js
 o.js
 *.zip
+android/
+suhosin.apk

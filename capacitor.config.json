@@ -1,0 +1,12 @@
+{
+  "appId": "kr.jcompany.suhosin",
+  "appName": "수호신 디펜스",
+  "webDir": "dist",
+  "server": {
+    "url": "https://suhosin-defense.vercel.app",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}
