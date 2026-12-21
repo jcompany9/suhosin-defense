@@ -294,8 +294,8 @@ async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당
 function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 능력치 하나씩 → Lv5 스킬 → 닫기 */const f=STF();f.t11b=1;sfx('up');const SK='#sheet ',sv=n=>ept(SK+'.sst .sv:nth-child('+n+')');
  tutRun([{t:'레벨 업! 토끼를 눌러 봐.',at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
   {t:'정보 보기',at:ept('#utip [data-a=uinfo]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !!e&&!!e.offsetParent}},
-  {t:'레벨 · 적을 잡으면 올라',at:ept(SK+'.lvt'),tap:1},{t:'공격력 · 한 발의 세기, (+)는 다음 레벨',at:sv(1),tap:1},{t:'공격속도 · 1초에 쏘는 횟수',at:sv(2),tap:1},{t:'사거리 · 화살이 닿는 거리',at:sv(3),tap:1},
-  {t:'Lv5에 배우는 스킬 · 쿨타임이 차면 자동',at:ept(SK+'[data-a=sknode][data-v="3|u|0"]'),tap:1},
+  {t:'정보창을 열어서 지신의 정보를 보여줍니다.',at:ept(SK+'.sst'),tap:1},{t:'스킬 장착칸입니다. 장착한 스킬을 전투에서 씁니다.',at:ept(SK+'.eqw'),tap:1},
+  {t:'Lv5가 되면 스킬을 배웁니다.',at:ept(SK+'[data-a=sknode][data-v="3|u|0"]'),tap:1},
   {t:'닫기',at:ept(SK+'[data-a=close]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !e||!e.offsetParent}}])}
 async function cut12(u){/* 1-2 첫 장면: 새 길에서 도깨비불이 올라가는 걸 보여 준다 */const f=STF();f.c1w2=1;f.c1w=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);
  await say('c1w1');STY=0;await wait(3000);STY=1;if(!CUTSKIP)Q.FX.on('roadhint',{});await say('c1w4');await say('c1w5');showU(u);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
