@@ -304,12 +304,12 @@ async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당
  const bs=bestSeat(u,s0);f.s0=s0;tutRun([{t:'지신을 끌어 자리를 이동합니다.',on:()=>{TMV='drag'},off:()=>{TMV=null},seat:bs,src:()=>u.s,drag:()=>{const a=wpt(u.x,u.y,16),q=Q.seats()[bs];const b=q&&wpt(q[0],q[1],0);return a&&b?[a,b]:null},until:()=>u.s==bs},
     {t:'지신의 공격 사거리를 확인 합니다.',on:()=>{fsel=null}/* 앞에서 눌러 둔 선택은 지움 */,at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
     {t:'원 안에 들어온 적을 공격합니다.',on:()=>{fsel=u},at:()=>wpt(u.x,u.y,0),r:()=>{const a=wpt(u.x,u.y,0),b=wpt(u.x+Q.rng(u),u.y,0);return a&&b?Math.abs(b[0]-a[0]):60}/* 사거리 원 크기 그대로 */,tap:1}],()=>{f.t11a=1})}
-function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 능력치 하나씩 → Lv5 스킬 → 닫기 */const f=STF();f.t11b=1;sfx('up');const SK='#sheet ',sv=n=>ept(SK+'.sst .sv:nth-child('+n+')');
+function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 능력치 하나씩 → Lv5 스킬 → 닫기 */const f=STF();f.t11bOn=1/* 끝까지 봐야 t11b (중간에 새로고침되면 다시) */;const SK='#sheet ',sv=n=>ept(SK+'.sst .sv:nth-child('+n+')');
  tutRun([{t:'레벨 업! 토끼를 눌러 봐.',on:()=>{fsel=null},at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
   {t:'정보 보기',at:ept('#utip [data-a=uinfo]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !!e&&!!e.offsetParent}},
   {t:'지신의 능력치를 보여줍니다.',at:ept(SK+'.sst'),tap:1},{t:'스킬은 최대 2개까지 장착이 가능합니다.',at:ept(SK+'.eqw'),tap:1},
   {t:'지신의 스킬을 보여줍니다.',at:ept(SK+'.sks'),tap:1},{t:'두루마리를 이용하여 스킬을 해금하거나 업그레이드 할 수 있습니다.',at:ept(SK+'.lvu'),tap:1},
-  {t:'정보창을 닫습니다.',at:ept(SK+'[data-a=close]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !e||!e.offsetParent}}])}
+  {t:'정보창을 닫습니다.',at:ept(SK+'[data-a=close]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !e||!e.offsetParent}}],()=>{STF().t11b=1})}
 async function cut12(u){/* 1-2 첫 장면: 새 길에서 도깨비불이 올라가는 걸 보여 준다 */const f=STF();f.c1w2=1;f.c1w=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);
  await say('c1w1');STY=0;await wait(3000);STY=1;if(!CUTSKIP)Q.FX.on('roadhint',{});await say('c1w4');await say('c1w5');showU(u);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 function tut12(u){/* Lv5: 필살기가 열리고 쿨타임이 돌면 저절로 나간다 */const f=STF();f.t12=1;
@@ -321,7 +321,7 @@ function storyTick(){/* 이야기 장면을 띄울 때인지 본다 (1장 춘화
  if(st==1&&!f.c1o&&rb){cut11(rb);return}/* 1-1 첫 장면: 토끼 없이 대사 → 도깨비불 → 토끼 등장 */
  if(st==1&&f.t11a&&!f.t11c&&rb&&B.en<B.enm){/* 도깨비불이 당근밭을 때리기 시작: 토끼를 다시 위(당근밭 옆)로 */f.t11c=1;const end=Q.P().PT[Q.P().PT.length-1];let s1=-1,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-end[0],z-end[1]);if(d<m&&!Q.placed().some(x2=>x2!=rb&&x2.s==i)){m=d;s1=i}}f.t11cT=B.t;if(s1>=0&&rb.s!=s1){/* 두 번째 옮기기는 누르기로: 지신 누르기 → 자리 누르기 */const sp=()=>{const q=Q.seats()[s1];return q?wpt(q[0],q[1],0):null};tutRun([{t:'지신을 한번 클릭 후 이동하려는 자리를 클릭합니다.',on:()=>{fsel=null;TMV='tap'},seat:s1,src:()=>rb.s,at:()=>wpt(rb.x,rb.y,26),r:34,until:()=>fsel==rb},{t:'지신을 한번 클릭 후 이동하려는 자리를 클릭합니다.',on:()=>{fsel=rb;TMV='tap'},off:()=>{TMV=null},seat:s1,src:()=>rb.s,at:sp,r:30,until:()=>rb.s==s1}]);return}}
  if(st==1&&f.t11a&&!f.t11c&&B.h>=6){f.t11c=1;f.t11cT=B.t}/* 끝내 당근밭이 안 맞으면 그냥 넘어감 */
- if(st==1&&f.c1o&&f.t11c&&!f.t11b&&rb&&S.lv[3]>(f.lv0||0)&&B.t-(f.t11cT||0)>4){tut11b(rb);return}/* 수호물 보호 자리 이동 안내가 끝나고 조금 뒤 *//* 첫 레벨업: 레벨업·캐릭터 누르기·스킬 보기 안내 */
+ if(st==1&&f.t11c&&(f.t11cT||0)>B.t)f.t11cT=B.t/* 새로고침 뒤 시간 다시 맞춤 */;if(st==1&&f.c1o&&f.t11c&&!f.t11b&&rb&&S.lv[3]<=(f.lv0||0)&&B.t-(f.t11cT||0)>8)lvTo(3,(f.lv0||0)+1)/* 그때까지 레벨업이 없으면 한 번 올려 준다 */;if(st<=4&&f.c1o&&(st>1||f.t11c)&&!f.t11b&&rb&&S.lv[3]>(f.lv0||0)&&(st>1||B.t-(f.t11cT||0)>4)){tut11b(rb);return}/* 1-1에서 놓쳤으면 다음 판에서라도 *//* 수호물 보호 자리 이동 안내가 끝나고 조금 뒤 *//* 첫 레벨업: 레벨업·캐릭터 누르기·스킬 보기 안내 */
  if(st==2&&!f.c1w2&&rb){cut12(rb);return}/* 1-2 첫 장면: 길목 */
  if(st>=2&&st<=4&&rb&&B.h>=8&&S.lv[3]<Q.UNLOCK)lvTo(3,Q.UNLOCK)/* 혹시 1-2가 끝나 가는데 Lv5가 안 됐으면 채워 준다 */;
  if(st>=2&&st<=4&&!f.t12&&rb&&S.lv[3]>=Q.UNLOCK){tut12(rb);return}/* Lv5: 필살기 자동 안내 */
