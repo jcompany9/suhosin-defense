@@ -1,0 +1,12 @@
+{
+ "name": "suhosin-defense",
+ "private": true,
+ "scripts": {
+  "build": "node build.mjs",
+  "sim": "node sim6.mjs 1"
+ },
+ "devDependencies": {
+  "esbuild": "^0.24.0"
+ },
+ "type": "module"
+}

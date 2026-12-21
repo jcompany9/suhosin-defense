@@ -1,0 +1,6 @@
+["document.querySelector('#go').click();await wait(500);const Q=__g.Q,S=Q.S;S.m.pick=[0,3,1,5];S.sh=4;S.m.map=0;Q.MS().st=20;__g.setMap();Q.idleUnits();for(let n=0;n<30*25;n++)__g.tick(1/30);for(let n=0;n<10;n++)__g.draw(1/30);__g.hud(1);await wait(200);const p=Q.P();return 'ch1 W'+p.W+' H'+p.H+' TW'+p.G.TW+' R'+p.R.length+' spd'+p.R.map(r=>r.SPD.toFixed(2))+' cam'+__g.cam.slice(5,10)",
+ "const Q=__g.Q,S=Q.S;S.m.map=1;Q.MS().st=20;__g.setMap();Q.idleUnits();for(let n=0;n<30*25;n++)__g.tick(1/30);for(let n=0;n<10;n++)__g.draw(1/30);__g.hud(1);await wait(200);const p=Q.P();return 'ch2 W'+p.W+' H'+p.H+' cells'+JSON.stringify(p.G.cells)+' cam'+__g.cam.slice(5,10)",
+ "__g.pageTo(0,1);for(let n=0;n<30;n++)__g.draw(1/30);return 'ch2 page1 '+__g.cam.slice(5,7)",
+ "__g.pageTo(0,2);for(let n=0;n<30;n++)__g.draw(1/30);return 'ch2 page2 '+__g.cam.slice(5,7)",
+ "const Q=__g.Q,S=Q.S;S.m.map=2;Q.MS().st=17;__g.setMap();Q.idleUnits();for(let n=0;n<30*25;n++)__g.tick(1/30);for(let n=0;n<10;n++)__g.draw(1/30);__g.hud(1);await wait(200);const p=Q.P();return 'ch3 W'+p.W+' H'+p.H+' cells'+JSON.stringify(p.G.cells)+' st'+p.G.st",
+ "__g.pageTo(0,1);for(let n=0;n<30;n++)__g.draw(1/30);return 'ch3 p01'"]
