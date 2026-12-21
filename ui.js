@@ -314,7 +314,7 @@ function storyTick(){/* 이야기 장면을 띄울 때인지 본다 (1장 춘화
  if(ch!=0||!B||B.over)return;
  if(CUT||TUTS)return/* 연출·안내 중 */;const rb=Q.placed().find(x=>x.t==3);
  if(st==1&&!f.c1o&&rb){cut11(rb);return}/* 1-1 첫 장면: 토끼 없이 대사 → 도깨비불 → 토끼 등장 */
- if(st==1&&f.t11a&&!f.t11c&&rb&&B.en<B.enm){/* 도깨비불이 당근밭을 때리기 시작: 토끼를 다시 위(당근밭 옆)로 */f.t11c=1;const end=Q.P().PT[Q.P().PT.length-1];let s1=-1,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-end[0],z-end[1]);if(d<m&&!Q.placed().some(x2=>x2!=rb&&x2.s==i)){m=d;s1=i}}if(s1>=0&&rb.s!=s1){tutRun([{t:'당근밭이 공격받아! 다시 위로 옮겨!',seat:s1,src:()=>rb.s,drag:()=>{const a=wpt(rb.x,rb.y,16),q=Q.seats()[s1];const b=q&&wpt(q[0],q[1],0);return a&&b?[a,b]:null},until:()=>rb.s==s1}]);return}}
+ if(st==1&&f.t11a&&!f.t11c&&rb&&B.en<B.enm){/* 도깨비불이 당근밭을 때리기 시작: 토끼를 다시 위(당근밭 옆)로 */f.t11c=1;const end=Q.P().PT[Q.P().PT.length-1];let s1=-1,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-end[0],z-end[1]);if(d<m&&!Q.placed().some(x2=>x2!=rb&&x2.s==i)){m=d;s1=i}}if(s1>=0&&rb.s!=s1){tutRun([{t:'수호물을 보호하기 위해 지신의 자리를 이동합니다.',seat:s1,src:()=>rb.s,drag:()=>{const a=wpt(rb.x,rb.y,16),q=Q.seats()[s1];const b=q&&wpt(q[0],q[1],0);return a&&b?[a,b]:null},until:()=>rb.s==s1}]);return}}
  if(st==1&&f.c1o&&!f.t11b&&rb&&S.lv[3]>(f.lv0||0)){tut11b(rb);return}/* 첫 레벨업: 레벨업·캐릭터 누르기·스킬 보기 안내 */
  if(st==2&&!f.c1w2&&rb){cut12(rb);return}/* 1-2 첫 장면: 길목 */
  if(st>=2&&st<=4&&rb&&B.h>=8&&S.lv[3]<Q.UNLOCK)lvTo(3,Q.UNLOCK)/* 혹시 1-2가 끝나 가는데 Lv5가 안 됐으면 채워 준다 */;
