@@ -419,6 +419,18 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #ydms .mskw{display:flex;flex-direction:column;align-items:center;gap:2px;width:52px}
 #ydms .mskw em{font:10px/12px G11B,G11;font-style:normal;color:#ffe9b0;white-space:nowrap;min-height:12px}
 #ydms .msg{grid-template-columns:auto auto}
+/* 마당 미니 정보창 새 모양: 왼쪽 얼굴·이름·Lv | 가운데 능력치 | 오른쪽 장착 스킬 */
+#ydms{display:flex!important;align-items:stretch;gap:0;padding:8px 6px;background:#1e150c;border:0;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #c8a060,inset 0 0 0 4px #0b0805,0 4px 0 2px #0008;border-radius:3px}
+#ydms .mc1,#ydms .mc2,#ydms .mc3{display:flex;align-items:center;justify-content:center;padding:0 6px}
+#ydms .mc1{flex-direction:column;width:86px;gap:1px;border-right:1px solid #c8a06055}
+#ydms .mc1 img{width:36px;height:36px;image-rendering:pixelated}
+#ydms .mc1 b{font:15px/17px G11B,G11;color:#fff4d8;text-shadow:1px 0 #0b0805,-1px 0 #0b0805,0 1px #0b0805,0 -1px #0b0805}
+#ydms .mc1 small{font:12px/14px G11B,G11;color:#ffd070}
+#ydms .mc2{flex:1;display:grid;grid-template-columns:auto auto;align-content:center;column-gap:8px;row-gap:3px;font:12px/15px G11B,G11;border-right:1px solid #c8a06055;margin:0}
+#ydms .mc3{gap:6px;width:118px}
+#ydgo{background:#c0392b;border:0;box-shadow:0 0 0 2px #3a1608,inset 0 0 0 2px #ffb070,inset 0 -5px 0 #8a2418,0 4px 0 2px #0008;border-radius:3px}
+#ydgo:active{transform:translateY(2px)}
+#ydgn{left:0!important;right:0!important;top:50%!important;transform:translateY(-50%);font-size:19px!important;letter-spacing:2px}
 
 .lki{width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;display:inline-block}/* 자물쇠 */
 #sheet .nd.lk{filter:none!important;opacity:1!important;position:relative}#sheet .nd.lk>img:not(.lki){filter:grayscale(1) brightness(.45)}#sheet .nd.lk u{opacity:.5}#sheet .nd .lki.on{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:20px;height:20px;filter:none}
