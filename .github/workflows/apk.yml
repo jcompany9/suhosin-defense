@@ -29,7 +29,7 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<activity#<activity android:screenOrientation="portrait"#' $M
           cp app/MainActivity.java android/app/src/main/java/kr/jcompany/suhosin/MainActivity.java
-      - name: APK 만들기 (같은 서명 열쇠로: 위에 덮어 설치 가능)
+      - name: "APK 만들기 (같은 서명 열쇠로 위에 덮어 설치 가능)"
         run: |
           mkdir -p ~/.android && cp app/test.keystore ~/.android/debug.keystore
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
