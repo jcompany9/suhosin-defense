@@ -444,17 +444,17 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #sglv.on{animation:sglv 1.6s ease-out}
 @keyframes sglv{0%{opacity:0;margin-top:4px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-6px}}
 #hgb{position:relative;width:56px;height:7px;background:#0a1620;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 1px #2a4a60;border-radius:2px;overflow:hidden}#hgb i{display:block;height:100%;width:0;background:linear-gradient(#bfe6ff,#3a90e8);transition:width .25s}#hgb.full i{background:linear-gradient(#fff,#8ad8ff);animation:hgf .5s infinite}@keyframes hgf{50%{filter:brightness(1.5)}}#cards{position:fixed;inset:0;z-index:75;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#cards .ct{color:#bfe6ff;font-size:17px;font-weight:700;text-shadow:0 2px 0 #000}#cards .cw{display:flex;gap:8px;padding:0 8px}#cards .cd{width:112px;min-height:168px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;background:#1e150c;color:#ffe8b8;border:0;box-shadow:0 0 0 3px #0b0805,inset 0 0 0 2px #c8a060,0 6px 0 2px #0008;border-radius:3px;animation:cdin .3s ease-out backwards}#cards .cd img{width:48px;height:48px;image-rendering:pixelated}#cards .cd .hl{font-style:normal;font-size:34px;color:#ff6a7a;line-height:48px}#cards .cd b{font-size:13px;color:#c8a060}#cards .cd em{font-style:normal;font-size:15px;font-weight:700;color:#fff}#cards .cd small{font-size:12px;line-height:1.35;color:#e8d8b8;text-align:center}#cards .cd u{text-decoration:none;font-size:11px;color:#8ad8ff;margin-top:auto}#cards .cd:active{transform:scale(.96)}#cards.done .cd:not(.pk){opacity:.25;transition:opacity .2s}#cards .cd.pk{box-shadow:0 0 0 3px #0b0805,inset 0 0 0 2px #fff,0 0 18px 4px #8ad8ff}@keyframes cdin{from{transform:translateY(24px) scale(.9);opacity:0}}#chti{position:fixed;left:0;right:0;top:40%;z-index:61;text-align:center;color:#f4e6c0;pointer-events:none;opacity:0;text-shadow:0 2px 0 #000}#chti small{display:block;font-size:15px;letter-spacing:6px;color:#c8a060}#chti b{display:block;font-size:34px;letter-spacing:10px;margin-top:6px}#chti.on{animation:chti 3.2s ease-in-out forwards}
-/* 1-2 첫 장면: 어둠 속 도깨비불 행렬과 놀란 토끼 */
+/* 1-2 첫 장면: 어둠 속 도깨비불이 하나, 또 여럿 팍팍 → 토끼 */
 #c12o{position:fixed;inset:0;z-index:58;background:#05070a;display:none;pointer-events:none;overflow:hidden}
-#c12o.on{display:block;animation:c12in .6s ease-out}
-#c12o.out{animation:c12out 1s ease-in forwards}
-#c12o .row{position:absolute;left:0;right:0;top:58%;height:48px}
-#c12o .row i{position:absolute;left:-40px;width:36px;height:36px;image-rendering:pixelated;background-repeat:no-repeat;animation:c12w 5s linear infinite,c12f 1.6s steps(8) infinite}
-@keyframes c12w{from{left:-40px}to{left:100%}}
+#c12o.on{display:block;animation:c12in .8s ease-out}
+#c12o.out{animation:c12out 1.4s ease-in forwards}
+#c12o .wp{display:block;background-color:transparent;box-shadow:none;border:0;position:absolute;left:50%;top:44%;width:36px;height:36px;image-rendering:pixelated;background-repeat:no-repeat;opacity:0;animation:c12f 1.6s steps(8) infinite}
+#c12o .wp.pp{animation:c12f 1.6s steps(8) infinite,c12p .32s cubic-bezier(.2,1.8,.4,1) forwards}
+#c12o .rbc{position:absolute;left:50%;top:calc(44% + 40px);transform:translate(-50%,8px);image-rendering:pixelated;opacity:0;z-index:4}
+#c12o.rb .rbc{animation:c12rb .5s ease-out forwards}
 @keyframes c12f{from{background-position:0 0}to{background-position:-288px 0}}
-#c12o .rb{position:absolute;left:50%;top:14%;width:192px;height:256px;margin-left:-96px;image-rendering:pixelated;opacity:0}
-#c12o.rb .rb{animation:c12rb .35s cubic-bezier(.2,1.6,.4,1) forwards}
-@keyframes c12rb{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes c12p{0%{opacity:0;filter:brightness(3)}60%{opacity:1;filter:brightness(2)}100%{opacity:1;filter:none}}
+@keyframes c12rb{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,8px)}}
 @keyframes c12in{from{opacity:0}to{opacity:1}}
 @keyframes c12out{to{opacity:0}}
 #chti .rrun{display:block;width:68px;height:68px;margin:10px auto 0;background-repeat:no-repeat;image-rendering:pixelated;animation:rrun 1.6s steps(8) infinite}
