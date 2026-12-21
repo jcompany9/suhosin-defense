@@ -6,5 +6,5 @@ wr('main.js',src);
 await build({entryPoints:['main.js'],bundle:true,minify:true,loader:{'.png':'dataurl','.mp3':'dataurl'},outfile:'o.js',logLevel:'warning'});
 const js=rd('o.js','utf8').replace(/<\/script/g,'<\\/script');
 /* 화면 구석 버전: Vercel이면 커밋 앞 7자리, 아니면 날짜·시각 */const d=new Date(Date.now()+9*3600e3),p=n=>String(n).padStart(2,'0'),sha=(process.env.VERCEL_GIT_COMMIT_SHA||'').slice(0,7),ver='v'+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'-'+p(d.getUTCHours())+p(d.getUTCMinutes())+(sha?' '+sha:'');
-mkdirSync('dist',{recursive:true});wr('dist/index.html',rd('head.html','utf8').replace('__VER__',ver)+js+'</script></body></html>');
+mkdirSync('dist',{recursive:true});wr('dist/index.html',rd('head.html','utf8').replace('__VER__',ver)+js+'</script></body></html>');wr('dist/version.json',JSON.stringify({v:ver}))/* 게임이 30초마다 보고 새 버전이면 새로고침 */;
 rmSync('main.js');rmSync('o.js');console.log('완성: dist/index.html');
