@@ -879,3 +879,8 @@ T  나무   R  바위   S  산신령
 ## 1797852225-1d17
 - 혼불 숫자 대신 혼불 레벨(Lv.N) + 게이지. HJ()=S.m.hj {map,hg,k,up}: 챕터 동안 이어짐(수호물의 가호), 챕터 바뀌면 초기화. hgNeed(k)=졸개6마리치×(1+.6k). 카드 효과(up)도 챕터 유지.
 - 다음: 카드 구조 개편 제안 중 (스킬 40% / 직업 30% / 공통 20% / 수호물 10%, 장착 스킬 변형만, 능력치 카드 제거) — 사용자 확인 대기.
+
+## 1797852599-d08c — 깃허브·Vercel 준비
+- 화면 오른쪽 아래 버전(#ver). b.sh는 날짜, build.mjs는 날짜+커밋 7자리(VERCEL_GIT_COMMIT_SHA).
+- vercel.json (npm install → npm run build → dist), .gitignore.
+- /home/claude/repo/suhosin-defense 에 git 첫 커밋 준비됨 (main). 사용자 GitHub 연결 후 push 예정.
