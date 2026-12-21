@@ -266,7 +266,7 @@ function nvGo(){try{save()}catch{}location.reload()}
 function nvTick(dt){if(!NEWV)return;nvMaybe();let b=$('newv');if(!b){b=document.createElement('button');b.id='newv';b.textContent='새 버전 ↻';b.onclick=e=>{e.stopPropagation();nvGo()};document.body.appendChild(b)}b.hidden=!!(STY||CUT)}
 setTimeout(nvCheck,4000);setInterval(nvCheck,30000)/* 화면 그리기가 멈춰 있어도(앱이 뒤에 있어도) 확인 */;document.addEventListener('visibilitychange',()=>{if(!document.hidden)nvCheck()})/* 앱으로 돌아오면 바로 확인 */;
 function tutTick(){nvTick(1/60);cardTick();if(TUTS){const s=TUTS.L[TUTS.i];if(s&&s.src)TSRC=s.src()}cutHide();bubTick();cutMaskTick();{/* 대화·연출 중엔 화면 UI를 모두 숨긴다 */const st=$('story'),on=!!(CUT||(st&&!st.hidden));if(document.body.classList.contains('cin')!=on)document.body.classList.toggle('cin',on)}const el=$('tut');if(!TUTS||!el)return;const s=TUTS.L[TUTS.i];if(s.until&&s.until()){tutNext();return}TUTP=s.run?0:1;
- const hl=el.querySelector('.hl'),ar=el.querySelector('.ar'),tb=el.querySelector('.tb'),R2=s.r||30;let H=null,A=null,ang=0;
+ const hl=el.querySelector('.hl'),ar=el.querySelector('.ar'),tb=el.querySelector('.tb'),R2=(typeof s.r=='function'?s.r():s.r)||30;let H=null,A=null,ang=0;
  if(s.drag){/* 끌어다 놓기: 감싸는 상자 없이, 화살표만 출발에서 도착으로 미끄러진다 (도착 자리는 맵에서 금빛) */const d=s.drag();if(d){const[a,b]=d;const q=((performance.now()-TUTS.t0)/1300)%1,k=Math.min(1,q/.75),e=k*k*(3-2*k);A=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI-90;ar.style.opacity=q>.85?0:1}}
  else{ar.style.opacity=1;const p=s.at?s.at():null;if(p&&p.l!=null){H={l:p.l-6,t:p.t-6,w:p.w+12,h:p.h+12,rr:10};A=[p.l+p.w/2,p.t-6]}else if(p){H={l:p[0]-R2,t:p[1]-R2,w:R2*2,h:R2*2,rr:R2};A=[p[0],p[1]-R2-4]}
   if(A&&A[1]<120&&H){A=[A[0],H.t+H.h+6];ang=180}}
@@ -302,7 +302,8 @@ async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당
  STY=0;await wait(1600)/* 도깨비불이 당근밭 쪽으로 움직이기 시작 */;STY=1;await say('c1o4');
  let s0=-1,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-end[0],z-end[1]);if(d<m){m=d;s0=i}}RSIT=null;if(CMASK){CMASK=null;$('cutm').hidden=true}camOff();showU(u,s0)/* 벌떡 일어나 당근밭 옆 자리에 선다 */;skipBtn(0);CUTSKIP=0;await wait(500);CUT=0;f.lv0=S.lv[3];STY=0;
  const bs=bestSeat(u,s0);f.s0=s0;tutRun([{t:'지신의 자리를 이동합니다.',seat:bs,src:()=>u.s,drag:()=>{const a=wpt(u.x,u.y,16),q=Q.seats()[bs];const b=q&&wpt(q[0],q[1],0);return a&&b?[a,b]:null},until:()=>u.s==bs},
-    {t:'지신의 공격 사거리를 확인 합니다.',at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u}],()=>{f.t11a=1})}
+    {t:'지신의 공격 사거리를 확인 합니다.',at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
+    {t:'노란 원이 공격 사거리입니다. 원 안에 들어온 적을 공격합니다.',on:()=>{fsel=u},at:()=>wpt(u.x,u.y,0),r:()=>{const a=wpt(u.x,u.y,0),b=wpt(u.x+Q.rng(u),u.y,0);return a&&b?Math.abs(b[0]-a[0]):60}/* 사거리 원 크기 그대로 */,tap:1}],()=>{f.t11a=1})}
 function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 능력치 하나씩 → Lv5 스킬 → 닫기 */const f=STF();f.t11b=1;sfx('up');const SK='#sheet ',sv=n=>ept(SK+'.sst .sv:nth-child('+n+')');
  tutRun([{t:'레벨 업! 토끼를 눌러 봐.',on:()=>{fsel=null},at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
   {t:'정보 보기',at:ept('#utip [data-a=uinfo]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !!e&&!!e.offsetParent}},
