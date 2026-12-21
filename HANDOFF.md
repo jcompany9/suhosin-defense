@@ -891,3 +891,7 @@ T  나무   R  바위   S  산신령
 - 받기: https://github.com/jcompany9/suhosin-defense/releases/download/apk/suhosin.apk
 - app/test.keystore: 테스트 전용 서명 열쇠(비밀번호 android). 스토어용은 따로.
 - app/MainActivity.java: 화면 꺼짐 방지. 세로 고정은 워크플로에서 AndroidManifest 고침.
+
+## 1-1 옮기기 안내·혼불 (2026-12-21)
+- 옮기기 안내: 감싸는 상자 없앰(화살표만). 안내 중엔 반짝이는 자리 말고는 못 옮기고, 아래로 끌어 내리기도 막힘.
+- 1-1엔 혼불이 안 참(카드 없음), 혼불 표시도 숨김. 1-2에서 처음 차면 게이지를 먼저 가리키는 안내(f.thj) 뒤 카드.
