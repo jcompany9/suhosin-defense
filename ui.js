@@ -224,7 +224,7 @@ const PORT={'토끼':[PTR0_PNG,PTR1_PNG,PTR2_PNG,PTR3_PNG,PTR4_PNG,PTR5_PNG,PTR6
 const sgFace=()=>PI.sg??=(()=>{const q=FR['41_0']&&FR['41_0'][0];const c=mk(34,34),x=c.getContext('2d');if(q){x.imageSmoothingEnabled=false;const s=34/Math.max(24,Math.min(q[2],60));x.drawImage(AT.image,q[0]+q[2]*.28,q[1],q[2]*.5,q[2]*.5,0,0,34,34)}return c.toDataURL()})();
 const STL={/* 대사: [누가, 말] */
  c1s:[['토끼','오늘도 당근이 잘 자랐네. 이대로면 올해는 풍년이겠어.','h'],['토끼','…응? 저 숲 쪽에 파란 불이 둥둥 떠다니네.','o'],['토끼','도깨비불?! 저리 가, 거긴 내 당근밭이야!','a'],['토끼','안 되겠다. 창고에 넣어 둔 활, 오랜만에 꺼내야겠어.','d']],
- c1o1:[['토끼','좋아. 이대로면 올해는 당근 풍년이겠어~','h']],c1o2:[['토끼','응? 저건 뭐지?!','o']],c1o3:[['토끼','도깨비불?!','o']],c1o4:[['토끼','안 돼! 내 당근!','a']],
+ c1o1:[['토끼','좋아. 이대로면 올해는 당근 풍년이겠어~','h']],c1o2:[['토끼','응? 저건 뭐지?!','o']],c1o3:[['토끼','도깨비불?!','o']],c1o4:[['토끼','안돼! 이러다간 내 당근이 다 망가지겠어!','a']],
  c1w1:[['토끼','이게 도대체 무슨 일이지?!','w']],c1w4:[['토끼','어? 저 길은?!','o']],c1w5:[['토끼','길목을 막아야겠다. 한 놈도 못 지나가게!','d']],
  c1h:[['토끼','저건… 단단한 도깨비?!','o'],['토끼','화살이 튕겨 나가잖아. 스킬로 한꺼번에 몰아쳐야겠어!','d']],
  c1r:[['토끼','바람이 손끝에 모여… 이거라면 한꺼번에 날려 버릴 수 있겠어!','d']],
@@ -297,9 +297,10 @@ async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당
  cutMask(0,CUTSKIP?1:1800);camTo(null,1,CUTSKIP?0:1.8)/* 어둠이 걷히고 맵 전체 */;await wait(2000);camOff();for(const e of Q.B.es)e.cutL=0;
  STY=0;await wait(1600)/* 도깨비불이 당근밭 쪽으로 움직이기 시작 */;STY=1;await say('c1o4');
  let s0=-1,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-end[0],z-end[1]);if(d<m){m=d;s0=i}}RSIT=null;if(CMASK){CMASK=null;$('cutm').hidden=true}camOff();showU(u,s0)/* 벌떡 일어나 당근밭 옆 자리에 선다 */;skipBtn(0);CUTSKIP=0;await wait(500);CUT=0;f.lv0=S.lv[3];STY=0;
- const bs=bestSeat(u,s0);f.s0=s0;tutRun([{t:'토끼를 여기로 옮겨!',seat:bs,src:()=>u.s,drag:()=>{const a=wpt(u.x,u.y,16),q=Q.seats()[bs];const b=q&&wpt(q[0],q[1],0);return a&&b?[a,b]:null},until:()=>u.s==bs}],()=>{f.t11a=1})}
+ const bs=bestSeat(u,s0);f.s0=s0;tutRun([{t:'지신의 자리를 이동합니다.',seat:bs,src:()=>u.s,drag:()=>{const a=wpt(u.x,u.y,16),q=Q.seats()[bs];const b=q&&wpt(q[0],q[1],0);return a&&b?[a,b]:null},until:()=>u.s==bs},
+    {t:'지신의 공격 사거리를 확인 합니다.',at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u}],()=>{f.t11a=1})}
 function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 능력치 하나씩 → Lv5 스킬 → 닫기 */const f=STF();f.t11b=1;sfx('up');const SK='#sheet ',sv=n=>ept(SK+'.sst .sv:nth-child('+n+')');
- tutRun([{t:'레벨 업! 토끼를 눌러 봐.',at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
+ tutRun([{t:'레벨 업! 토끼를 눌러 봐.',on:()=>{fsel=null},at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
   {t:'정보 보기',at:ept('#utip [data-a=uinfo]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !!e&&!!e.offsetParent}},
   {t:'정보창은 지신의 능력치를 보여줍니다.',at:ept(SK+'.sst'),tap:1},{t:'스킬은 최대 2개 장착 가능합니다.',at:ept(SK+'.eqw'),tap:1},
   {t:'획득한 스킬을 보여줍니다.',at:ept(SK+'.sks'),tap:1},{t:'두루마리를 이용하여 스킬을 해금하거나 스킬을 업그레이드 할 수 있습니다.',at:ept(SK+'.lvu'),tap:1},
