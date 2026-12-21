@@ -884,3 +884,10 @@ T  나무   R  바위   S  산신령
 - 화면 오른쪽 아래 버전(#ver). b.sh는 날짜, build.mjs는 날짜+커밋 7자리(VERCEL_GIT_COMMIT_SHA).
 - vercel.json (npm install → npm run build → dist), .gitignore.
 - /home/claude/repo/suhosin-defense 에 git 첫 커밋 준비됨 (main). 사용자 GitHub 연결 후 push 예정.
+
+## 테스트 앱 (APK) — 2026-12-21
+- capacitor.config.json: 앱이 https://suhosin-defense.vercel.app 를 불러옴 → 게임 내용은 앱 재설치 없이 최신.
+- .github/workflows/apk.yml: capacitor.config.json·app/·워크플로를 바꿔 올리면 APK를 새로 만들어 Releases "apk"에 올림. 손으로도 실행 가능(workflow_dispatch).
+- 받기: https://github.com/jcompany9/suhosin-defense/releases/download/apk/suhosin.apk
+- app/test.keystore: 테스트 전용 서명 열쇠(비밀번호 android). 스토어용은 따로.
+- app/MainActivity.java: 화면 꺼짐 방지. 세로 고정은 워크플로에서 AndroidManifest 고침.
