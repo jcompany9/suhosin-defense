@@ -141,15 +141,16 @@ body.pz::after{content:'일시 정지';position:fixed;left:50%;top:38%;transform
 #pn.idle.dz #bench.ir .ib .lkimg{width:28px;height:28px}
 #dinv{display:none;pointer-events:auto;height:36vh;overflow-y:auto}
 #pn.idle.di #dinv{display:flex;flex-direction:column;gap:8px}
-#dinv .ig{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px}
-#dinv .it{position:relative;aspect-ratio:1;min-height:0;padding:0;border:0;background:#1e150c;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 1px #c8a06055;display:flex;align-items:center;justify-content:center}
-#dinv .it i{font-style:normal;font-size:22px}
-#dinv .it em{position:absolute;right:3px;bottom:1px;font:11px G11B,G11;font-style:normal;color:#fff4d8;text-shadow:0 1px 0 #000}
-#dinv .it.sel{box-shadow:0 0 0 2px #ffd070,inset 0 0 0 2px #fff4c0}
-#dinv .it.lk i{filter:grayscale(1) brightness(.6)}
-#dinv .it.no{background:#14100a;box-shadow:0 0 0 2px #0b0805}
-#dinv .idsc{margin:0 4px;padding:8px 10px;background:#1a120a;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 1px #c8a06044;color:#f4e6c8;font:13px/1.5 G11,sans-serif;min-height:58px}
-#dinv .idsc b{color:#ffe8b8}#dinv .idsc small{color:#c8a060}#dinv .idsc p{margin:4px 0 0}#dinv .idsc .hint{color:#8a7a60}
+#dinv .ig,#yinv .ig{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px}
+#dinv .it,#yinv .it{position:relative;aspect-ratio:1;min-height:0;padding:0;border:0;background:#1e150c;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 1px #c8a06055;display:flex;align-items:center;justify-content:center}
+#dinv .it i,#yinv .it i{font-style:normal;font-size:22px}
+#dinv .it em,#yinv .it em{position:absolute;right:3px;bottom:1px;font:11px G11B,G11;font-style:normal;color:#fff4d8;text-shadow:0 1px 0 #000}
+#dinv .it.sel,#yinv .it.sel{box-shadow:0 0 0 2px #ffd070,inset 0 0 0 2px #fff4c0}
+#dinv .it.lk i,#yinv .it.lk i{filter:grayscale(1) brightness(.6)}
+#dinv .it.no,#yinv .it.no{background:#14100a;box-shadow:0 0 0 2px #0b0805}
+#dinv .idsc,#yinv .idsc{margin:0 4px;padding:8px 10px;background:#1a120a;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 1px #c8a06044;color:#f4e6c8;font:13px/1.5 G11,sans-serif;min-height:58px}
+#dinv .idsc b,#yinv .idsc b{color:#ffe8b8}#dinv .idsc small,#yinv .idsc small{color:#c8a060}#dinv .idsc p,#yinv .idsc p{margin:4px 0 0}#dinv .idsc .hint,#yinv .idsc .hint{color:#8a7a60}
+#yinv{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 #sheet.indrw{position:relative;left:auto;right:auto;top:auto;max-height:none;height:36vh;display:block;pointer-events:auto;margin:0}
 #pn.idle.dn #sheet.indrw{display:block}#autob{position:absolute;right:-4px;top:140px;width:40px;height:44px;min-width:0;min-height:0;padding:0;border:0;background:center/100% 100% no-repeat;image-rendering:pixelated;font:11px/40px G11B,G11;color:#8a9a94;text-shadow:1px 0 #0b0805,-1px 0 #0b0805,0 1px #0b0805,0 -1px #0b0805;pointer-events:auto}#labb{position:absolute;right:-4px;top:188px;width:40px;height:44px;min-width:0;min-height:0;padding:0;border:0;background:center/100% 100% no-repeat;image-rendering:pixelated;font:11px/40px G11B,G11;color:#ffd070;text-shadow:1px 0 #0b0805,-1px 0 #0b0805,0 1px #0b0805,0 -1px #0b0805;pointer-events:auto}
 #autob.on{color:#8affd0;animation:autob 1.6s steps(2) infinite}@keyframes autob{50%{color:#d8fff0}}
@@ -430,6 +431,9 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #ydms .mc3{gap:6px;width:118px}
 #ydgo{background:#c0392b;border:0;box-shadow:0 0 0 2px #3a1608,inset 0 0 0 2px #ffb070,inset 0 -5px 0 #8a2418,0 4px 0 2px #0008;border-radius:3px}
 #ydgo:active{transform:translateY(2px)}
+#ydinv{background:#1e150c;border:0;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #c8a060,inset 0 -5px 0 #0b0805aa,0 4px 0 2px #0008;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#f4e6c0;font:12px/14px G11B,G11}
+#ydinv i{font-style:normal;font-size:20px;line-height:22px}
+#ydinv:active{transform:translateY(2px)}
 #ydgn{left:0!important;right:0!important;top:50%!important;transform:translateY(-50%);font-size:19px!important;letter-spacing:2px}
 
 .lki{width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;display:inline-block}/* 자물쇠 */
