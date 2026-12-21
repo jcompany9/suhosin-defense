@@ -301,8 +301,8 @@ async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당
 function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 능력치 하나씩 → Lv5 스킬 → 닫기 */const f=STF();f.t11b=1;sfx('up');const SK='#sheet ',sv=n=>ept(SK+'.sst .sv:nth-child('+n+')');
  tutRun([{t:'레벨 업! 토끼를 눌러 봐.',at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
   {t:'정보 보기',at:ept('#utip [data-a=uinfo]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !!e&&!!e.offsetParent}},
-  {t:'정보창을 열어서 지신의 정보를 보여줍니다.',at:ept(SK+'.sst'),tap:1},{t:'스킬 장착칸입니다. 스킬은 최대 2개 장착 가능합니다.',at:ept(SK+'.eqw'),tap:1},
-  {t:'아래 획득한 스킬을 스킬 장착칸에 장착할 수 있습니다.',at:ept(SK+'.sks'),tap:1},
+  {t:'정보창은 지신의 능력치를 보여줍니다.',at:ept(SK+'.sst'),tap:1},{t:'스킬은 최대 2개 장착 가능합니다.',at:ept(SK+'.eqw'),tap:1},
+  {t:'획득한 스킬을 보여줍니다.',at:ept(SK+'.sks'),tap:1},{t:'두루마리를 이용하여 스킬을 해금하거나 스킬을 업그레이드 할 수 있습니다.',at:ept(SK+'.lvu'),tap:1},
   {t:'닫기',at:ept(SK+'[data-a=close]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !e||!e.offsetParent}}])}
 async function cut12(u){/* 1-2 첫 장면: 새 길에서 도깨비불이 올라가는 걸 보여 준다 */const f=STF();f.c1w2=1;f.c1w=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);
  await say('c1w1');STY=0;await wait(3000);STY=1;if(!CUTSKIP)Q.FX.on('roadhint',{});await say('c1w4');await say('c1w5');showU(u);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
