@@ -333,15 +333,15 @@ function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 
   {t:'지신의 능력치를 보여줍니다.',at:ept(SK+'.sst'),tap:1},{t:'스킬은 최대 2개까지 장착이 가능합니다.',at:ept(SK+'.eqw'),tap:1},
   {t:'지신의 스킬을 보여줍니다.',at:ept(SK+'.sks'),tap:1},{t:'두루마리를 이용하여 스킬을 해금하거나 업그레이드 할 수 있습니다.',at:ept(SK+'.lvu'),tap:1},
   {t:'정보창을 닫습니다.',at:ept(SK+'[data-a=close]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !e||!e.offsetParent}}],()=>{STF().t11b=1})}
-async function cut12(u){/* 1-2 첫 장면 (천천히): 화면이 검어짐 → 가운데 도깨비불 하나 팍 → 뒤로 파바바박 여럿 → 토끼(캐릭터) 등장 → 대화 → 밝아지며 맵이 커지고 시작 */const f=STF();f.c1w2=1;f.c1w=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);
- let o=$('c12o');if(!o){o=document.createElement('div');o.id='c12o';document.body.appendChild(o)}
- const P=[[0,0],[-70,-34],[70,-30],[-130,10],[128,14],[-44,-86],[48,-90],[-104,-70],[106,-66],[0,-120]],src=whole(spk(u)+'_0');
- o.innerHTML=P.map(([x,y],i)=>`<span class="wp" style="background-image:url(${WISP_PNG});margin-left:${x-18}px;margin-top:${y-18}px;z-index:${i?1:3}"></span>`).join('')+`<img class="rbc" src="${src}" alt="">`;o.className='on';
- await wait(1300);const W=[...o.querySelectorAll('.wp')];if(!CUTSKIP){W[0].classList.add('pp');tukSnd()}await wait(1000);
- for(let i=1;i<W.length;i++){if(CUTSKIP)break;W[i].classList.add('pp');sfx('put');await wait(140)}await wait(900);
- if(!CUTSKIP){o.classList.add('rb');tukSnd()}await wait(900);await say('c12a');
- o.classList.add('out');if(!CUTSKIP){cvs.style.transition='none';cvs.style.transformOrigin='50% 50%';cvs.style.transform='scale(.8)';void cvs.offsetWidth;cvs.style.transition='transform 1.5s cubic-bezier(.2,.7,.2,1)';cvs.style.transform='scale(1)'}
- await wait(1500);o.className='';o.innerHTML='';cvs.style.transition='';cvs.style.transform='';cvs.style.transformOrigin='';showU(u);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
+async function cut12(u){/* 1-2 첫 장면 (맵 위에서, 천천히): 화면이 길로 다가감 → 길 따라 도깨비불이 한 줄로 하나씩 팍팍 → 그 위 자리에 토끼 → 도깨비불들이 천천히 오른쪽으로 → 대화 → 맵 전체로 돌아오며 시작 */const f=STF();f.c1w2=1;f.c1w=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
+ const R0=Q.P().R[0],on=R0.on*Q.KU,N=9,stp=22*Q.KU,d0=on+40,mid=Q.at(R0,(d0+stp*(N-1)/2));
+ {/* 토끼: 줄 가운데 위쪽 자리로 */let b=-1,m=1e9;Q.seats().forEach((s,k)=>{if(!Q.seatOpen(k)||s[1]>mid[1]-10)return;const d=Math.hypot(s[0]-mid[0],s[1]-mid[1]);if(d<m&&!Q.placed().some(x=>x!=u&&x.s==k)){m=d;b=k}});if(b>=0)Q.sit(u,b)}
+ await wait(900);if(!CUTSKIP){const p=scr(mid[0],0,mid[1]-20);if(p)camTo(p,1.7,1.4,1)}await wait(1700);
+ const W=[],wisp=d=>{Q.spawn('f');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)return null;e.d=d;e.cutL=1;e.cutF=1;const p=Q.at(Q.PR(e),e.d);e.x=p[0];e.y=p[1];W.push(e);if(!CUTSKIP){burst(e.x,12,e.y,12,60,['#9ae0ff','#3a80ff','#ffffff'],{g:-30,t:.5});sfx('fire')}return e};
+ wisp(d0+stp*(N-1)/2);await wait(1000);for(let k=0;k<N;k++){if(k==(N-1)/2)continue;wisp(d0+stp*k);await wait(CUTSKIP?0:170)}/* 파바바박 */await wait(900);
+ for(let t=0;t<70&&!CUTSKIP;t++){for(const e of W){if(e.dead)continue;e.d+=.55*Q.KU;const p=Q.at(Q.PR(e),e.d);e.x=p[0];e.y=p[1]}await wait(33)}/* 천천히 오른쪽으로 */
+ await wait(400);await say('c12a');
+ camTo(null,1,CUTSKIP?0:1.4);await wait(1500);camOff();for(const e of W){e.dead=1;e.gone=1}/* 연출용 도깨비불은 치운다 */skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function cut15(rb,bs){/* 1-5: 감투 도깨비에게 토끼가 진다 → 둘러싼 도깨비들 → 어흥, 호랑이의 피의 사냥 → 1-5 다시 */const f=STF(),B=Q.B;f.c1t=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
  const end=Q.P().PT[Q.P().PT.length-1],rx=end[0],ry=end[1]+46/* 산신령 바로 앞에 쓰러진 토끼 */;hideU(rb);RSIT={x:rx/K,z:ry/K,dir:0};RHURT=1;sfx('fail');
  {const L=B.es.filter(e=>!e.dead&&e!=bs).slice(0,8);if(bs)L.unshift(bs);L.forEach((e,i)=>{const a=i/L.length*Math.PI*2-Math.PI/2,r=e==bs?34:48+(i%2)*10;e.x=rx+Math.cos(a)*r;e.y=ry+Math.sin(a)*r*.6})}/* 도깨비들이 토끼를 둘러싼다 */
