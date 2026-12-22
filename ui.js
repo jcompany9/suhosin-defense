@@ -336,7 +336,7 @@ function tut11b(u){/* 첫 레벨업: 토끼 누르기 → 정보 → 레벨 → 
   {t:'지신의 스킬을 보여줍니다.',at:ept(SK+'.sks'),tap:1},{t:'두루마리를 이용하여 스킬을 해금하거나 업그레이드 할 수 있습니다.',at:ept(SK+'.lvu'),tap:1},
   {t:'정보창을 닫습니다.',at:ept(SK+'[data-a=close]'),until:()=>{const e=document.querySelector(SK+'[data-a=skeq]');return !e||!e.offsetParent}}],()=>{STF().t11b=1})}
 async function cut12(u){/* 1-2 첫 장면 (맵 위에서, 천천히): 화면이 길로 다가감 → 길 따라 도깨비불이 한 줄로 하나씩 팍팍 → 그 위 자리에 토끼 → 도깨비불들이 천천히 오른쪽으로 → 대화 → 맵 전체로 돌아오며 시작 */const f=STF();f.c1w2=1;f.c1w=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
- const R0=Q.P().R[0],on=R0.on*Q.KU,N=9,stp=22*Q.KU,d0=on+40,mid=Q.at(R0,(d0+stp*(N-1)/2));let bk=$('c12o');if(!bk){bk=document.createElement('div');bk.id='c12o';document.body.appendChild(bk)}bk.innerHTML='';bk.className='on'/* 처음엔 검은 화면만 */;
+ const R0=Q.P().R[0],on=R0.on*Q.KU,N=9,stp=22*Q.KU,d0=on+40,mid=Q.at(R0,(d0+stp*(N-1)/2));let bk=$('c12o');if(!bk){bk=document.createElement('div');bk.id='c12o';document.body.appendChild(bk)}bk.innerHTML='';bk.className='on now'/* 처음엔 검은 화면만 (바로) */;
  {/* 토끼: 줄 가운데 위쪽 자리로 */let b=-1,m=1e9;Q.seats().forEach((s,k)=>{if(!Q.seatOpen(k)||s[1]>mid[1]-10)return;const d=Math.hypot(s[0]-mid[0],s[1]-mid[1]);if(d<m&&!Q.placed().some(x=>x!=u&&x.s==k)){m=d;b=k}});if(b>=0)Q.sit(u,b)}
  {const p=scr(mid[0],0,mid[1]-20);if(p&&!CUTSKIP)camTo(p,1.7,0,1)}/* 검은 화면 뒤에서 미리 확대 */await wait(CUTSKIP?0:2000)/* 검은 화면 좀 오래 */;
  /* 1-1처럼 까만 막(cutMask): 도깨비불은 제 빛으로, 토끼는 둥근 빛으로만 보인다 */cutMask(1,1300);CMASK.spot=0;await wait(60);bk.className='';
@@ -364,7 +364,7 @@ async function cut13(u){/* 1-3 첫 장면: 까만 화면 → 도깨비불 무리
  const mv=()=>{for(const e of W)if(!e.dead){e.x+=e.sp;e.y+=Math.sin(performance.now()/300+e.sp*40)*.15}};
  for(let t=0;t<60&&!CUTSKIP;t++){mv();await wait(33)}
  const rr=document.createElement('i');rr.className='rrun rrun2';rr.style.backgroundImage=`url(${RRUN_PNG})`;rr.style.zIndex=59/* 까만 막 위: 토끼는 보인다 */;document.body.appendChild(rr);
- const put=(x,z,fl)=>{const p=scr(x,0,z),q=scr(x+K,0,z),s=p&&q?Math.abs(q[0]-p[0]):1/* 게임 속 캐릭터와 같은 배율 (그림 한 칸 = 화면 s칸) */;if(p){rr.style.left=p[0]+'px';rr.style.top=p[1]+'px';rr.style.transformOrigin='50% 88%';rr.style.transform=`translate(-50%,-88%) scale(${fl?-s:s},${s})`}return p};
+ const put=(x,z,fl)=>{if(CMASK){if(!CMASK.spot){CMASK.spot={x,z:z-8,r:42};CMASK.t0=performance.now();CMASK.fin=600}else{CMASK.spot.x=x;CMASK.spot.z=z-8}}/* 토끼 둘레는 늘 비춘다 */const p=scr(x,0,z),q=scr(x+K,0,z),s=p&&q?Math.abs(q[0]-p[0]):1/* 게임 속 캐릭터와 같은 배율 (그림 한 칸 = 화면 s칸) */;if(p){rr.style.left=p[0]+'px';rr.style.top=p[1]+'px';rr.style.transformOrigin='50% 88%';rr.style.transform=`translate(-50%,-88%) scale(${fl?-s:s},${s})`}return p};
  let rx=-40;if(!CUTSKIP){/* 토끼가 왼쪽에서 달려온다: 화면 가로 가운데에서 멈춘다 */while(!CUTSKIP){rx+=1.2/* 천천히 */;mv();const p=put(rx,ZR,0);if(p&&p[0]>=innerWidth/2)break;await wait(16)}
   rr.style.display='none'/* 멈추면 진짜 토끼로 바꿔 연사 자세·소리 그대로 */;CUTH=-1;u.hidT=0;u.x=rx;u.y=ZR;u.f=1;if(CMASK){CMASK.spot={x:rx,z:ZR-8,r:42};CMASK.t0=performance.now()-5000;CMASK.fin=1}
   for(let t=0;t<39&&!CUTSKIP;t++){mv();await wait(33)}/* 잠시 멈춰 선다 (1.3초) */
@@ -372,8 +372,8 @@ async function cut13(u){/* 1-3 첫 장면: 까만 화면 → 도깨비불 무리
    for(let s=0;s<40&&!CUTSKIP;s++){const L=W.filter(e=>!e.dead);if(!L.length)break;const e=L.reduce((a,b)=>Math.hypot(a.x-rx,a.y-ZR)<Math.hypot(b.x-rx,b.y-ZR)?a:b);Q.FX.on('yshot',u,{x:e.x,y:e.y,fl:.1});e.hits=(e.hits||0)+1;mv();await wait(35);if(e.hits>=3){e.dead=1;Q.FX.on('kill',e)}}/* 빠르게 쓸어 버림 */
    for(const e of W)if(!e.dead){e.dead=1;Q.FX.on('kill',e)}}
   for(let t=0;t<39&&!CUTSKIP;t++)await wait(33)/* 쏘고 나서 잠시 (1.3초) */;
-  CUTH=u.t;cutHide();if(CMASK)CMASK.spot=0;rr.style.display=''}
- for(const e of W)e.dead=1;await say('c13c');
+  CUTH=u.t;cutHide();rr.style.display=''}
+ for(const e of W)e.dead=1;/* 중간 대사 없이 바로 달려 나감 */
  if(!CUTSKIP){rr.style.animationPlayState='running';/* 다시 오른쪽으로 달려 나간다 */while(!CUTSKIP){rx+=1.4/* 천천히 */;const p=put(rx,ZR,0);if(!p||p[0]>innerWidth+50)break;await wait(16)}}rr.remove();
  CUTH=-1;showU(u,s1>=0?s1:undefined)/* 수호물 아래 자리에 선다 */;await wait(CUTSKIP?0:500);cutMask(0,CUTSKIP?1:1600)/* 다시 밝아짐 */;await wait(CUTSKIP?0:1700);if(CMASK){CMASK=null;$('cutm').hidden=true}Q.FX.on('sgglow',{});
  await wait(CUTSKIP?0:600);skipBtn(0);CUTSKIP=0;CUT=0;STY=0;
@@ -393,7 +393,7 @@ function storyTick(){/* 이야기 장면을 띄울 때인지 본다 (1장 춘화
  if(st==1&&f.t11a&&!f.t11c&&B.h>=3){f.t11c=1;f.t11cT=B.t}/* 끝내 당근밭이 안 맞으면 그냥 넘어감 */
  if(st==1&&f.t11c&&(f.t11cT||0)>B.t)f.t11cT=B.t/* 새로고침 뒤 시간 다시 맞춤 */;if(st==1&&f.c1o&&f.t11c&&!f.t11b&&rb&&S.lv[3]<=(f.lv0||0)&&B.t-(f.t11cT||0)>8)lvTo(3,(f.lv0||0)+1)/* 그때까지 레벨업이 없으면 한 번 올려 준다 */;if(st<=4&&f.c1o&&(st>1||f.t11c)&&!f.t11b&&rb&&S.lv[3]>(f.lv0||0)&&(st>1||B.t-(f.t11cT||0)>4)){tut11b(rb);return}/* 1-1에서 놓쳤으면 다음 판에서라도 *//* 수호물 보호 자리 이동 안내가 끝나고 조금 뒤 *//* 첫 레벨업: 레벨업·캐릭터 누르기·스킬 보기 안내 */
  if(st==2&&!f.c1w2&&rb){cut12(rb);return}/* 1-2 첫 장면: 길목 */if(st==2&&!f.tspl&&f.c1w2){/* 쪼개지는 도깨비불이 화면에 들어오면 한 번 안내 */const e=B.es.find(e=>e.spl&&!e.dead),p=e&&wpt(e.x,e.y,20);if(p&&p[0]>40&&p[0]<innerWidth-40&&p[1]>110&&p[1]<innerHeight-170){f.tspl=1;tutRun([{t:'쪼개지는 도깨비불: 잡으면 작은 도깨비불 둘로 갈라집니다.',at:()=>{const q=B.es.includes(e)&&!e.dead?wpt(e.x,e.y,20):null;return q},r:30,tap:1}]);return}}
- if(st==2&&rb&&B.h>=4&&S.lv[3]<Q.UNLOCK)lvTo(3,Q.UNLOCK)/* 1-2가 끝나 가는데 Lv5가 안 됐으면 채워 준다 */;
+ if(st==2&&rb&&B.h>=2&&S.lv[3]<Q.UNLOCK)lvTo(3,Q.UNLOCK)/* 1-2가 끝나 가는데 Lv5가 안 됐으면 채워 준다 */;
  if(st>=2&&st<=4&&!f.t12&&rb&&S.lv[3]>=Q.UNLOCK&&!(st==3&&!f.c13w)){tut12(rb);return}/* 1-3 첫 장면이 먼저 *//* Lv5: 필살기 자동 안내 */
  if(st==3&&B.h>=2&&!f.c1h&&!CARDO&&!TUTS)Q.hjFill()/* 3웨이브까지 게이지가 안 찼으면 채워 줌: 가호가 단단한 도깨비보다 먼저 */;if(st==3&&!f.c1h2&&f.c1h&&!CARDO){/* 1-3: 진짜 도깨비 첫 등장 → 고른 가호로 잡아 보자 */const a=B.es.find(e=>e.k=='a'&&!e.dead),p=a&&wpt(a.x,a.y,24);if(p&&p[0]>30&&p[0]<innerWidth-30&&p[1]>110&&p[1]<innerHeight-170){f.c1h2=1;STY=1;storyShow('c1h',()=>tutRun([{t:'진짜 도깨비가 나타났습니다. 단단해서 화살이 잘 박히지 않습니다. 고른 가호로 잡아 봅니다.',at:()=>a.dead?null:wpt(a.x,a.y,24),r:34,tap:1}]));return}}/* 1-3: 단단한 도깨비 첫 등장 */
  if(0)lvTo(3,9)/* 회오리는 1-5 뒤로 미룸 *//* 1-4 중반인데 Lv10이 안 됐으면 채워 준다 */;

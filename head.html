@@ -475,6 +475,7 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 /* 1-2 첫 장면: 어둠 속 도깨비불이 하나, 또 여럿 팍팍 → 토끼 */
 #c12o{position:fixed;inset:0;z-index:58;background:#05070a;display:none;pointer-events:none;overflow:hidden}
 #c12o.on{display:block;animation:c12in .8s ease-out}
+#c12o.now{animation:none}/* 판이 바뀌자마자 바로 까맣게 (토끼가 잠깐 비치지 않게) */
 #c12o.out{animation:c12out 1.4s ease-in forwards}
 #c12o .wp{display:block;background-color:transparent;box-shadow:none;border:0;position:absolute;left:50%;top:44%;width:36px;height:36px;image-rendering:pixelated;background-repeat:no-repeat;opacity:0;animation:c12f 1.6s steps(8) infinite}
 #c12o .wp.pp{animation:c12f 1.6s steps(8) infinite,c12p .32s cubic-bezier(.2,1.8,.4,1) forwards}
