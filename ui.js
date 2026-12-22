@@ -366,11 +366,13 @@ async function cut13(u){/* 1-3 첫 장면: 까만 화면 → 도깨비불 무리
  const rr=document.createElement('i');rr.className='rrun rrun2';rr.style.backgroundImage=`url(${RRUN_PNG})`;rr.style.zIndex=59/* 까만 막 위: 토끼는 보인다 */;document.body.appendChild(rr);
  const put=(x,z,fl)=>{const p=scr(x,0,z),q=scr(x+K,0,z),s=p&&q?Math.abs(q[0]-p[0]):1/* 게임 속 캐릭터와 같은 배율 (그림 한 칸 = 화면 s칸) */;if(p){rr.style.left=p[0]+'px';rr.style.top=p[1]+'px';rr.style.transformOrigin='50% 88%';rr.style.transform=`translate(-50%,-88%) scale(${fl?-s:s},${s})`}return p};
  let rx=-40;if(!CUTSKIP){/* 토끼가 왼쪽에서 달려온다: 화면 가로 가운데에서 멈춘다 */while(!CUTSKIP){rx+=1.2/* 천천히 */;mv();const p=put(rx,ZR,0);if(p&&p[0]>=innerWidth/2)break;await wait(16)}
-  rr.style.animationPlayState='paused';for(let t=0;t<30&&!CUTSKIP;t++){mv();await wait(33)}/* 잠시 멈춰 선다 */
-  {/* 연사: 화살이 하나씩 날아가 도깨비불을 쓸어 버린다 */const cv=document.createElement('canvas');cv.width=innerWidth;cv.height=innerHeight;cv.style.cssText='position:fixed;inset:0;z-index:59;pointer-events:none';document.body.appendChild(cv);const g=cv.getContext('2d'),A=[];let go=1;
-   (function dr(){if(!go)return;g.clearRect(0,0,cv.width,cv.height);const now=performance.now();for(const a of A){const v=(now-a.t)/160;if(v<0||v>1.6)continue;const k=Math.min(1,v),x=a.a[0]+(a.b[0]-a.a[0])*k,y=a.a[1]+(a.b[1]-a.a[1])*k;g.globalAlpha=v>1?1.6-v:1;g.strokeStyle='#e8fff0';g.lineWidth=2;g.beginPath();g.moveTo(x-(a.b[0]-a.a[0])*.12,y-(a.b[1]-a.a[1])*.12);g.lineTo(x,y);g.stroke()}g.globalAlpha=1;requestAnimationFrame(dr)})();
-   const p0=scr(rx,0,ZR-14);for(const e of [...W].sort((a,b)=>Math.hypot(a.x-rx,a.y-ZR)-Math.hypot(b.x-rx,b.y-ZR))){if(CUTSKIP)break;const pe=scr(e.x,0,e.y-10);if(p0&&pe)A.push({a:p0,b:pe,t:performance.now()});sfx('arrow');await wait(150);e.dead=1;Q.FX.on('kill',e);await wait(70)}
-   await wait(1000)/* 쏘고 나서 잠시 */;go=0;cv.remove()}}
+  rr.style.display='none'/* 멈추면 진짜 토끼로 바꿔 연사 자세·소리 그대로 */;CUTH=-1;u.hidT=0;u.x=rx;u.y=ZR;u.f=1;if(CMASK){CMASK.spot={x:rx,z:ZR-8,r:42};CMASK.t0=performance.now()-5000;CMASK.fin=1}
+  for(let t=0;t<39&&!CUTSKIP;t++){mv();await wait(33)}/* 잠시 멈춰 선다 (1.3초) */
+  if(!CUTSKIP){Q.FX.on('yeonsa',u,{W:.55,n:36,gap:.035})/* 연사 시전: 바람 모으기 */;await wait(550);
+   for(let s=0;s<40&&!CUTSKIP;s++){const L=W.filter(e=>!e.dead);if(!L.length)break;const e=L.reduce((a,b)=>Math.hypot(a.x-rx,a.y-ZR)<Math.hypot(b.x-rx,b.y-ZR)?a:b);Q.FX.on('yshot',u,{x:e.x,y:e.y,fl:.1});e.hits=(e.hits||0)+1;mv();await wait(35);if(e.hits>=3){e.dead=1;Q.FX.on('kill',e)}}/* 빠르게 쓸어 버림 */
+   for(const e of W)if(!e.dead){e.dead=1;Q.FX.on('kill',e)}}
+  for(let t=0;t<39&&!CUTSKIP;t++)await wait(33)/* 쏘고 나서 잠시 (1.3초) */;
+  CUTH=u.t;cutHide();if(CMASK)CMASK.spot=0;rr.style.display=''}
  for(const e of W)e.dead=1;await say('c13c');
  if(!CUTSKIP){rr.style.animationPlayState='running';/* 다시 오른쪽으로 달려 나간다 */while(!CUTSKIP){rx+=1.4/* 천천히 */;const p=put(rx,ZR,0);if(!p||p[0]>innerWidth+50)break;await wait(16)}}rr.remove();
  CUTH=-1;showU(u,s1>=0?s1:undefined)/* 수호물 아래 자리에 선다 */;await wait(CUTSKIP?0:500);cutMask(0,CUTSKIP?1:1600)/* 다시 밝아짐 */;await wait(CUTSKIP?0:1700);if(CMASK){CMASK=null;$('cutm').hidden=true}Q.FX.on('sgglow',{});
