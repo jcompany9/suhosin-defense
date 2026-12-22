@@ -91,7 +91,7 @@ const TL=Object.fromEntries(Object.entries(TG).map(([k,t])=>[k,tgRoutes(t)]));
 const H1=a=>a.map((n,i)=>[n,i,0]),V1=a=>a.map((n,i)=>[n,0,a.length-1-i]);
 export const CHAPTERS=[
  // 1장 춘화산: 왼쪽에서 오른쪽으로
- [['S_b'],['U_bb'],['U_bb','Z_bm','S_m'],['U_bb','Z_bm','S_m'],['U_bb','Z_bm','S_m'],['U_bb','Z_bm','S_m'],/* 1-1 당근밭 / 1-2 왼쪽 칸만 / 1-3 가운데 칸 열림 / 1-4·1-5 산신령 칸까지 / 1-6~1-8 세 칸 */['Z_mb','U_bb','S_b'],['Y_bb','Z_bm','S_m'],['Y_bb','S_b'],['Z_bm','S_m'],['J_mm','S_m'],['Y_bb','S_b'],['X_mm','S_m'],['Z_mb','U_bb','S_b'],['U_mm','J_mm','S_m'],['Y_bb','Z_bm','S_m'],['X_mm','Z_mb','S_b'],['U_bb','Y_bb','S_b'],['J_mm','X_mm','S_m'],['Z_mb','Y_bb','S_b']].map(H1),
+ [['S_b'],['U_bb'],['U_bb','Z_bm','S_m'],['U_bb','Z_bm','S_m'],['U_bb','Z_bm','S_m'],['U_bb','S_b'],/* 1-1 당근밭 / 1-2 왼쪽 칸만 / 1-3~1-5 세 칸 / 1-6~1-8 2·3번 칸 두 칸 */['Z_mb','S_b'],['U_mm','S_m'],['Y_bb','S_b'],['Z_bm','S_m'],['J_mm','S_m'],['Y_bb','S_b'],['X_mm','S_m'],['Z_mb','U_bb','S_b'],['U_mm','J_mm','S_m'],['Y_bb','Z_bm','S_m'],['X_mm','Z_mb','S_b'],['U_bb','Y_bb','S_b'],['J_mm','X_mm','S_m'],['Z_mb','Y_bb','S_b']].map(H1),
  // 2장: 아래에서 위로 산을 오른다
  [['S_B'],['S_B'],['S_B'],['S_B'],['S_B'],['V_bt','S_B'],['W_bt','S_B'],['N_bt','S_B'],['Q_bt','S_B'],['V_bt','S_B'],['W_bt','S_B'],['N_bt','S_B'],['Q_bt','S_B'],['V_bt','W_bt','S_B'],['N_bt','V_bt','S_B'],['W_bt','Q_bt','S_B'],['Q_bt','N_bt','S_B'],['V_bt','Q_bt','S_B'],['N_bt','W_bt','S_B'],['Q_bt','V_bt','S_B']].map(V1),
  // 3장: 꺾이는 길 (ㄱ자·ㄴ자·계단)
