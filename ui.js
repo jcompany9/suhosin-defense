@@ -337,9 +337,9 @@ async function cut12(u){/* 1-2 첫 장면 (맵 위에서, 천천히): 화면이 
  const R0=Q.P().R[0],on=R0.on*Q.KU,N=9,stp=22*Q.KU,d0=on+40,mid=Q.at(R0,(d0+stp*(N-1)/2));let bk=$('c12o');if(!bk){bk=document.createElement('div');bk.id='c12o';document.body.appendChild(bk)}bk.innerHTML='';bk.className='on'/* 처음엔 검은 화면만 */;
  {/* 토끼: 줄 가운데 위쪽 자리로 */let b=-1,m=1e9;Q.seats().forEach((s,k)=>{if(!Q.seatOpen(k)||s[1]>mid[1]-10)return;const d=Math.hypot(s[0]-mid[0],s[1]-mid[1]);if(d<m&&!Q.placed().some(x=>x!=u&&x.s==k)){m=d;b=k}});if(b>=0)Q.sit(u,b)}
  {const p=scr(mid[0],0,mid[1]-20);if(p&&!CUTSKIP)camTo(p,1.7,0,1)}/* 검은 화면 뒤에서 미리 확대 */await wait(1400);bk.classList.add('out');await wait(1300);bk.className='';
- const W=[],wisp=d=>{Q.spawn('f');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)return null;e.d=d;e.cutL=1;e.cutF=1;const p=Q.at(Q.PR(e),e.d);e.x=p[0];e.y=p[1];W.push(e);if(!CUTSKIP){burst(e.x,12,e.y,12,60,['#9ae0ff','#3a80ff','#ffffff'],{g:-30,t:.5});sfx('fire')}return e};
- wisp(d0+stp*(N-1)/2);await wait(1000);for(let k=0;k<N;k++){if(k==(N-1)/2)continue;wisp(d0+stp*k);await wait(CUTSKIP?0:170)}/* 파바바박 */await wait(900);
- for(let t=0;t<70&&!CUTSKIP;t++){for(const e of W){if(e.dead)continue;e.d+=.55*Q.KU;const p=Q.at(Q.PR(e),e.d);e.x=p[0];e.y=p[1]}await wait(33)}/* 천천히 오른쪽으로 */
+ const W=[],rn=(a,b)=>a+Math.random()*(b-a),wisp=(d,k)=>{Q.spawn(k||'f');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)return null;e.d=d;e.cutL=1;e.cutF=1;e.oy=rn(-11,11)*Q.KU;e.ox=rn(-10,10)*Q.KU;e.sp=rn(.4,.72)/* 줄 밖으로 들쭉날쭉, 걷는 빠르기도 제각각 */;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+e.ox;e.y=p[1]+e.oy;W.push(e);if(!CUTSKIP){burst(e.x,12,e.y,12,60,['#9ae0ff','#3a80ff','#ffffff'],{g:-30,t:.5});sfx('fire')}return e};
+ wisp(d0+stp*(N-1)/2);await wait(1000);{/* 간격·순서·크기를 불규칙하게: 가끔 큰 도깨비불 */let d=d0;const L=[];for(let k=0;k<N;k++){if(k!=(N-1)/2)L.push(d);d+=stp*rn(.55,1.45)}L.sort(()=>Math.random()-.5);for(const dd of L){wisp(dd,Math.random()<.3?'n':'f');await wait(CUTSKIP?0:rn(80,320))}}/* 파바바박 */await wait(900);
+ for(let t=0;t<70&&!CUTSKIP;t++){for(const e of W){if(e.dead)continue;e.d+=(e.sp||.55)*Q.KU;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+(e.ox||0);e.y=p[1]+(e.oy||0)+Math.sin(t*.25+e.ox)*1.5}await wait(33)}/* 천천히 오른쪽으로 */
  await wait(400);await say('c12a');
  bk.className='';camTo(null,1,CUTSKIP?0:1.6)/* 확대가 풀리며 맵 전체 → 시작 */;await wait(1700);camOff();for(const e of W){e.dead=1;e.gone=1}/* 연출용 도깨비불은 치운다 */skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function cut15(rb,bs){/* 1-5: 감투 도깨비에게 토끼가 진다 → 둘러싼 도깨비들 → 어흥, 호랑이의 피의 사냥 → 1-5 다시 */const f=STF(),B=Q.B;f.c1t=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
