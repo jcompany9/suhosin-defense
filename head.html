@@ -437,6 +437,11 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #ydms .msk,#ydms .msk img{width:38px!important;height:38px!important}
 #ydms .msk.off i{width:30px!important;height:30px!important}
 #ydms .mskw em{display:none}
+/* 공통 액자틀: 챕터 길과 같은 테두리 (8칸, 아래 그림자 포함 12칸). 창·단추는 모두 이 틀로 */
+.frm,#ydms,#ydinv,#dtab button,#tut .tb,#dinv .idsc,#yinv .idsc{border-style:solid!important;border-width:8px 8px 12px 8px!important;border-image:var(--frm) 8 8 12 8 fill stretch!important;background:none!important;box-shadow:none!important;image-rendering:pixelated;border-radius:0!important}
+#ydgo{border-style:solid!important;border-width:8px 8px 12px 8px!important;border-image:var(--frm) 8 8 12 8 stretch!important;background:#b8321f padding-box!important;box-shadow:none!important;border-radius:0!important}
+#dtab button{height:44px!important;line-height:24px!important}
+#ydms{padding:0 4px!important}
 #ydgo{background:#c0392b;border:0;box-shadow:0 0 0 2px #3a1608,inset 0 0 0 2px #ffb070,inset 0 -5px 0 #8a2418,0 4px 0 2px #0008;border-radius:3px}
 #ydgo:active{transform:translateY(2px)}
 #ydinv{background:#1e150c;border:0;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #c8a060,inset 0 -5px 0 #0b0805aa,0 4px 0 2px #0008;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#f4e6c0;font:12px/14px G11B,G11}
