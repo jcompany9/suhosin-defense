@@ -347,9 +347,9 @@ const W=[],rn=(a,b)=>a+Math.random()*(b-a),wisp=(d,k)=>{Q.spawn(k||'f');const e=
  const wh=e=>{if(e&&!CUTSKIP)hole(()=>wpt(e.x,e.y,12),e.k=='n'?28:21,1)};
  wh(wisp(d0+stp*(N-1)/2));await wait(CUTSKIP?0:1000);{/* 간격·순서·크기를 불규칙하게: 가끔 큰 도깨비불 */let d=d0;const L=[];for(let k=0;k<N;k++){if(k!=(N-1)/2)L.push(d);d+=stp*rn(.55,1.45)}L.sort(()=>Math.random()-.5);for(const dd of L){wh(wisp(dd,Math.random()<.3?'n':'f'));await wait(CUTSKIP?0:rn(80,320))}}/* 파바바박 */await wait(CUTSKIP?0:900);
  if(!CUTSKIP){/* 마지막으로 토끼 자리에 빛 */sfx('up');hole(()=>{const p=wpt(u.x,u.y,16);return p&&[p[0],p[1]-8]},72,0);await wait(1600)}
- await say('c12a')/* 어두운 채로 대사 → 끝나면 밝아짐 */;bk.classList.add('out');await wait(CUTSKIP?0:1300);paint=0;bk.className='';bk.style.background='';bk.innerHTML='';await wait(CUTSKIP?0:300);
- for(let t=0;t<70&&!CUTSKIP;t++){for(const e of W){if(e.dead)continue;e.d+=(e.sp||.55)*Q.KU;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+(e.ox||0);e.y=p[1]+(e.oy||0)+Math.sin(t*.25+e.ox)*1.5}await wait(33)}/* 천천히 오른쪽으로 */
- await wait(300);
+ await say('c12a')/* 어두운 채로 대사 → 끝나면 밝아짐 */;bk.classList.add('out')/* 밝아지면서 바로 걷기 시작 */;const bkOff=()=>{paint=0;bk.className='';bk.style.background='';bk.innerHTML=''};if(CUTSKIP)bkOff();
+ for(let t=0;t<70&&!CUTSKIP;t++){if(t==40)bkOff();for(const e of W){if(e.dead)continue;e.d+=(e.sp||.55)*Q.KU;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+(e.ox||0);e.y=p[1]+(e.oy||0)+Math.sin(t*.25+e.ox)*1.5}await wait(33)}/* 천천히 오른쪽으로 */
+ bkOff();await wait(300);
  bk.className='';camTo(null,1,CUTSKIP?0:1.6)/* 확대가 풀리며 맵 전체 → 시작 */;await wait(1700);camOff();for(const e of W){e.dead=1;e.gone=1}/* 연출용 도깨비불은 치운다 */skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function cut15(rb,bs){/* 1-5: 감투 도깨비에게 토끼가 진다 → 둘러싼 도깨비들 → 어흥, 호랑이의 피의 사냥 → 1-5 다시 */const f=STF(),B=Q.B;f.c1t=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
  const end=Q.P().PT[Q.P().PT.length-1],rx=end[0],ry=end[1]+46/* 산신령 바로 앞에 쓰러진 토끼 */;hideU(rb);RSIT={x:rx/K,z:ry/K,dir:0};RHURT=1;sfx('fail');
