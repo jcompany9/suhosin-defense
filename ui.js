@@ -382,15 +382,11 @@ async function tigerIn(){/* 1-4: 게임을 멈추지 않고 호랑이가 하늘�
  const im=document.createElement('img');im.src=TIGER_PNG;im.style.cssText='position:fixed;z-index:30;image-rendering:pixelated;pointer-events:none;transform-origin:50% 90%';document.body.appendChild(im);const t0=performance.now(),D=600;while(1){const p=scr(tx,0,ty),q2=scr(tx+K,0,ty),sc=p&&q2?Math.abs(q2[0]-p[0]):1,v=Math.min(1,(performance.now()-t0)/D);if(p){im.style.left=p[0]+'px';im.style.top=(p[1]-(1-v*v)*innerHeight)+'px';im.style.transform=`translate(-50%,-90%) scale(${sc})`}if(v>=1)break;await wait(16)}im.remove();
  if(!Q.B)return;tg.x=tx;tg.y=ty;tg.hidT=0;shake=Math.max(shake||0,.5);burst(tx,6,ty,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');Q.FX.on('tigerin',tg);await wait(300);huntSnd();
  for(const e of Q.B.es){if(e.dead)continue;Q.FX.on('bleedpop',e);if(e.k=='b'||e.fat){e.bl=8;e.bld=e.mx*.01;e.guard=0}}Q.storyHit(0,.2,3)/* 피의 사냥 */;toast('호랑이가 합류했다!',1800)}
-async function cut13t(u){/* 1-4 첫 장면: 산신령 칸 → 2번 → 1번 칸으로 빨라졌다 천천히 멈춤 → 1번 칸 입구에서 단단한 도깨비가 포물선으로 날아감(화면이 따라감) → 산신령 앞에 쿵 → 토끼 놀람 → 사방에서 넷 더 쿵 → 시작 */const f=STF();f.c13t=1;f.c13w=f.c13w||0;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
- const R0=Q.P().R[0],PT=Q.P().PT,end=PT[PT.length-1],S0=Q.seats(),G=GR(),NC=G?G.cols:3,PW=PGW(),TWq=Q.TW,cl=v=>Math.max(0,Math.min((NC-1)*PW,v)),camX=x=>cl((x/TWq-.5)*PW);
- {let s1=-1,m=1e9;for(const k of openSeats()){if(Q.placed().some(x=>x!=u&&x.s==k))continue;const[x,z]=S0[k],d=Math.hypot(x-end[0],z-end[1]);if(d<m){m=d;s1=k}}if(s1>=0)Q.sit(u,s1)}/* 토끼는 산신령 앞 */
- const pan=async(a,b,dur)=>{const t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/dur),e=v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;CAMT=a+(b-a)*e;if(v>=1)break;await wait(16)}CAMT=b};
- CAMT=cl((NC-1)*PW);await wait(CUTSKIP?0:900);await pan(CAMT,0,CUTSKIP?0:2600)/* 빨라졌다 천천히 멈춤 */;await wait(CUTSKIP?0:700);
- const throwOne=async(x0,y0,d1,dur,follow)=>{Q.spawn('a');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)return null;const p1=Q.at(Q.PR(e),d1),t0=performance.now(),H=follow?150:110;e.d=d1;while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/dur);e.x=x0+(p1[0]-x0)*v;e.y=y0+(p1[1]-y0)*v-Math.sin(v*Math.PI)*H*Q.KU/* 포물선 */;if(follow)CAMT=camX(e.x);if(v>=1)break;await wait(16)}e.x=p1[0];e.y=p1[1];burst(e.x,4,e.y,22,110,['#8a7050','#d8c8a8','#ff8a5a'],{g:200,t:.5});sfx('thud');shake=Math.max(shake||0,follow?.55:.35);return e};
- {/* 첫 녀석: 1번 칸 입구에서 산신령 앞까지 날아간다, 화면이 따라간다 */const st=Q.at(R0,R0.on*Q.KU+10);sfx('swd');await throwOne(st[0],st[1],R0.LEN*Q.KU*.86,CUTSKIP?0:2300,1)}
- CAMT=cl((NC-1)*PW);await wait(CUTSKIP?0:500);await say('c14a')/* 토끼가 놀란다 */;
- if(!CUTSKIP){/* 넷 더: 화면 밖 사방에서 포물선으로 툭툭 */const x0=(NC-1)*TWq,x1=NC*TWq,dS=Q.dAtX(x0),dE=R0.LEN*Q.KU*.92,src=[[x0-60,end[1]-80],[x1+60,end[1]-60],[x0+TWq*.3,-120],[x0+TWq*.7,TWq*1.4]];const P=[];for(let k=0;k<4;k++){P.push(throwOne(src[k][0],src[k][1],dS+(dE-dS)*(.15+.2*k),900,0));await wait(260)}await Promise.all(P)}
+async function cut13t(u){/* 1-4 첫 장면 (산신령 칸): 화면 밖에서 단단한 도깨비가 빙글빙글 날아와 쿵 → 누워 잠깐 기절 → 토끼 놀람 → 사방에서 넷 더 → 시작 */const f=STF();f.c13t=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
+ const R0=Q.P().R[0],L=R0.LEN*Q.KU,fly=async(e,dur)=>{const t0=performance.now();while(!CUTSKIP&&e.tw){const v=Math.min(1,(performance.now()-t0)/dur),w=e.tw;w.q=v;e.x=w.x0+(w.x1-w.x0)*v;e.y=w.y0+(w.y1-w.y0)*v;if(v>=1)break;await wait(16)}Q.twLand(e)};
+ await wait(CUTSKIP?0:900);sfx('swd');{const e=Q.throwIn('a',L*.8,-80,-140,1.6,150);await fly(e,CUTSKIP?0:1600)}
+ await wait(CUTSKIP?0:700);await say('c14a');
+ if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.throwIn('a',d,x,y,1,100);P.push(fly(e,900));await wait(260)}await Promise.all(P)}
  await wait(CUTSKIP?0:800);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function cut14a(u){/* 1-4 첫 장면: 화면이 길 입구로 다가감 → 쿵, 쿵, 쿵 단단한 도깨비 셋이 차례로 떨어짐 → 토끼 대사 → 시작 */const f=STF();f.c14a=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
  const R0=Q.P().R[0],on=R0.on*Q.KU,ent=Q.at(R0,on+40);await wait(400);if(!CUTSKIP){const p=scr(ent[0],0,ent[1]-20);if(p)camTo(p,1.8,1.1,1)}await wait(CUTSKIP?0:1300);
