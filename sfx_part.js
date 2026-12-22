@@ -36,6 +36,6 @@ const SFX=(()=>{let T=0,out,pit=1,vol=1;
   up:[.05,.25,g=>{M(659,.2,0,.3);M(988,.2,.07,.5);N('bandpass',1500,5000,.16,.06,0,1,.06)}],
   put:[.05,.1,g=>{O(260,120,.08,.42);N('lowpass',1200,400,.05,.22)}],
   coin:[.05,.25,g=>{M(1319,.13,0,.25);M(1760,.14,.06,.45)}]};
- return(k,x=180,g=0,when)=>{const[gap,w,fn]=K[k];T=when??ac.currentTime;if(T-(lastS[k]??-9)<gap)return;lastS[k]=T;
+ return(k,x=180,g=0,when)=>{if(!K[k])return/* 없는 소리 이름은 그냥 넘김 */;const[gap,w,fn]=K[k];T=when??ac.currentTime;if(T-(lastS[k]??-9)<gap)return;lastS[k]=T;
   const hit=/sword|arrow|fire|water|pop/.test(k);pit=hit?(.93+Math.random()*.14)*(1-g*.035):1;vol=hit?.8+g*.06:.75;
   out=ac.createGain();let e=out;if(ac.createStereoPanner){e=ac.createStereoPanner();e.pan.value=Math.max(-.6,Math.min(.6,(x-180)/300));out.connect(e)}e.connect(bus);const r=ac.createGain();r.gain.value=w;e.connect(r).connect(wet);fn(g)}})();

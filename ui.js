@@ -229,10 +229,10 @@ const STL={/* 대사: [누가, 말] */
  c1s:[['토끼','오늘도 당근이 잘 자랐네. 이대로면 올해는 풍년이겠어.','h'],['토끼','…응? 저 숲 쪽에 파란 불이 둥둥 떠다니네.','o'],['토끼','도깨비불?! 저리 가, 거긴 내 당근밭이야!','a'],['토끼','안 되겠다. 창고에 넣어 둔 활, 오랜만에 꺼내야겠어.','d']],
  c1o1:[['토끼','좋아. 이대로면 올해는 당근 풍년이겠어~','h']],c1o2:[['토끼','응? 저건 뭐지?!','o']],c1o3:[['토끼','도깨비불?!','o']],c1o4:[['토끼','안돼! 이러다간 내 당근이 다 망가지겠어!','a']],
  c1w1:[['토끼','이게 도대체 무슨 일이지?!','w']],c1w4:[['토끼','어? 저 길은?!','o']],c1w5:[['토끼','길목을 막아야겠다. 한 놈도 못 지나가게!','d']],
- c1h:[['토끼','저건… 진짜 도깨비?!','o'],['토끼','화살이 튕겨 나가잖아!','w']],c12a:[['토끼','이 많은 도깨비불이… 어디서 오는 거지?','o'],['토끼','이 길로 올라가면 산이 위험해져.','w'],['토끼','여기서 막아야 해. 한 놈도 못 지나가게!','d']],c13a:[['토끼','길이 저 너머까지 이어져 있어… 산신령님 계신 쪽이야.','o']],
+ c1h:[['토끼','저건… 진짜 도깨비?!','o'],['토끼','화살이 튕겨 나가잖아!','w']],c12a:[['토끼','이 많은 도깨비불이… 어디서 오는 거지?','o'],['토끼','이 길로 계속 올라가면 산이 위험해지는데...','w'],['토끼','더는 올라가지 못하도록 막아야 해!','d']],c13b:[['토끼','또 다시 몰려오기 시작했어! 막아내자!','d']],c13a:[['토끼','길이 저 너머까지 이어져 있어… 산신령님 계신 쪽이야.','o']],
  c1r:[['토끼','바람이 손끝에 모여… 이거라면 한꺼번에 날려 버릴 수 있겠어!','d']],
  c1w:[['토끼','이게 도대체 무슨 일이지?','w'],['토끼','남은 도깨비불이 전부 산 위로 올라가… 저쪽은 산신령님 계신 곳인데.','o'],['토끼','길목에서 막아야 해. 한 놈도 못 지나가게!','d']],
- c1a:[['토끼','헉, 헉… 드디어 산신령님 앞이야.','z'],['토끼','여기서 무너지면 산도, 내 당근밭도 끝이야. 절대 못 지나가!','a']],
+ c1a:[['토끼','도깨비가 노리는게 이건가? 갑자기 왜?','o']],
  c15a:[['토끼','헉… 헉… 화살이 닿질 않아…','w'],['토끼','미안해요, 산신령님… 여기까지인가 봐.','w']],c15b:[['호랑이','피 냄새는 감투로도 못 숨기지.'],['토끼','호, 호랑이…?!','o'],['호랑이','일어나, 토끼. 산신령은 아직 안 무너졌어.'],['토끼','…응! 다시 간다!','d']],
  c1t:[['토끼','화살이… 안 먹혀! 이러다 산신령님이…!','w'],['호랑이','어? 너 토끼 아니냐? 활 놨다며.'],['토끼','보면 몰라? 좀 도와!','a'],['호랑이','하, 시끄러워서 와 봤더니. 오랜만에 몸 좀 풀겠네.']],
  c1j:[['호랑이','저 덩치는 뭐야… 지금까지 놈들이랑 급이 달라.'],['진','늦어서 미안. 하늘에서 보니 도깨비불이 이 산을 덮고 있더라.'],['토끼','진!','o'],['진','인사는 나중에. 저 녀석부터 치우자.']],
@@ -356,16 +356,16 @@ async function cut15(rb,bs){/* 1-5: 감투 도깨비에게 토끼가 진다 → 
  for(const e of B.es){if(e.dead)continue;if(!CUTSKIP)Q.FX.on('bleedpop',e);if(e.k=='b'){e.bl=8;e.bld=e.mx*.01;e.guard=0}}Q.storyHit(0,.2,3)/* 피의 사냥: 졸개는 쓰러지고 감투 도깨비는 피를 흘린다 */;await wait(1100);
  camTo(null,1,1);RHURT=0;RSIT=null;showU(rb);await wait(700);await say('c15b');
  skipBtn(0);CUTSKIP=0;CUT=0;STY=0;f.c15r=1;Q.setB(null);setMap();Q.idleUnits();hud(1);toast('1-5 다시 시작',1600)}
-async function cut13(u){/* 1-3 첫 장면: 맵이 세 칸으로 넓어짐 → 끝 칸 산신령이 빛남 → 토끼가 길 따라 달려가 산신령 앞에 선다 → 화면 밀기 → 가호(혼불) 안내 */const f=STF();f.c13w=1;f.c1a=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
- const PT=Q.P().PT,end=PT[PT.length-1],S0=Q.seats();
- {/* 먼저 맨 왼쪽(길 입구 쪽) 자리에 앉혀 둔다 */let b=-1,m=1e9;S0.forEach((s,k)=>{if(!Q.seatOpen(k)||Q.placed().some(x=>x!=u&&x.s==k))return;const d=s[0];if(d<m){m=d;b=k}});if(b>=0)Q.sit(u,b)}
- CAMT=0;await wait(1100);await say('c13a');if(!CUTSKIP){CAMT=PGW();await wait(1600);CAMT=PGW()*2;await wait(1800);Q.FX.on('sgglow',{});await wait(900)}
- CAMT=0;await wait(CUTSKIP?0:900);
- let s1=-1;{let m=1e9;for(const k of openSeats()){if(Q.placed().some(x=>x!=u&&x.s==k))continue;const[x,z]=S0[k],d=Math.hypot(x*Q.KU-end[0],z*Q.KU-end[1]);if(d<m){m=d;s1=k}}}
- if(s1>=0&&!CUTSKIP){/* 길 따라 콩콩 달려간다: 화면도 따라간다 */const q=S0[s1],P=[[u.x,u.y],...PT.filter(p=>p[0]>u.x+20),[q[0]*Q.KU,q[1]*Q.KU]],L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=L[L.length-1],dur=4200,t0=performance.now(),x0=P[0][0],x1=P[P.length-1][0];
-  while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/dur),d=v*tot;let i=1;while(i<P.length-1&&L[i]<d)i++;const a=P[i-1],b=P[i],w=(d-L[i-1])/Math.max(1,L[i]-L[i-1]);u.x=a[0]+(b[0]-a[0])*w;u.y=a[1]+(b[1]-a[1])*w-Math.abs(Math.sin(v*40))*6*Q.KU/* 콩콩 */;u.f=b[0]<a[0]?-1:1;CAMT=PGW()*2*Math.min(1,Math.max(0,(u.x-x0)/Math.max(1,x1-x0)));if(v>=1)break;await wait(16)}}
- if(s1>=0)Q.sit(u,s1);CAMT=PGW()*2;await wait(CUTSKIP?0:500);await say('c1a');skipBtn(0);CUTSKIP=0;CUT=0;STY=0;
- const c1=CAMT??0;tutRun([{t:'맵이 넓어졌습니다. 화면을 옆으로 밀어 다른 칸을 봅니다.',free:1,drag:()=>[[innerWidth*.25,innerHeight*.42],[innerWidth*.75,innerHeight*.42]],until:()=>Math.abs((CAMT??0)-c1)>PGW()*.3||performance.now()-TUTS.t0>9000/* 못 밀어도 9초 뒤엔 넘어감 */}]/* 혼불·가호 안내는 게이지가 처음 찰 때 */)}
+async function cut13(u){/* 1-3 첫 장면 (산신령 칸 하나): 까만 화면 속 토끼가 길 따라 달려옴 → 산신령 앞에 닿을 때 밝아짐 → 대사 → 새 도깨비들 등장 → 대사 → 시작 */const f=STF();f.c13w=1;f.c1a=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
+ const PT=Q.P().PT,end=PT[PT.length-1],S0=Q.seats();let s1=-1;{let m=1e9;for(const k of openSeats()){if(Q.placed().some(x=>x!=u&&x.s==k))continue;const[x,z]=S0[k],d=Math.hypot(x-end[0],z-end[1]);if(d<m){m=d;s1=k}}}
+ cutMask(1,1);CMASK.spot=0/* 처음부터 까만 화면 */;hideU(u);camOff();await wait(CUTSKIP?0:900);
+ if(!CUTSKIP&&s1>=0){/* 달리는 토끼 그림(1-1 제목 아래 그 그림)을 길 따라 움직인다. 까만 막 아래라 처음엔 안 보이고, 도착 직전에 밝아진다 */const q=S0[s1],P=[...PT.slice(0,-1),[q[0],q[1]]],L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=L[L.length-1],dur=5200,t0=performance.now();
+  const rr=document.createElement('i');rr.className='rrun rrun2';rr.style.backgroundImage=`url(${RRUN_PNG})`;document.body.appendChild(rr);let lit=0;sfx('gallop');
+  while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/dur),d=v*tot;let i=1;while(i<P.length-1&&L[i]<d)i++;const a=P[i-1],b=P[i],w=(d-L[i-1])/Math.max(1,L[i]-L[i-1]),x=a[0]+(b[0]-a[0])*w,z=a[1]+(b[1]-a[1])*w,p=scr(x,0,z);if(p){rr.style.left=p[0]+'px';rr.style.top=p[1]+'px';rr.style.transform=`translate(-50%,-88%) scaleX(${b[0]<a[0]-1?-1:1})`}
+   if(!lit&&v>.72){lit=1;cutMask(0,1400)/* 도착 직전에 서서히 밝아짐 */}if(v>=1)break;await wait(16)}rr.remove()}
+ if(CMASK){CMASK=null;$('cutm').hidden=true}CUTH=-1;showU(u,s1>=0?s1:undefined)/* 산신령 앞 자리에 선다 */;Q.FX.on('sgglow',{});await wait(CUTSKIP?0:700);await say('c1a');
+ if(!CUTSKIP){/* 새 도깨비들: 길 입구에 팍팍 나타난다 */const R0=Q.P().R[0],on=R0.on*Q.KU;const K2=['f','f','a','f','n'];for(let k=0;k<K2.length;k++){Q.spawn(K2[k]);const e=Q.B&&Q.B.es[Q.B.es.length-1];if(e){e.d=on+20+k*14*Q.KU;const p=Q.at(Q.PR(e),e.d);e.x=p[0];e.y=p[1];burst(e.x,12,e.y,14,70,K2[k]=='a'?['#ff8a5a','#a03020','#fff']:['#9ae0ff','#3a80ff','#ffffff'],{g:-30,t:.6});sfx(K2[k]=='a'?'thud':'fire');shake=Math.max(shake||0,.12)}await wait(380)}await wait(700)}
+ await say('c13b');skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function cut14(u){/* 1-4 첫 장면: 맨 오른쪽 칸의 산신령 동상에 닿는다 */const f=STF();f.c1a=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
  CAMT=0;await wait(900);if(!CUTSKIP)CAMT=PGW()*2;await wait(2200);if(!CUTSKIP)Q.FX.on('sgglow',{});await say('c1a');CAMT=0;await wait(600);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 function tut12(u){/* Lv5: 필살기가 열리고 쿨타임이 돌면 저절로 나간다 */const f=STF();f.t12=1;
@@ -385,7 +385,7 @@ function storyTick(){/* 이야기 장면을 띄울 때인지 본다 (1장 춘화
  if(st==3&&!f.c1h){/* 1-3: 진짜 도깨비 첫 등장 → 첫 가호 카드 (토끼 화살 변형 셋 중 하나) */const a=B.es.find(e=>e.k=='a'&&!e.dead),p=a&&wpt(a.x,a.y,24);if(p&&p[0]>30&&p[0]<innerWidth-30&&p[1]>110&&p[1]<innerHeight-170){f.c1h=1;STY=1;storyShow('c1h',()=>tutRun([{t:'진짜 도깨비가 나타났습니다. 단단해서 화살이 잘 박히지 않습니다.',at:()=>a.dead?null:wpt(a.x,a.y,24),r:34,tap:1},{t:'산신령이 가호를 내립니다. 하나를 골라 토끼의 화살을 바꿉니다.',at:()=>wpt(rb.x,rb.y,26),r:34,tap:1}],()=>{cardShow(Q.cardDeal3());if(CARDO)tutRun([{t:'가호 한 장을 고릅니다. 이번 장이 끝날 때까지 유지됩니다.',at:ept('#cards .cw'),until:()=>!CARDO}])}));return}}/* 1-3: 단단한 도깨비 첫 등장 */
  if(0)lvTo(3,9)/* 회오리는 1-5 뒤로 미룸 *//* 1-4 중반인데 Lv10이 안 됐으면 채워 준다 */;
  if(st>=6&&!f.c1r&&rb&&S.lv[3]>=9){if(!Q.skHas(3,'회오리')){Q.skLv(3,'회오리');S.skl['3:회오리']=1}STY=1;storyShow('c1r',()=>tutRun([{t:'회오리 해금! 적이 몰리면 자동.',at:()=>wpt(rb.x,rb.y,26),r:34,tap:1}]));return}/* 1-4: Lv10 회오리 */
- if(st==3&&!f.c13w&&rb){cut13(rb);return}/* 1-3: 맵이 세 칸 → 산신령 앞으로 달려감 */
+ if(st==3&&!f.c13w&&rb){cut13(rb);return}if(st==6&&!f.swp&&rb){f.swp=1;const c1=CAMT??0;tutRun([{t:'맵이 넓어졌습니다. 화면을 옆으로 밀어 다른 칸을 봅니다.',free:1,drag:()=>[[innerWidth*.75,innerHeight*.42],[innerWidth*.25,innerHeight*.42]],until:()=>Math.abs((CAMT??0)-c1)>PGW()*.3||performance.now()-TUTS.t0>9000}]);return}/* 1-6: 처음으로 두 칸 *//* 1-3: 맵이 세 칸 → 산신령 앞으로 달려감 */
  if(st==5&&!f.c1t&&rb){/* 1-5: 감투 도깨비가 나오고 조금 뒤(또는 수호물 45%) 토끼가 진다 → 호랑이 */const bs=B.es.find(e=>e.k=='b'&&!e.dead);if(bs&&B.bwT==null)B.bwT=B.t;if((bs&&B.t-B.bwT>2.5)||B.en/B.enm<=.45)/* 감투 도깨비가 나오자마자 진다 */{cut15(rb,bs);return}}
  if(st==5&&f.c15r&&!f.t15&&B.t>2){/* 1-5 다시: 출혈과 아래 창 안내 */const tg=Q.placed().find(x=>x.t==2);if(tg){f.t15=1;tutRun([{t:'호랑이가 동료가 되었습니다. 호랑이의 공격은 적에게 출혈을 입힙니다.',at:()=>wpt(tg.x,tg.y,26),r:34,tap:1},{t:'출혈 중인 감투 도깨비는 감투로 숨지 못합니다.',at:()=>wpt(tg.x,tg.y,26),r:34,tap:1},{t:'아래 지신 탭을 눌러 동료들을 확인합니다.',at:ept('#dtab [data-v=z]'),until:()=>DRW=='z'},{t:'▼를 누르면 아래 창이 접힙니다.',at:ept('#dtab .dx'),until:()=>!DRW}]);return}}
  if(st==20&&!f.c1j&&B.es.some(e=>e.k=='b'&&!e.dead)){/* 챕터 보스가 나오면: 낙뢰 아래 진 */STY=1;f.c1j=1;const u=Q.storyJoin(4);Q.storyHit(0,.2,0);if(u)Q.FX.on('jinin',u);setTimeout(()=>storyShow('c1j'),1700);return}}
