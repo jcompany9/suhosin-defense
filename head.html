@@ -102,11 +102,11 @@ body #pn.idle{display:flex;align-items:center;gap:6px;background:linear-gradient
 #pn #inv .iv img{left:6px;top:6px}
 #sghp.drn{animation:drn .4s steps(2)}@keyframes drn{0%{box-shadow:0 0 0 2px #ff1a10,0 0 8px #ff1a10}100%{box-shadow:0 0 0 2px #0b0805}}
 
-#sghp{position:fixed;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 2px);z-index:20;display:flex;align-items:center;gap:5px;padding:3px 10px 3px 7px;background:#000a;border:2px solid #7a5426;border-radius:3px;pointer-events:none}/* 왼쪽 위 체력 숫자 */
-#sghp i,#sghp b{display:none}
-#sghp svg{width:18px;height:18px;color:#ff5a4a}
-#sghp em{font-style:normal;font-weight:800;font-size:16px;color:#fff;text-shadow:0 1px 0 #000;min-width:28px}
-#sghp.low em{color:#ff6a5a;animation:sghl .5s steps(2) infinite}@keyframes sghl{50%{filter:brightness(1.6)}}
+/* 왼쪽 위 체력 숫자 */
+
+
+
+@keyframes sghl{50%{filter:brightness(1.6)}}
 #utip .nm .sk2{display:block;font-size:10px;line-height:13px;margin-top:1px;white-space:nowrap}#utip .nm .sk2 i{font-style:normal;position:static;display:inline}#utip .nm .sk2{position:static}
 #dropx{position:fixed;left:50%;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#2a0c0ad8;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #d84a3a;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:45;pointer-events:none;transition:transform .08s}
 #dropx b{font:24px/24px G11B,G11;color:#ff8a78}#dropx small{font:10px/12px G11,sans-serif;color:#ffd0c8}
@@ -130,7 +130,7 @@ body.pz::after{content:'일시 정지';position:fixed;left:50%;top:38%;transform
 #pn.idle #dtab{display:flex}
 #pn.idle:not(.dopen) #dtab{flex:1 1 auto}
 #dtab button{flex:1;height:30px;min-height:0;padding:0;border:0;background:#1e150c;color:#f4e6c0;font:13px/30px G11B,G11;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 1px #c8a06066}
-#pn.idle:not(.dopen) #dtab button[data-v=z]::before,#pn.idle:not(.dopen) #dtab button[data-v=i]::before{content:'▲ ';color:#c8a060}
+#dtab .dop{color:#ffd070}
 #dtab button.on{background:#3a2810;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #ffd070;color:#ffe8b8}
 #dtab .dx{flex:0 0 44px}
 #pn:not(.dopen) #dtab .dx{display:none}
@@ -455,12 +455,30 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 
 .lki{width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;display:inline-block}/* 자물쇠 */
 #sheet .nd.lk{filter:none!important;opacity:1!important;position:relative}#sheet .nd.lk>img:not(.lki){filter:grayscale(1) brightness(.45)}#sheet .nd.lk u{opacity:.5}#sheet .nd .lki.on{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:20px;height:20px;filter:none}
-#story{position:fixed;inset:0;z-index:60}#newv{position:fixed;left:8px;bottom:64px;z-index:2000;pointer-events:auto!important;padding:6px 10px;background:#1e3a50;color:#dff4ff;border:2px solid #8ad8ff;border-radius:3px;font-size:13px;font-weight:700;box-shadow:0 3px 0 #0008}#newv[hidden]{display:none}#ver{position:fixed;right:4px;bottom:2px;z-index:90;font:10px/12px monospace;color:#fff8;text-shadow:0 1px 0 #000;pointer-events:none}#hgw{position:fixed;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 34px);z-index:20;padding:3px 10px 5px 7px;background:#000a;border:2px solid #7a5426;border-radius:3px;pointer-events:none}/* 혼불 숫자 + 수호물 경험치 */#hgn{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px;color:#fff;text-shadow:0 1px 0 #000}#hgn svg{width:18px;height:18px}
+#story{position:fixed;inset:0;z-index:60}#newv{position:fixed;left:8px;bottom:64px;z-index:2000;pointer-events:auto!important;padding:6px 10px;background:#1e3a50;color:#dff4ff;border:2px solid #8ad8ff;border-radius:3px;font-size:13px;font-weight:700;box-shadow:0 3px 0 #0008}#newv[hidden]{display:none}#ver{position:fixed;right:4px;bottom:2px;z-index:90;font:10px/12px monospace;color:#fff8;text-shadow:0 1px 0 #000;pointer-events:none}/* 혼불 숫자 + 수호물 경험치 */
 #hgw>.ic{display:none}
 #sglv{position:fixed;z-index:7;transform:translate(-50%,-100%);font:13px/15px G11B,G11;color:#bfe6ff;text-shadow:0 1px 0 #000,0 0 3px #000;white-space:nowrap;pointer-events:none;opacity:0}
 #sglv.on{animation:sglv 1.6s ease-out}
 @keyframes sglv{0%{opacity:0;margin-top:4px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-6px}}
-#hgb{display:block;position:relative;width:100%;min-width:60px;height:4px;margin-top:3px;background:#0a1620;box-shadow:0 0 0 1px #2a4a60;overflow:hidden}#hgb i{position:absolute;left:0;top:0;bottom:0;display:block;width:0;background:linear-gradient(#bfe6ff,#3a90e8);transition:width .25s}#hgb.full i{background:linear-gradient(#fff,#8ad8ff);animation:hgf .5s infinite}@keyframes hgf{50%{filter:brightness(1.5)}}#cards{position:fixed;inset:0;z-index:75;background:radial-gradient(ellipse at 50% 45%,#0a1a2acc,#000d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#hgb.full i{background:linear-gradient(#fff,#8ad8ff);animation:hgf .5s infinite}#hbar{position:absolute;left:6px;right:6px;bottom:calc(100% + 4px);display:flex;gap:6px;pointer-events:none}/* 정보창 위: 체력(왼쪽) · 경험치(오른쪽) */
+#sghp,#hgw{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;height:34px;box-sizing:border-box;border-style:solid;border-width:8px 8px 12px 8px;border-image:var(--frm) 8 8 12 8 fill stretch;image-rendering:pixelated;padding:0 2px}
+#sghp[hidden],#hgw[hidden]{display:none}
+#sghp svg{flex:0 0 16px;width:16px;height:16px;color:#ff5a4a}
+#sghp .tk,#hgb{position:relative;flex:1 1 auto;display:block;height:8px;background:#0b0605;box-shadow:0 0 0 1px #000,inset 0 1px 0 #00000080;overflow:hidden;text-decoration:none}
+#sghp .tk i,#sghp .tk b,#hgb i{position:absolute;left:0;top:0;bottom:0;display:block;width:0}
+#sghp .tk i{background:#fff0d8;opacity:.7}
+#sghp .tk b{background:linear-gradient(#ff8a6a,#d83a2a 60%,#a8281c)}
+#sghp em{flex:0 0 auto;font:13px G11B,G11;font-style:normal;color:#fff;text-shadow:0 1px 0 #000;min-width:22px;text-align:right}
+#sghp.low .tk b{animation:sghl .5s steps(2) infinite}#sghp.low em{color:#ff7a6a}
+#hgb{background:#06101a}
+#hgb i{background:linear-gradient(#bfe6ff,#3a90e8);transition:width .25s}
+#hgn{flex:0 0 auto;display:flex;align-items:center;gap:3px;font:13px G11B,G11;color:#fff;text-shadow:0 1px 0 #000}
+#hgn svg{width:15px;height:15px}
+#dtab .dop{display:none}
+#pn.idle:not(.dopen) #dtab .dop{display:block;flex:1}
+#pn.idle:not(.dopen) #dtab .tb{display:none}
+#pn.idle.dopen{position:absolute;z-index:30}
+@keyframes hgf{50%{filter:brightness(1.5)}}#cards{position:fixed;inset:0;z-index:75;background:radial-gradient(ellipse at 50% 45%,#0a1a2acc,#000d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 #cards .ct{color:#ffe8b8;font-size:16px;font-weight:700;padding:6px 18px;box-sizing:border-box;border-style:solid;border-width:8px 8px 12px 8px;border-image:var(--frm) 8 8 12 8 fill stretch;image-rendering:pixelated;text-shadow:0 1px 0 #000}/* 제목도 같은 액자 틀 */
 #cards .cw{display:flex;gap:8px;padding:0 8px}
 #cards .cd{position:relative;width:114px;min-height:176px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 5px 10px;box-sizing:border-box;color:#ffe8b8;background:none;border-style:solid;border-width:8px 8px 12px 8px;border-image:var(--frm) 8 8 12 8 fill stretch;image-rendering:pixelated;animation:cdin .3s ease-out backwards;font-family:inherit}/* 가호 카드: 우리 액자 틀 */
