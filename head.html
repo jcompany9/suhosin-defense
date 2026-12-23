@@ -460,7 +460,7 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #sglv{position:fixed;z-index:7;transform:translate(-50%,-100%);font:13px/15px G11B,G11;color:#bfe6ff;text-shadow:0 1px 0 #000,0 0 3px #000;white-space:nowrap;pointer-events:none;opacity:0}
 #sglv.on{animation:sglv 1.6s ease-out}
 @keyframes sglv{0%{opacity:0;margin-top:4px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-6px}}
-#hgb.full i{background:linear-gradient(#fff,#8ad8ff);animation:hgf .5s infinite}#hbar{position:absolute;left:6px;right:6px;bottom:calc(100% + 4px);display:flex;gap:6px;pointer-events:none}/* 정보창 위: 체력(왼쪽) · 경험치(오른쪽) */
+#hgb.full i{background:linear-gradient(#d8ffd0,#5ac070);animation:hgf .5s infinite}#hbar{position:absolute;left:6px;right:6px;bottom:calc(100% + 4px);display:flex;gap:6px;pointer-events:none}/* 정보창 위: 체력(왼쪽) · 경험치(오른쪽) */
 #sghp,#hgw{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;height:34px;box-sizing:border-box;border-style:solid;border-width:8px 8px 12px 8px;border-image:var(--frm) 8 8 12 8 fill stretch;image-rendering:pixelated;padding:0 2px}
 #sghp[hidden],#hgw[hidden]{display:none}
 #sghp svg{flex:0 0 16px;width:16px;height:16px;color:#ff5a4a}
@@ -470,9 +470,9 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #sghp .tk b{background:linear-gradient(#ff8a6a,#d83a2a 60%,#a8281c)}
 #sghp em{flex:0 0 auto;font:13px G11B,G11;font-style:normal;color:#fff;text-shadow:0 1px 0 #000;min-width:22px;text-align:right}
 #sghp.low .tk b{animation:sghl .5s steps(2) infinite}#sghp.low em{color:#ff7a6a}
-#hgb{background:#06101a}
-#hgb i{background:linear-gradient(#bfe6ff,#3a90e8);transition:width .25s}
-#hgn{flex:0 0 auto;display:flex;align-items:center;gap:3px;font:13px G11B,G11;color:#fff;text-shadow:0 1px 0 #000}
+#hgb{background:#06120a}
+#hgb i{background:linear-gradient(#5ab868,#2a7a3a 55%,#16502a);transition:width .25s}/* 수호물 경험치: 진한 초록 */
+#hgn{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:10px;display:flex;align-items:center;gap:3px;white-space:nowrap;font:14px G11B,G11;color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000}#hgn[hidden]{display:none}
 #hgn svg{width:15px;height:15px}
 #dtab .dop{display:none}
 #pn.idle:not(.dopen) #dtab .dop{display:block;flex:1}
