@@ -21,19 +21,26 @@ cards=[]
 c=card();im=Image.open(G+'hub/card_dstorm_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,25);cards.append(c)
 # 2 연막탄: 사용자 그림 (hub/card_smoke_src.png) 그대로
 c=card();im=Image.open(G+'hub/card_smoke_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
-# 3 잔영: 가운데 쥐는 검은 그림자 모습 (눈만 초록), 양옆으로 보라 그림자가 흐려지며 퍼짐
-c=card((150,80,220),.65);R0=Image.open(G+'art/frames/4_0/0.png').convert('RGBA')
-for dx,a,col in [(-21,.45,(120,50,200)),(21,.45,(120,50,200)),(-12,.8,(150,80,235)),(12,.8,(150,80,235))]:paste(c,tint(R0,col,a),26+dx,28)
-blk=tint(R0,(8,6,14),1.0);paste(c,tint(R0,(150,90,230),1.0),25,28);paste(c,tint(R0,(150,90,230),1.0),27,28);paste(c,blk,26,28)  # 보라 테두리 한 칸
-ex,ey=26-R0.width//2,28-R0.height//2
-GE,GE2=(120,255,150,255),(40,160,80,255)
-def eyes(x,y,big=1):  # 초록 눈 한 쌍 (가운데 밝고 둘레 흐린 빛)
-  if big:
-    for i in (0,4):dot(c,x+i-1,y-1,GE2,3);dot(c,x+i,y,GE,1);dot(c,x+i,y-1,(220,255,230,255))
-  else:
-    for i in (0,3):dot(c,x+i,y,GE)
-for dx in (-21,-12,0,12,21):eyes(ex+24+dx,ey+13,dx==0)  # 가운데 쥐와 그림자마다 눈
-for x,y in [(9,8),(38,7),(11,42),(39,43)]:eyes(x,y,0)  # 어둠 속에 숨어 있는 눈들
+# 3 잔영: 어둠 속 검은 쥐 + 살수처럼 빛나는 초록 눈. 둘레 어둠 여기저기에 초록 눈이 불규칙하게 떠 있다 (보라는 거의 빼고)
+def eyespr(k):  # 시전 자세 그림에서 초록 눈빛만 떼어 냄
+  C=Image.open(G+f'art/frames/4_c/{k}.png').convert('RGBA');q=C.load();E=Image.new('RGBA',C.size)
+  for y in range(C.height):
+    for x in range(C.width):
+      r,g,b,al=q[x,y]
+      if al and g>r+40 and g>b+30:E.putpixel((x,y),(r,g,b,al))
+  return E.crop(E.getbbox())
+c=base((6,6,10),(26,22,34));glow(c,26,26,18,(40,60,48),.35)
+R0=Image.open(G+'art/frames/4_0/0.png').convert('RGBA');blk=tint(R0,(8,6,12),1.0)
+for dx,dy in [(-1,0),(1,0),(0,-1),(0,1)]:paste(c,tint(R0,(34,40,46),1.0),26+dx,30+dy)  # 어두운 테두리 한 칸
+paste(c,blk,26,30)
+er=random.Random(5)
+def slit(x,y,gap,br):  # 찢어진 초록 눈 한 쌍 (\ /), br: 밝기
+  hi=(int(150+105*br),255,int(170+60*br),255);lo=(30,int(110+60*br),60,255)
+  for px,py in [(0,0),(1,0),(2,1)]:dot(c,x+px,y+py,hi);dot(c,x+px,y+py+1,lo)
+  for px,py in [(0,1),(1,0),(2,0)]:dot(c,x+gap+px,y+py,hi);dot(c,x+gap+px,y+py+1,lo)
+for i,(x,y) in enumerate([(7,7),(39,9),(5,24),(42,27),(10,41),(37,42),(27,39),(16,17),(33,18)]):  # 어둠 속 눈들 (불규칙)
+  slit(x+er.randint(-2,2),y+er.randint(-2,2),er.choice((4,5,6)),er.random())
+BE=eyespr(3);ex,ey=26-R0.width//2,30-R0.height//2;paste(c,BE,ex+25,ey+10)  # 가운데 쥐: 살수처럼 불꽃 눈
 cards.append(c)
 # 4 살수: 시전 자세 쥐를 검은 그림자로, 초록 눈과 칼만 그대로 + 바닥에서 피어오르는 보라 도트
 c=card((170,60,255),.65,30);C0=Image.open(G+'art/frames/4_c/3.png').convert('RGBA');C0=C0.crop(C0.getbbox());q=C0.load()
