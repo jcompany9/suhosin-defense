@@ -260,7 +260,7 @@ body.pz::after{content:'일시 정지';position:fixed;left:50%;top:38%;transform
 .u.w s{position:absolute;right:3px;bottom:0;text-decoration:none;font-size:12px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}.u.w img{padding:3px}.u.w q{position:absolute;left:4px;top:4px;width:9px;height:9px;border-radius:50%;quotes:none}.u.w i{position:absolute;right:2px;top:0;font-style:normal;font-size:13px;color:#8affd0}
 .wt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:5px}.none2{grid-column:1/-1;text-align:center;padding:14px 0;color:#b4ccc8}
 #info{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% - 4px);background:#081216f5;border:2px solid #2c5a5c;padding:9px;font-size:14px}#info.on{display:block}#info p{margin-top:7px}#info b{font-weight:400;color:#ffc8a8}#info u{text-decoration:none;color:#8affd0}.dim{color:#a0b8b4}
-.hd{display:flex;gap:9px;align-items:center}.hd .pt{width:56px;height:56px;border:2px solid var(--c);background:#0c161a;flex:none}.hd .pt img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain;display:block}.hd .t{flex:1;min-width:0}.hd .t b{display:block;font-size:17px;color:#fff!important}.x{width:44px;flex:none;padding:0}
+.hd{display:flex;gap:9px;align-items:center}.hd .pt{width:56px;height:56px;border:2px solid var(--c);background:#0c161a;flex:none}.hd .pt img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain;display:block}.hd .pt.pf{width:64px;height:70px}.hd .pt.pf img{object-fit:cover;image-rendering:auto}/* 정보창: 지신 프로필 */.hd .t{flex:1;min-width:0}.hd .t b{display:block;font-size:17px;color:#fff!important}.x{width:44px;flex:none;padding:0}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.bt small{display:block;line-height:1.1}.up{background:#15524e;border-color:#58b8ac;color:#fff}.red{background:#5a1c1c;border-color:#c85a4c}.wr{display:flex;gap:5px;overflow-x:auto;margin-top:8px}.wr .u{flex:0 0 56px;height:54px}
 #veil{position:absolute;inset:0;background:#020507b8;display:none}#veil.on{display:block}#sheet{display:none;position:absolute;left:10px;right:10px;top:max(52px,env(safe-area-inset-top));max-height:calc(100% - 80px);overflow-y:auto;overscroll-behavior:contain;background:#0a1519;border:2px solid #3a7476;padding:12px 14px 16px}#sheet.on{display:block}#sheet.mid{top:24%}
 #sheet header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#0a1519;margin:-12px 0 8px;padding:10px 0 6px;z-index:2}h2{font-size:21px;font-weight:400}h3{font-size:17px;font-weight:400;margin:16px 0 4px;color:#ffc8a8}h3 small{color:#a8c4c0}#sheet p{margin:6px 0}#sheet p b{font-weight:400;color:#ffc8a8}
@@ -359,7 +359,7 @@ header.skh h2{flex:1;margin:0}
 header.skh .sc1{font:15px G11B,G11;color:#ffe9b0;white-space:nowrap}
 header.skh .sc1 b{color:#ffe08a;margin-left:2px}
 body:has(#sheet.on) #tst{display:none}/* 창이 열리면 시험용 스테이지 고르기는 숨김 */
-header.skh .por img{height:64px;margin-bottom:-6px}
+header.skh .por img{height:64px;margin-bottom:-6px}header.skh .por.pf{width:64px;height:70px;flex-basis:64px}header.skh .por.pf img{width:100%;height:100%;object-fit:cover;image-rendering:auto;margin:0}/* 정보창: 지신 프로필 */
 header.skh .por{background:none;box-shadow:none}
 /* 제작 단추·재료 아이콘 */
 .skx .mt{display:inline-flex;align-items:center;gap:1px;margin-right:4px}
