@@ -249,8 +249,8 @@ function spinStep(dt){const s=B.spin;if(!s)return;s.t+=dt;const e3=v=>1-Math.pow
  if(s.t>=s.m){B.spin=null;FX.on('spinend',s)}}
 /* ───── 쥐 필살기: 단검 회오리 · 연막탄 · 그림자 분신 · 난도 베기 ───── */
 let SHDX=0/* 분신이 또 분신을 부르지 않게 */;const RATA=u=>power(u)/TY[u.t].cd*UL[0].k*2.5*stat(u.t).p/* 쥐 필살기 한 방 기준 */;
-function dstorm(u){/* 단검 회오리: 쥐가 단검 열두 자루를 태풍 팔처럼 휘도는 길로 날려 보낸다. 단검은 제 몸도 빙글빙글 돌며 바깥으로 퍼져 나가고, 지나가며 닿는 적을 벤다 (한 자루가 한 적은 한 번) */const N=12,D=[];for(let k=0;k<N;k++)D.push({b:(k>>2)*.28,a0:(k%4)*Math.PI/2+(k>>2)*.5,hit:new Set()});(B.ds=B.ds||[]).push({u,t:0,m:(N/4-1)*.28+DSL,R:rng(u)*1.15,D,a:RATA(u)*.55,x:u.x,y:u.y,dl:DSL});u.hold=1.2;FX.on('dstorm',u)}
-const DSL=.95/* 한 자루가 날아가는 시간 */,dsPos=(s,d)=>{const q=(s.t-d.b)/DSL;if(q<0||q>1)return null;const r=s.R*(.12+.88*q),a=d.a0+q*4.2/* 휘도는 정도 */;return[s.x+Math.cos(a)*r,s.y+Math.sin(a)*r*.6,q,a]};
+function dstorm(u){/* 단검 회오리 (디아블로2 축복받은 망치처럼): 3.5초 동안 쥐 몸에서 단검이 쉬지 않고 하나씩 튀어나와, 제 몸을 빙글빙글 돌리며 바깥으로 휘도는 길(나선)을 따라 날아간다. 지나가며 닿는 적을 벤다 (한 자루가 한 적은 한 번) */const N=30,GP=.12,D=[];for(let k=0;k<N;k++)D.push({b:k*GP,a0:k*2.4,hit:new Set()});(B.ds=B.ds||[]).push({u,t:0,m:(N-1)*GP+DSL,R:rng(u)*1.1,D,a:RATA(u)*.22,x:u.x,y:u.y,dl:DSL,sw:6.3});u.hold=(N-1)*GP+.2;FX.on('dstorm',u)}
+const DSL=1.1/* 한 자루가 날아가는 시간 */,dsPos=(s,d)=>{const q=(s.t-d.b)/DSL;if(q<0||q>1)return null;const r=s.R*(.08+.92*q),a=d.a0+q*s.sw/* 한 바퀴 휘돈다 */;return[s.x+Math.cos(a)*r,s.y+Math.sin(a)*r*.6,q,a]};
 function smokeb(u){/* 연막탄: 적이 몰린 곳에 던진다 (0.3초 날아감) → 4초 동안 연기 안 적은 꼭 치명타 */B.smk={x:u.ux,y:u.uy,r:62*KU,t:4,m:4,fly:.3,fm:.3,ux:u.x,uy:u.y};u.f=u.ux<u.x?-1:1;FX.on('smkthrow',u)}
 function shade(u){/* 그림자 분신: 쥐 둘레에 분신 셋을 8초 세운다. 쥐가 벨 때(필살기 베기 포함) 분신도 저마다 가까운 적을 같이 벤다 */B.shd={u,t:8,m:8,C:shdSpots(u)};FX.on('shdin',B.shd)}
 function shdSpots(u){/* 분신 자리: 쥐 둘레 45~95칸 안 아무 데나, 서로 40칸 넘게 떨어지게 */const C=[];for(let k=0,g=0;k<3&&g<60;g++){const a=Math.random()*Math.PI*2,d=(45+Math.random()*50)*KU,x=u.x+Math.cos(a)*d,y=u.y+Math.sin(a)*d*.7;if(C.some(c=>Math.hypot(c.x-x,c.y-y)<40*KU))continue;C.push({x,y,k,at:0,f:Math.random()<.5?-1:1});k++}return C}
