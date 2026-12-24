@@ -432,7 +432,7 @@ function tut12(u){/* Lv5: 필살기가 열리고 쿨타임이 돌면 저절로 �
  tutRun([{t:'Lv5! 연사를 배웠어.',at:()=>wpt(u.x,u.y,26),r:34,tap:1},{t:'발밑 고리가 스킬 쿨타임이야. 다 차면 저절로 써.',at:()=>wpt(u.x,u.y,0),r:30,tap:1}])}
 function storyTick(){/* 이야기 장면을 띄울 때인지 본다 (1장 춘화산) */if(STY)return;const S=Q.S,B=Q.B,f=STF();if(!S||S.m.mode=='boss'||HUBON||open)return;const ch=S.m.map,st=Q.MS()&&Q.MS().st;
  if(ch>=1&&f.c1j&&!f.c1e){storyShow('c1e',()=>Q.FX.on('jinout',{}));return}
- if(ch!=0||!B||B.over)return;
+ if(ch!=0||!B||B.over||Q.S.lab)return/* 놀이터에선 이야기·안내 없음 */;
  if(CUT||TUTS||TUTQ)return/* 연출·안내 중 */;const rb=Q.placed().find(x=>x.t==3);
  if(st==1&&!f.c1o&&rb){cut11(rb);return}/* 1-1 첫 장면: 토끼 없이 대사 → 도깨비불 → 토끼 등장 */
  if(st==1&&f.t11a&&!f.t11c&&rb&&B.en<B.enm){/* 도깨비불이 당근밭을 때리기 시작: 토끼를 다시 위(당근밭 옆)로 */f.t11c=1;const end=Q.P().PT[Q.P().PT.length-1];let s1=-1,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-end[0],z-end[1]);if(d<m&&!Q.placed().some(x2=>x2!=rb&&x2.s==i)){m=d;s1=i}}f.t11cT=B.t;const HPS={t:'',ex:[{t:'수호물이 공격받고 있습니다.',at:()=>{const fm=Q.FARMM&&Q.FARMM(),p=wpt(stX(),sty()-(fm?8:0),fm?6:30);if(!p)return null;const w=fm?150:80,h=fm?96:100;return{l:p[0]-w/2,t:p[1]-h/2,w,h}},up:1},{t:'체력이 0이 되면 패배합니다.',at:()=>{const e=$('sghp');if(!e||!e.offsetParent)return null;const r=e.getBoundingClientRect();return{l:r.left,t:r.top,w:r.width,h:r.height}},pad:14,up:1}],tap:1}/* 수호물·체력 두 곳을 한 번에 *//* 아래 체력 줄 안내 */;if(Q.S.tut===0&&s1>=0&&rb.s!=s1){Q.sit(rb,s1);return}/* 튜토리얼을 껐으면 알아서 당근밭 옆으로 */if(!(s1>=0&&rb.s!=s1)){tutRun([HPS]);return}if(s1>=0&&rb.s!=s1){/* 두 번째 옮기기는 누르기로: 지신 누르기 → 자리 누르기 */const sp=()=>{const q=Q.seats()[s1];return q?wpt(q[0],q[1],0):null};tutRun([HPS,{t:'지신을 끌어서 옮기거나, 지신을 누른 뒤 자리를 눌러 옮깁니다.',on:()=>{fsel=null;TMV='both'},off:()=>{TMV=null},seat:s1,src:()=>rb.s,free:1,drag:()=>{const a=wpt(rb.x,rb.y,16),q=Q.seats()[s1];const b=q&&wpt(q[0],q[1],0);return a&&b?[a,b]:null},until:()=>rb.s==s1}]);return}}
@@ -506,15 +506,17 @@ let labK='';
 
 /* 스킬 카드 그림 (52×52, 이름으로 찾는다). 지금은 호랑이 다섯 장 */const SKC={},SKC_N=['가르기','맹수','포효','흡혈','피의 사냥'];{const im=new Image();im.onload=()=>{SKC_N.forEach((n,i)=>{const c=document.createElement('canvas');c.width=c.height=52;c.getContext('2d').drawImage(im,i*52,0,52,52,0,0,52,52);SKC[n]=c.toDataURL()});labK='';if(open=='sktree'&&SKS)A2.sktree(SKS.t)};im.src=TCARD_PNG}{/* 양·용 스킬 카드 */const im=new Image();im.onload=()=>{['오검','난검','천검','검무','파검','벼락','연쇄 번개','소나기','천둥','천뢰'].forEach((n,i)=>{const c=document.createElement('canvas');c.width=c.height=52;c.getContext('2d').drawImage(im,i*52,0,52,52,0,0,52,52);SKC[n]=c.toDataURL()});labK='';if(open=='sktree'&&SKS)A2.sktree(SKS.t)};im.src=SDCARD_PNG}
 
+const LABM=[['도깨비불','f',5],['큰 도깨비불','n',3],['빨간 불','q',3],['빠른 빨간 불','p',3],['나눠지는 불','x',2],['보따리 불','o',1],['단단한 도깨비','a',2],['체력 도깨비','g',1],['큰 불 보스','r',1],['빨간 불 보스','y',1],['빨간 큰 도깨비','G',1],['작은 보스','m',1]]/* 놀이터에서 부르는 요괴: 이름, 글자, 몇 마리 */;
 function labTick(){const S=Q.S;let w=$('lab');if(!S.lab){if(w&&!w.hidden){w.hidden=true;labK='';for(const id of['pn','sgk','sghp'])if($(id))$(id).style.visibility=''}return}
  if(!w){w=document.createElement('div');w.id='lab';document.body.appendChild(w)}w.hidden=false;for(const id of['pn','sgk','sghp','chal'])if($(id))$(id).style.visibility='hidden';
- const t=S.lab.t,key=t+'|'+S.spd;if(key==labK)return;labK=key;const L=Q.labSkills(t);
- w.innerHTML=`<div class="lt">스킬 시험장 · ${Q.TY[t].n} <small>쿨 없음 · 수호물 안 다침</small></div><div class="lf">${Q.TY.map((T,i)=>`<button class="${i==t?'on':''}" data-a="labt" data-v="${i}"><img src="${fhead(i)}" alt=""></button>`).join('')}</div>`
+ const t=S.lab.t,key=t+'|'+S.spd+'|'+S.m.pick.join(',')+'|'+(S.lab.auto!==0);if(key==labK)return;labK=key;const L=Q.labSkills(t);
+ w.innerHTML=`<div class="lt">놀이터 · ${Q.TY[t].n} <small>쿨 없음 · 수호물 안 다침 · 누르면 세우기</small>${S.m.pick.length>1?`<button class="ldel" data-a="labdel">${Q.TY[t].n} 빼기</button>`:''}</div><div class="lf">${Q.TY.map((T,i)=>`<button class="${i==t?'on':''}${S.m.pick.includes(i)?' in':''}" data-a="labt" data-v="${i}"><img src="${fhead(i)}" alt=""></button>`).join('')}</div>`
+  +`<div class="lm">${LABM.map((m,i)=>`<button data-a="labm" data-v="${i}">${m[0]}</button>`).join('')}</div>`
   +`<div class="ls">${L.map((s,i)=>`<button class="${s.k=='new'?'no':(s.k=='n'?s.c:s.k)=='b'?'bg':'ul'}${SKC[s.n]?' cd':''}" data-a="labc" data-v="${i}">${SKC[s.n]?`<img src="${SKC[s.n]}" alt="">`:''}<b>${s.n}</b><small>${s.k=='new'?'아직 안 만듦':((s.k=='n'?s.c:s.k)=='b'?'긴 쿨':'짧은 쿨')+(s.k=='n'?' · 새':'')}</small></button>`).join('')}</div>`
-  +`<div class="lc"><button data-a="labspd">${S.spd<1?'느리게 0.5x':'보통 1x'}</button><button data-a="labboss">작은 보스 부르기</button><button class="x" data-a="labx">나가기</button></div>`}
+  +`<div class="lc"><button data-a="labspd">${S.spd<1?'느리게 0.5x':'보통 1x'}</button><button data-a="labauto">자동 요괴 ${S.lab.auto!==0?'켜짐':'꺼짐'}</button><button data-a="dkill">모두 없애기</button><button class="x" data-a="labx">나가기</button></div>`}
 Object.assign(A2,{
- lab(){close();let t0=2;try{const v=localStorage.getItem('labT');if(v!=null)t0=+v}catch(e){}/* 마지막에 본 지신 (처음엔 호랑이) */Q.labEnter(t0);Q.S.spd=1;setMap();Q.setB(null);labK='';hud(1)},
- labt(v){try{localStorage.setItem('labT',v)}catch(e){}Q.labEnter(+v);Q.setB(null);labK='';hud(1)},
+ lab(){close();if(HUBON)hideHub()/* 마당에서 눌러도 들어가게 */;let t0=2;try{const v=localStorage.getItem('labT');if(v!=null)t0=+v}catch(e){}/* 마지막에 본 지신 (처음엔 호랑이) */Q.labEnter(t0);Q.S.spd=1;setMap();Q.setB(null);labK='';hud(1)},
+ labt(v){try{localStorage.setItem('labT',v)}catch(e){}Q.labAdd(+v);labK='';hud(1)},labdel(){Q.labDel(Q.S.lab.t);labK='';hud(1)},labm(v){const m=LABM[+v];Q.labSpawn(m[1],m[2]);toast(m[0],600)},labauto(){Q.labAuto();labK='';hud(1)},
  labc(v){const r=Q.labCast(+v),s=Q.labSkills(Q.S.lab.t)[+v];if(r=='new')toast(`「${s.n}」은 아직 안 만들었어요`,1200);else if(r=='far')toast('요괴가 나올 때까지 잠깐만요',1000);else if(r=='no')toast('지금은 못 써요 (동작 중)',900);else toast(s.n,700)},
  labspd(){Q.S.spd=Q.S.spd<1?1:.5;labK='';hud(1)},
  labboss(){Q.labBoss();toast('작은 보스!',800)},
