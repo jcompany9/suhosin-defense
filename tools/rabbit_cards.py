@@ -15,12 +15,8 @@ def wind(c,x0,y0,x1,y1,col=W3):  # 바람 줄기: 끝으로 갈수록 흐려지�
     if i%3==2:continue
     t=i/n;dot(c,x0+(x1-x0)*t,y0+(y1-y0)*t,col if t>.4 else W2)
 cards=[]
-# 1 연사: 바람 화살이 줄줄이 한 방향으로
-c=card()
-for k,(x,y) in enumerate([(12,30),(22,38),(20,20),(30,28),(38,36),(30,12),(40,20)]):
-  wind(c,x-14,y+8,x-4,y+2);wind(c,x-10,y+12,x-2,y+5)
-  paste(c,AR,x,y)
-cards.append(c)
+# 1 연사: 사용자 그림(한 방향으로 몰려 나가는 바람 줄기)을 바람 초록으로 (hub/card_yeonsa_src.png)
+c=card();im=Image.open(G+'hub/card_yeonsa_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
 # 2 화살비: 위에서 비스듬히 쏟아지는 화살들 (화살을 위아래로 뒤집어 아래로 향하게)
 c=card(.45,30);AD=AR.transpose(Image.FLIP_TOP_BOTTOM)
 for x,y in [(14,12),(30,9),(42,18),(22,24),(37,32),(12,34),(27,40)]:
