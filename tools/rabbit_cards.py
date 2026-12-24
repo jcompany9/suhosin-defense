@@ -43,11 +43,13 @@ for i in range(6):dot(c,rnd.uniform(8,44),rnd.uniform(8,20),W2)
 cards.append(c)
 # 4 바람 덫: 덫 + 위로 솟는 바람
 c=card(.45,30);TR=Image.open(G+'hub/rb_trap.png').convert('RGBA');paste(c,TR,26,36)
-for x0 in (19,23,26,29,33):
-  for i in range(18):
-    y=30-i;x=x0+math.sin(i*.5+x0)*1.5
-    if i%4!=3:dot(c,x,y,W1 if i>12 else (W2 if i>5 else W3))
-for i in range(5):dot(c,rnd.uniform(14,38),rnd.uniform(6,14),W1)
+for j in range(0,18,2):  # 덫 위 작은 회오리: 고리 띠가 아래는 좁고 위로 넓게 겹쳐 쌓임
+  w=1.5+j*.75;cy=31-j;cx=26+math.sin(j*.35)*2
+  for t in range(0,360,8):
+    a=math.radians(t);x=cx+math.cos(a)*w;y=cy+math.sin(a)*w*.28
+    front=math.sin(a)>0
+    dot(c,x,y,(W1 if t%96<16 else W2) if front else W3)
+for i in range(6):dot(c,rnd.uniform(14,38),rnd.uniform(8,16),W1)
 cards.append(c)
 # 5 회오리 (긴 쿨 스킬): 게임 속 토끼 회오리 그림 한 장 그대로 (카드보다 조금 커서 위아래 끝이 살짝 잘림)
 c=card(.55,28);TW=Image.open(G+'hub/rb_tornado.png').convert('RGBA').crop((7*64,0,8*64,64));TW=TW.crop(TW.getbbox());paste(c,TW,26,28)
