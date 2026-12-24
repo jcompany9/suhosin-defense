@@ -910,8 +910,9 @@ function draw0(dt){if(!MAP)return;const B=Q.B,q=calm?0:Math.max(shake>0?Math.min
     G.save();G.globalCompositeOperation='lighter';const fa=1-k*k;
     {/* 칼날(손잡이 15,-10 → 칼끝 21,-5) 둘레에만: 칼날 위로 빛이 쓸려 가고, 칼날과 나란한 뾰족한 바람 줄이 칼 옆으로 */const ux=6/7.8,uy=5/7.8,nx=uy,ny=-ux/* 칼이 온 쪽(오른쪽 위) */,at=(a,o)=>P(15+ux*a+nx*o,-10+uy*a+ny*o);
      {/* 칼날 번쩍: 밑에서 끝으로 하얀 빛이 쓸려 가며 칼끝 밖으로 살짝 */const g=Math.min(1,k*2.2),a0=-2+g*10;needle(at(a0-4,0),at(a0+5,0),1.3,'#bfe8ff',.8*fa);needle(at(a0-3,0),at(a0+4,0),.6,'#ffffff',fa)}
-     {/* 칼 뒤 잔빛: 칼날을 따라 붙는 얇은 초승달 */const A=at(-3,2),C=at(5,6),Bz=at(11,1);crest(A,C,Bz,2.4,'#7fc8ff',.4*fa);crest(A,C,Bz,1,'#ffffff',.75*fa)}
-     for(const[a0,a1,o,d]of[[-2,9,4,0],[1,13,7,.03],[4,15,10.5,.06],[6,14,-3.5,.05]]){/* 바람 줄: 칼과 나란히, 하나씩 늦게 나와 칼끝 쪽으로 밀리며 사라진 */const v=Math.max(0,Math.min(1,(T-u._r3-d)/.13));if(v<=0||v>=1)continue;const sh=v*4;needle(at(a0+sh,o),at(a1+sh,o),1.1,'#a8e0ff',.55*(1-v));needle(at(a0+sh,o),at(a1+sh,o),.5,'#ffffff',(1-v))}
+     {/* 칼 뒤 잔빛: 칼날을 따라 붙는 얇은 초승달 */const A=at(-5,2),C=at(5,9),Bz=at(13,1);crest(A,C,Bz,3.4,'#5fb4ff',.45*fa);crest(A,C,Bz,1.8,'#cfefff',.7*fa);crest(A,C,Bz,.8,'#ffffff',fa)}
+     for(const[a0,a1,o,d]of[[-4,10,4.5,0],[0,15,8,.02],[3,18,11.5,.04],[6,16,15,.07],[5,15,-3.5,.03],[8,16,-6.5,.06]]){/* 바람 줄: 칼과 나란히, 하나씩 늦게 나와 칼끝 쪽으로 밀리며 사라진 */const v=Math.max(0,Math.min(1,(T-u._r3-d)/.15));if(v<=0||v>=1)continue;const sh=v*6;needle(at(a0+sh,o),at(a1+sh,o),1.5,'#a8e0ff',.6*(1-v));needle(at(a0+sh,o),at(a1+sh,o),.7,'#ffffff',(1-v))}
+     for(let q=0;q<4;q++){/* 칼끝에서 튀는 작은 불티 */const v=Math.min(1,(T-u._r3)/.18),[sx,sy]=at(9+v*(6+q*3),(q-1.5)*v*5);if(v<1){G.globalAlpha=1-v;G.fillStyle=q%2?'#ffffff':'#bfe8ff';G.fillRect(Math.round(sx),Math.round(sy),1,1)}}
      if(k<.45){const[tx,ty]=at(9.5,0);G.globalAlpha=1-k/.45;star(tx,ty,4*(1-k),'#ffffff')}}
     G.restore();G.globalAlpha=1}else if(u.t==0)u._r3=0
    put(MK?ZW[8]+'_k':m==3?ZW[u.t]+'_c':m==4?ZW[8]+'_p':spk(u)+['_0','_1','_s'][m],MK?0:m==3&&u.t==0?Math.min(8,Math.max(0,(T-(u.cfl||T)+.12)/.11|0)):m>=3?0:i,uf(u),x+(MK?0:d*uf(u))+j,z-y,hd?hc[0]:u.glow>0?'#fff':u.drop>0?'#fff':u.god!=null?Q.GODS[u.god].c:'#ff6a20',hd?hc[1]:u.glow>0?(T*14&1?.45:.1):u.drop>0?.5:u.slow>0?.25:u.god!=null?.42:0);
