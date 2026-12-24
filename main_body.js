@@ -408,9 +408,9 @@ function scope(s){const t=s.t,ux=wx(s.u),uz=wz(s.u)-30,tx=s.tx/K,tz=s.ty/K-16,v=
 function blastFx(x,z,c){if(!calm)stop=Math.max(stop,.07);shake=Math.max(shake,.24);fx(.14,k=>{G.globalAlpha=k*.28;px(-ox-5,-oy-5,VW+10,VH+10,'#fff8e8');G.globalAlpha=1},1);if(x!=null){ring(x,z,46,c||'#ffffff',.4);ring(x,z,26,'#ffffff',.3)}}
 Q.FX.on=(k,a,b)=>{if(k=='dshit'){const X=a.x/K,Z=a.y/K-14;star(X,Z,6,'#e8f8ff');burst(X,0,Z+14,3,70,['#fff','#a8e4ff'],{g:200});{/* 피 튀김: 빨간 도트가 사방으로 튀었다 떨어진다 */const P=[...Array(9)].map(()=>{const an=Math.random()*TAU;return[Math.cos(an)*rnd(25,70),Math.sin(an)*rnd(15,45)-rnd(30,60),Math.random()<.35?2:1,Math.random()<.5?'#d01a2a':Math.random()<.5?'#8a0a14':'#ff4a4a']});fx(.45,q=>{const t=(1-q)*.45;for(const[vx,vy,sz,c]of P){G.globalAlpha=Math.min(1,q*3);G.fillStyle=c;G.fillRect(Math.round(X+vx*t),Math.round(Z+vy*t+160*t*t),sz,sz)}G.globalAlpha=1})}sfx('sword',pan(a));return}
  if(k=='fzhit'){/* 난도 베기 한 번: 적을 가로지르는 일자 칼빛 */const X=a.x/K,Z=a.y/K-16,s=a.s,tl=(Math.random()-.5)*.5;fx(.16,q=>{const L=16+(1-q)*10,cx=Math.cos(tl),sy=Math.sin(tl);G.globalAlpha=Math.min(1,q*2.5);line(X-cx*L,Z-sy*L,X+cx*L,Z+sy*L,'#9fe6ff',q>.5?5:2);line(X-cx*L,Z-sy*L,X+cx*L,Z+sy*L,'#fff',q>.5?2.2:1);G.globalAlpha=1});star(X+s*6,Z,9,'#ffffff');burst(X,0,Z+16,4,110,['#fff','#a8e4ff'],{g:200});shake=Math.max(shake,.05);sfx('sword',pan(a));return}
- if(k=='dstorm'||k=='smkthrow'){sfx('sword',pan(a));return}
+ if(k=='dstorm'||k=='smkthrow'){sfx('sword',pan(a));shake=Math.max(shake,.12)/* 쥐 필살기 시전: 화면 살짝 흔들림 */;return}
  if(k=='smkpop'){/* 펑: 포효처럼 흰 연기 줄기가 사방으로 확 퍼진다 */const X=a.x/K,Z=a.y/K;smokeOut(X,Z,a.r/K);shake=Math.max(shake,.08);return}
- if(k=='shdin'||k=='shdout'){for(const c of a.C){const X=c.x/K,Z=c.y/K;burst(X,10,Z,10,60,['#5a3a7a','#7a4aa8','#1a1020'],{g:-20,t:.5})}return}
+ if(k=='shdin')shake=Math.max(shake,.12);if(k=='shdin'||k=='shdout'){for(const c of a.C){const X=c.x/K,Z=c.y/K;burst(X,10,Z,10,60,['#5a3a7a','#7a4aa8','#1a1020'],{g:-20,t:.5})}return}
  if(k=='shdhit'){const X=a.x/K,Z=a.y/K-14;line(X-9,Z+5,X+9,Z-5,'#c8a0ff',2);star(X,Z,5,'#e8d0ff');return}
 if(k=='splpop'){burst(a.x/K,14,a.y/K,18,80,['#c890ff','#7a3aff','#ffffff'],{g:-30,t:.5});sfx('pop')}if(k=='ambwarn'){sfx('charge');shake=Math.max(shake||0,.15)}if(k=='dkthrow')sfx('pop');if(k=='ambgo'){sfx('thud');burst(a.x/K,4,a.y/K,12,60,['#5a4078','#201828','#ff4a3a'],{g:-20,t:.5})}
  if(k=='charge')castFx(a);
@@ -419,7 +419,7 @@ if(k=='splpop'){burst(a.x/K,14,a.y/K,18,80,['#c890ff','#7a3aff','#ffffff'],{g:-3
  if(k=='fireroad')blastFx(null);
  if(k=='rain')blastFx(wx(a),wz(a),'#9fe8ff');
  if(k=='rush')blastFx(a.rush.x/K,a.rush.y/K,'#ffb070');
- if(k=='bounce')blastFx(wx(a),wz(a),'#a8e4ff');
+ if(k=='bounce'){blastFx(wx(a),wz(a),'#a8e4ff');if(a.t==0)shake=Math.max(shake,.12)}
  if(k=='spin')blastFx(a.x/K,a.y/K,'#e8f8ff');
  if(k=='iai')iaiFx(a);
  if(k=='snipe'){sfx('charge',pan(a.u));if(!calm)stop=Math.max(stop,.1)}
