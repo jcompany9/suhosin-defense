@@ -6,6 +6,7 @@ import RRUN_PNG from './hub/rb_run.png'
 import TIGER_PNG from './hub/tiger_south.png';import GOBG_PNG from './hub/gob_g.png'/* 큰 초록 도깨비 (사용자 그림 40칸 8장) */;
 import GOBLW_PNG from './hub/gob_lie_w.png'/* 체력 도깨비 누운 그림 (머리 오른쪽, 32칸) */;
 import GOBS_PNG from './hub/gob_stand.png'/* 체력 도깨비 일어나 선 그림 (오른쪽 보기, 32칸) */;
+import SSR_PNG from './hub/ssr_throw.png'/* 씨름꾼(힘센) 도깨비: 걷기 8장 + 들어 올림 + 던짐 (132칸, 오른쪽 보기) */;
 import GOBLE_PNG from './hub/gob_lie_e.png'/* 체력 도깨비 누운 그림 (머리 왼쪽, 32칸) */;const PIM=new Image();PIM.src=POLEPNG;/* 말 필살기 폴암 그림 */const FIM=new Image();FIM.src=FIREPNG; // 닭 불길 그림
 const $=i=>document.getElementById(i),box=$('w'),calm=false/* 예전엔 컴퓨터의 '움직임 줄이기(애니메이션 효과 끄기)' 설정을 따라 흔들림·멈칫·먼지를 껐는데, 그 설정이 켜진 PC에서 천둥 흔들림이 안 보여서 항상 켜 둠. 되돌리려면 matchMedia('(prefers-reduced-motion:reduce)').matches */,rnd=(a,b)=>a+Math.random()*(b-a),K=Q.KU,TAU=6.283;
 const cv=document.createElement('canvas'),G=cv.getContext('2d',{alpha:false});box.prepend(cv);

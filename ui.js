@@ -391,8 +391,11 @@ async function cut13t(u){/* 1-4 첫 장면: 산신령 칸 → 2번 → 1번 칸�
  {const PT=Q.P().PT,end=PT[PT.length-1],S0=Q.seats();let s1=-1,m=1e9;for(const k of openSeats()){if(Q.placed().some(x=>x!=u&&x.s==k))continue;const[x,z]=S0[k],d=Math.hypot(x-end[0],z-end[1]);if(d<m){m=d;s1=k}}if(s1>=0)Q.sit(u,s1)}/* 토끼는 산신령 앞 */
  const fly=async(e,dur,follow)=>{const t0=performance.now();while(!CUTSKIP&&e.tw){const v=Math.min(1,(performance.now()-t0)/dur),w=e.tw;w.q=v;e.x=w.x0+(w.x1-w.x0)*v;e.y=w.y0+(w.y1-w.y0)*v;if(follow)CAMT=camX(e.x);if(v>=1)break;await wait(16)}Q.twLand(e)};
  const pan=async(a,b,dur)=>{const t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/dur),q=v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;CAMT=a+(b-a)*q;if(v>=1)break;await wait(16)}CAMT=b};
- CAMT=cl((NC-1)*PW);await wait(CUTSKIP?0:900);if(NC>1)await pan(CAMT,0,CUTSKIP?0:2600)/* 빨라졌다 천천히 멈춤 */;await wait(CUTSKIP?0:600);
- sfx('swd');{const st=Q.at(R0,R0.on*Q.KU+10),e=Q.throwIn('g',L*.8,st[0],st[1],2.4,170);await fly(e,CUTSKIP?0:2400,NC>1)}/* 1번 칸에서 산신령 앞까지 날아간다 */
+ CAMT=cl((NC-1)*PW);await wait(CUTSKIP?0:700);if(NC>1)await pan(CAMT,0,CUTSKIP?0:1100)/* 3번 → 1번 칸으로 빠르게 */;await wait(CUTSKIP?0:300);
+ const st=Q.at(R0,R0.on*Q.KU+10);
+ if(!CUTSKIP){/* 씨름꾼 도깨비가 왼쪽에서 걸어 나와 → 체력 도깨비를 어깨 뒤로 들어 올렸다가 → 힘껏 던진다 */const x1=Math.max(40,st[0]+20),z=st[1]+6;SSR={x:-80,z,f:0};const t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/1800);SSR.x=-80+(x1+80)*v;SSR.f=Math.floor((performance.now()-t0)/110)%8;if(v>=1)break;await wait(16)}
+  SSR.f=8;sfx('thud');await wait(CUTSKIP?0:700)/* 들어 올림 */;SSR.f=9;shake=Math.max(shake||0,.25)}
+ sfx('swd');{const sx=SSR?SSR.x+40:st[0],sz=SSR?SSR.z-70:st[1],e=Q.throwIn('g',L*.8,sx,sz,2.4,170);await fly(e,CUTSKIP?0:2400,NC>1)}/* 1번 칸에서 산신령 앞까지 날아간다 */SSR=null;
  CAMT=cl((NC-1)*PW);await wait(CUTSKIP?0:700);await say('c14a');
  if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.throwIn('g',d,x,y,1,100);P.push(fly(e,900,0));await wait(260)}await Promise.all(P)}
  await wait(CUTSKIP?0:800);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
