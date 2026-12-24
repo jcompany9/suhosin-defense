@@ -7,6 +7,7 @@ import TIGER_PNG from './hub/tiger_south.png';import GOBG_PNG from './hub/gob_g.
 import GOBLW_PNG from './hub/gob_lie_w.png'/* 체력 도깨비 누운 그림 (머리 오른쪽, 32칸) */;
 import GOBS_PNG from './hub/gob_stand.png'/* 체력 도깨비 일어나 선 그림 (오른쪽 보기, 32칸) */;
 import SSR_PNG from './hub/ssr_throw.png'/* 씨름꾼(힘센) 도깨비: 걷기 8장 + 들어 올림 + 던짐 (132칸, 오른쪽 보기) */;
+import RSMK_PNG from './hub/rat_smoke.png'/* 쥐 필살기 보라 연기 */;
 import GOBI_PNG from './hub/gob_idle.png'/* 체력 도깨비 숨쉬는 대기 (40칸 8장, 오른쪽 보기) */;
 import PF0_PNG from './hub/pf/0.png';import PF1_PNG from './hub/pf/1.png';import PF2_PNG from './hub/pf/2.png';import PF3_PNG from './hub/pf/3.png';import PF4_PNG from './hub/pf/4.png';import PF5_PNG from './hub/pf/5.png';import PF6_PNG from './hub/pf/6.png';import PF7_PNG from './hub/pf/7.png';import PF8_PNG from './hub/pf/8.png';import PF9_PNG from './hub/pf/9.png';import PF10_PNG from './hub/pf/10.png';import PF11_PNG from './hub/pf/11.png';/* 지신 프로필 (0 쥐 … 11 돼지) */
 import GOBLE_PNG from './hub/gob_lie_e.png'/* 체력 도깨비 누운 그림 (머리 왼쪽, 32칸) */;const PIM=new Image();PIM.src=POLEPNG;/* 말 필살기 폴암 그림 */const FIM=new Image();FIM.src=FIREPNG; // 닭 불길 그림
