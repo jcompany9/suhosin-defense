@@ -1111,3 +1111,4 @@ T  나무   R  바위   S  산신령
 - 잔영 카드: 작은 불꽃 초록 눈 5쌍 (직접 찍음, feye)
 - 잔영 카드: 사용자 그림(피어오르는 초록 눈, hub/card_shade_src.png)
 - 쥐 카드: 연막탄 새 사용자 그림, 난무 직접 그림(초승달 칼빛 여섯 + 단검)
+- 난무 카드 사용자 그림(card_nanmu_src.png 교체). 토끼 스킬 카드 4장 샘플 hub/rabbit_cards.png (tools/rabbit_cards.py, 짙은 청록): 연사·화살비·바람 장벽·바람 덫, SKC에 붙임
