@@ -49,8 +49,20 @@ for i in range(26):
 ol=tint(C0,(150,90,230),1.0)
 for dx,dy in [(-1,0),(1,0),(0,-1),(0,1)]:paste(c,ol,26+dx,29+dy)  # 보라 테두리 한 칸
 paste(c,C0,26,29);cards.append(c)
-# 5 난무: 사용자 그림(가로 번개 베기)을 보라로 (hub/card_nanmu_src.png)
-c=card();im=Image.open(G+'hub/card_nanmu_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
+# 5 난무: 직접 그림 — 사방에서 겹쳐 그어진 초승달 칼빛 여섯 + 가운데 단검 (흰 속, 보라 가장자리)
+c=card((150,70,230),.5)
+def crescent(cx,cy,R,a0,a1,w):
+  n=int(abs(a1-a0)*R)+2
+  for i in range(n+1):
+    t=i/n;a=a0+(a1-a0)*t;th=w*math.sin(math.pi*t)  # 가운데 굵고 끝 뾰족
+    x=cx+math.cos(a)*R;y=cy+math.sin(a)*R
+    for k in range(int(th)+1):
+      xx=cx+math.cos(a)*(R-k);yy=cy+math.sin(a)*(R-k)
+      dot(c,xx,yy,(255,255,255,255) if k==0 else ((214,170,255,255) if k<th*.6 else (120,50,200,255)))
+for cx,cy,R,a0,a1,w in [(26,30,17,-2.6,-0.6,3.2),(20,22,15,0.3,2.2,2.6),(33,22,14,2.4,4.2,2.6),(26,24,20,1.0,2.4,2.2),(24,28,13,-1.2,0.4,2.0),(30,30,12,3.4,5.0,2.0)]:crescent(cx,cy,R,a0,a1,w)
+D=Image.open(G+'hub/dg45.png').convert('RGBA');paste(c,D,26,26)
+for i in range(10):dot(c,rnd.uniform(8,44),rnd.uniform(8,44),P3 if i%2 else P1)
+cards.append(c)
 # 상처(패시브) 카드는 뺐다
 for c in cards:frame(c)
 S=Image.new('RGBA',(N*len(cards),N))
