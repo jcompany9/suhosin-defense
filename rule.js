@@ -249,14 +249,16 @@ function spinStep(dt){const s=B.spin;if(!s)return;s.t+=dt;const e3=v=>1-Math.pow
  if(s.t>=s.m){B.spin=null;FX.on('spinend',s)}}
 /* ───── 쥐 필살기: 단검 회오리 · 연막탄 · 그림자 분신 · 난도 베기 ───── */
 let SHDX=0/* 분신이 또 분신을 부르지 않게 */;const RATA=u=>power(u)/TY[u.t].cd*UL[0].k*2.5*stat(u.t).p/* 쥐 필살기 한 방 기준 */;
-function dstorm(u){/* 단검 회오리: 쥐 몸을 중심으로 단검 여섯이 빙빙 돌며 바깥으로 퍼졌다가 돌아온다. 2초 동안 닿는 적을 0.25초마다 벤다 */(B.ds=B.ds||[]).push({u,t:0,m:2,R:rng(u)*1.05,r:0,a:RATA(u)*.3,last:new Map()});u.hold=2.05;FX.on('dstorm',u)}
+function dstorm(u){/* 단검 회오리: 쥐가 단검 열두 자루를 태풍 팔처럼 휘도는 길로 날려 보낸다. 단검은 제 몸도 빙글빙글 돌며 바깥으로 퍼져 나가고, 지나가며 닿는 적을 벤다 (한 자루가 한 적은 한 번) */const N=12,D=[];for(let k=0;k<N;k++)D.push({b:(k>>2)*.28,a0:(k%4)*Math.PI/2+(k>>2)*.5,hit:new Set()});(B.ds=B.ds||[]).push({u,t:0,m:(N/4-1)*.28+DSL,R:rng(u)*1.15,D,a:RATA(u)*.55,x:u.x,y:u.y,dl:DSL});u.hold=1.2;FX.on('dstorm',u)}
+const DSL=.95/* 한 자루가 날아가는 시간 */,dsPos=(s,d)=>{const q=(s.t-d.b)/DSL;if(q<0||q>1)return null;const r=s.R*(.12+.88*q),a=d.a0+q*4.2/* 휘도는 정도 */;return[s.x+Math.cos(a)*r,s.y+Math.sin(a)*r*.6,q,a]};
 function smokeb(u){/* 연막탄: 적이 몰린 곳에 던진다 (0.3초 날아감) → 4초 동안 연기 안 적은 꼭 치명타 */B.smk={x:u.ux,y:u.uy,r:62*KU,t:4,m:4,fly:.3,fm:.3,ux:u.x,uy:u.y};u.f=u.ux<u.x?-1:1;FX.on('smkthrow',u)}
-function shade(u){/* 그림자 분신: 쥐 둘레에 분신 셋을 8초 세운다. 쥐가 벨 때(필살기 베기 포함) 분신도 저마다 가까운 적을 같이 벤다 */B.shd={u,t:8,m:8,C:[[-30,-12],[30,-12],[0,20]].map(([dx,dy],k)=>({x:u.x+dx*KU,y:u.y+dy*KU,k,at:0,f:u.f||1}))};FX.on('shdin',B.shd)}
+function shade(u){/* 그림자 분신: 쥐 둘레에 분신 셋을 8초 세운다. 쥐가 벨 때(필살기 베기 포함) 분신도 저마다 가까운 적을 같이 벤다 */B.shd={u,t:8,m:8,C:shdSpots(u)};FX.on('shdin',B.shd)}
+function shdSpots(u){/* 분신 자리: 쥐 둘레 45~95칸 안 아무 데나, 서로 40칸 넘게 떨어지게 */const C=[];for(let k=0,g=0;k<3&&g<60;g++){const a=Math.random()*Math.PI*2,d=(45+Math.random()*50)*KU,x=u.x+Math.cos(a)*d,y=u.y+Math.sin(a)*d*.7;if(C.some(c=>Math.hypot(c.x-x,c.y-y)<40*KU))continue;C.push({x,y,k,at:0,f:Math.random()<.5?-1:1});k++}return C}
 function shdCopy(a,t,u){SHDX=1;try{for(const c of B.shd.C){let b=null,m=rng(u)*1.1;for(const o of B.es){if(o.dead||!onP(o))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<m){m=d;b=o}}if(b){c.at=.25;c.f=b.x<c.x?-1:1;strike(b,a*.5,t,u);FX.on('shdhit',{x:b.x,y:b.y},c)}}}finally{SHDX=0}}
 function fzPick(u,not){const R=rng(u)*1.6;let b=null,m=-1;for(const e of B.es){if(e.dead||e==not||!onP(e)||Math.hypot(e.x-u.x,e.y-u.y)>R)continue;const s=(e.k=='b'||e.red==2?1e7:0)+e.hp;if(s>m){m=s;b=e}}return b}
 function frenzy(u){/* 난도 베기: 센 적 하나(보스·체력 많은 적)의 왼쪽 ↔ 오른쪽을 빛처럼 오가며 열 번 벤다 */const b=fzPick(u);if(!b)return;u.hold=99;u.fz={e:b,i:0,t:0,n:10,seg:.075,a:RATA(u)*.4,P:[b.x,b.y]};FX.on('bounce',u)}
 function ratStep(dt){
- if(B.ds){for(const s of B.ds){s.t+=dt;const v=Math.min(1,s.t/s.m);s.r=Math.max(16*KU,s.R*Math.pow(Math.sin(Math.PI*v),.55));for(const e of foes(s.u.x,s.u.y,s.r+10*KU)){if(e.dead)continue;if(s.t-(s.last.get(e)||-9)>=.25){s.last.set(e,s.t);strike(e,s.a,0,s.u);FX.on('dshit',e)}}}B.ds=B.ds.filter(s=>s.t<s.m);if(!B.ds.length)B.ds=null}
+ if(B.ds){for(const s of B.ds){s.t+=dt;for(const d of s.D){const p=dsPos(s,d);if(!p)continue;for(const e of foes(p[0],p[1],14*KU)){if(e.dead||d.hit.has(e))continue;d.hit.add(e);strike(e,s.a,0,s.u);FX.on('dshit',e)}}}B.ds=B.ds.filter(s=>s.t<s.m);if(!B.ds.length)B.ds=null}
  if(B.smk){const s=B.smk;if(s.fly>0){s.fly-=dt;if(s.fly<=0)FX.on('smkpop',s)}else{s.t-=dt;for(const e of B.es)if(!e.dead&&Math.hypot(e.x-s.x,e.y-s.y)<=s.r+EN[e.k].r*.5)e.smk=.15;if(s.t<=0)B.smk=null}}
  if(B.shd){B.shd.t-=dt;for(const c of B.shd.C)if(c.at>0)c.at-=dt;if(B.shd.t<=0||!B.shd.u.on){FX.on('shdout',B.shd);B.shd=null}}
  for(const u of S.units){const z=u.fz;if(!z)continue;if(z.e.dead&&z.i<z.n){const o=fzPick(u,z.e);if(o)z.e=o;else z.i=z.n}if(!z.e.dead)z.P=[z.e.x,z.e.y];z.t+=dt;while(z.t>=z.seg){z.t-=z.seg;z.i++;if(z.i<=z.n){if(!z.e.dead)strike(z.e,z.a,0,u);FX.on('fzhit',{x:z.P[0],y:z.P[1],s:z.i%2?1:-1},u)}if(z.i>z.n){u.fz=null;u.hold=0;FX.on('bend',u);break}}}}
