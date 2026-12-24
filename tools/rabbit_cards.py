@@ -1,5 +1,5 @@
 # 토끼 스킬 카드 4장 샘플 (52×52, 같은 금테). 바탕: 짙은 청록 + 가운데 초록빛
-# 순서: 연사 · 화살비 · 바람 장벽 · 바람 덫
+# 순서: 연사 · 화살비 · 바람 장벽 · 바람 덫 · 회오리
 import math,random
 from PIL import Image,ImageDraw
 G='/home/claude/g4/'
@@ -48,6 +48,10 @@ for x0 in (19,23,26,29,33):
     y=30-i;x=x0+math.sin(i*.5+x0)*1.5
     if i%4!=3:dot(c,x,y,W1 if i>12 else (W2 if i>5 else W3))
 for i in range(5):dot(c,rnd.uniform(14,38),rnd.uniform(6,14),W1)
+cards.append(c)
+# 5 회오리 (긴 쿨 스킬): 게임 속 토끼 회오리 그림 한 장 그대로 (카드보다 조금 커서 위아래 끝이 살짝 잘림)
+c=card(.55,28);TW=Image.open(G+'hub/rb_tornado.png').convert('RGBA').crop((7*64,0,8*64,64));TW=TW.crop(TW.getbbox());paste(c,TW,26,28)
+for i in range(8):dot(c,rnd.uniform(7,45),rnd.uniform(36,46),(150,200,170,255))
 cards.append(c)
 for c in cards:frame(c)
 S=Image.new('RGBA',(N*len(cards),N))
