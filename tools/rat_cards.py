@@ -19,18 +19,15 @@ def tint(im,col,a):
 cards=[]
 # 1 비수 폭풍
 c=card();im=Image.open(G+'hub/card_dstorm_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,25);cards.append(c)
-# 2 연막탄: 누운 작은 연막탄 + 위로 피어오르는 흰 구름 덩어리 (사용자 연기 그림 조각, 크기 그대로)
-c=card((170,160,200),.45,24);SP=Image.open(G+'hub/smoke_puffs.png').convert('RGBA');R=[[0,25,15,24],[16,31,14,18],[32,31,13,18],[47,31,12,18],[61,34,10,15],[73,37,9,12]]
-pc=lambda k:SP.crop((R[k][0],R[k][1],R[k][0]+R[k][2],R[k][1]+R[k][3]))
-for k,(x,y) in [(4,(15,17)),(5,(37,15)),(3,(14,27)),(2,(38,26)),(1,(26,14)),(1,(19,34)),(2,(33,35)),(0,(26,27))]:paste(c,pc(k),x,y)
-B=[((24,41),(30,44),(58,72,40)),((24,42),(30,43),(90,110,58))]
-d=ImageDraw.Draw(c);d.rectangle((22,40,31,45),fill=(26,30,20,255));d.rectangle((23,41,30,44),fill=(90,106,58,255));d.rectangle((23,41,30,41),fill=(122,138,74,255));d.rectangle((27,41,27,44),fill=(232,236,216,255));d.rectangle((31,41,32,44),fill=(30,28,26,255))
-for i in range(6):dot(c,20+rnd.random()*14,10+rnd.random()*26,P3 if i%2 else P1)
+# 2 연막탄: 사용자 그림 (hub/card_smoke_src.png) 그대로
+c=card();im=Image.open(G+'hub/card_smoke_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
+# 3 잔영: 가운데 쥐는 검은 그림자 모습 (눈만 초록), 양옆으로 보라 그림자가 흐려지며 퍼짐
+c=card((150,80,220),.65);R0=Image.open(G+'art/frames/4_0/0.png').convert('RGBA')
+for dx,a,col in [(-21,.45,(120,50,200)),(21,.45,(120,50,200)),(-12,.8,(150,80,235)),(12,.8,(150,80,235))]:paste(c,tint(R0,col,a),26+dx,28)
+blk=tint(R0,(8,6,14),1.0);paste(c,tint(R0,(150,90,230),1.0),25,28);paste(c,tint(R0,(150,90,230),1.0),27,28);paste(c,blk,26,28)  # 보라 테두리 한 칸
+ex,ey=26-R0.width//2,28-R0.height//2
+for x,y in [(ex+24,ey+13),(ex+27,ey+13)]:dot(c,x,y,(120,255,150,255))
 cards.append(c)
-# 3 잔영: 가운데 쥐 + 양옆 보라 분신 (흐려지며 퍼짐)
-c=card();R0=Image.open(G+'art/frames/4_0/0.png').convert('RGBA')
-for dx,a,col in [(-17,.35,(110,40,190)),(17,.35,(110,40,190)),(-10,.7,(150,70,230)),(10,.7,(150,70,230))]:paste(c,tint(R0,col,a),26+dx,28)
-paste(c,R0,26,28);cards.append(c)
 # 4 살수: 시전 자세 쥐(초록 눈) + 바닥에서 피어오르는 보라 도트
 c=card((170,60,255),.65,30);C0=Image.open(G+'art/frames/4_c/3.png').convert('RGBA');C0=C0.crop(C0.getbbox())
 for i in range(26):
