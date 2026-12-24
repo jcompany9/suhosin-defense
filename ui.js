@@ -393,7 +393,7 @@ async function cut13t(u){/* 1-4 첫 장면: 산신령 칸 → 2번 → 1번 칸�
  const pan=async(a,b,dur)=>{const t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/dur),q=v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;CAMT=a+(b-a)*q;if(v>=1)break;await wait(16)}CAMT=b};
  CAMT=cl((NC-1)*PW);await wait(CUTSKIP?0:700);if(NC>1)await pan(CAMT,0,CUTSKIP?0:1100)/* 3번 → 1번 칸으로 빠르게 */;await wait(CUTSKIP?0:300);
  const st=Q.at(R0,R0.on*Q.KU+10);
- if(!CUTSKIP){/* 씨름꾼 도깨비가 왼쪽에서 걸어 나와 → 체력 도깨비를 어깨 뒤로 들어 올렸다가 → 힘껏 던진다 */const x1=Math.max(40,st[0]+20),z=st[1]+6;SSR={x:-80,z,f:0};const t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/1800);SSR.x=-80+(x1+80)*v;SSR.f=Math.floor((performance.now()-t0)/110)%8;if(v>=1)break;await wait(16)}
+ if(!CUTSKIP){/* 씨름꾼 도깨비가 왼쪽에서 걸어 나와 → 체력 도깨비를 어깨 뒤로 들어 올렸다가 → 힘껏 던진다 */const x1=Math.max(95,st[0]+75),z=st[1]+6;SSR={x:-80,z,f:0};const t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/1800);SSR.x=-80+(x1+80)*v;SSR.f=Math.floor((performance.now()-t0)/110)%8;if(v>=1)break;await wait(16)}
   SSR.f=8;sfx('thud');await wait(CUTSKIP?0:700)/* 들어 올림 */;SSR.f=9;shake=Math.max(shake||0,.25)}
  sfx('swd');{const sx=SSR?SSR.x+40:st[0],sz=SSR?SSR.z-70:st[1],e=Q.throwIn('g',L*.8,sx,sz,2.4,170);await fly(e,CUTSKIP?0:2400,NC>1)}/* 1번 칸에서 산신령 앞까지 날아간다 */SSR=null;
  CAMT=cl((NC-1)*PW);await wait(CUTSKIP?0:700);await say('c14a');
