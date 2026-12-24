@@ -23,20 +23,8 @@ for x,y in [(14,12),(30,9),(42,18),(22,24),(37,32),(12,34),(27,40)]:
   wind(c,x-9,y-10,x-3,y-4);paste(c,AD,x,y)
 for x in range(6,47,5):dot(c,x+rnd.randint(-1,1),46,(40,90,70,255))
 cards.append(c)
-# 3 바람 장벽: 가운데 작은 돌 + 둘레를 도는 바람 고리 셋
-c=card(.5,28);d=ImageDraw.Draw(c)
-d.polygon([(22,36),(30,36),(29,24),(26,21),(23,24)],fill=(70,72,80,255));d.polygon([(23,35),(26,35),(25,25),(24,25)],fill=(120,124,134,255));d.rectangle((20,36,32,38),fill=(50,52,58,255))
-def twister(cx,by,h):  # 작은 회오리: 아래는 좁고 위로 갈수록 넓은 타원 줄
-  for j in range(h):
-    w=1.5+j*.55;y=by-j
-    for t in range(0,360,30):
-      a=math.radians(t+j*25);x=cx+math.cos(a)*w
-      if math.sin(a)>-.2:dot(c,x,y,W1 if (t//30+j)%4==0 else (W2 if j>h*.4 else W3))
-for cx,by,h in [(11,40,14),(41,40,14),(26,20,10)]:twister(cx,by,h)
-for i in range(46):  # 셋을 잇는 바람 고리
-  a=i*.137;dot(c,26+math.cos(a)*18,30+math.sin(a)*9,W3 if i%3 else W2)
-for i in range(6):dot(c,rnd.uniform(8,44),rnd.uniform(8,20),W2)
-cards.append(c)
+# 3 바람 장벽: 사용자 그림(감싸 도는 바람 구슬)을 바람 초록으로 (hub/card_wguard_src.png)
+c=card(.5,26);im=Image.open(G+'hub/card_wguard_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
 # 4 바람 덫: 사용자 소용돌이 그림을 바람 초록으로 바꿈 (hub/card_wtrap_src.png)
 c=card(.5,26);im=Image.open(G+'hub/card_wtrap_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
 # 5 회오리 (긴 쿨 스킬): 게임 속 토끼 회오리 그림 한 장 그대로 (카드보다 조금 커서 위아래 끝이 살짝 잘림)
