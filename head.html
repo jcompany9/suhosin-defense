@@ -491,10 +491,10 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #cards .cd u{text-decoration:none;font-size:11px;color:#c8a060;margin-top:auto}
 #cards .cd:active{transform:scale(.96)}
 #cards .cd .gr{text-decoration:none;font-size:10px;font-weight:700;letter-spacing:1px;padding:1px 6px;border-radius:2px;background:#0b0805;color:#9a9a9a}/* 등급 이름 */
-#cards .cd[data-g="0"]{box-shadow:inset 0 0 0 1px #3a3a3a}
-#cards .cd[data-g="1"]{box-shadow:inset 0 0 0 1px #3a80ff,inset 0 0 18px #3a80ff40}#cards .cd[data-g="1"] .gr{color:#8ad8ff}
-#cards .cd[data-g="2"]{box-shadow:inset 0 0 0 1px #ffd040,inset 0 0 20px #ffd04040}#cards .cd[data-g="2"] .gr{color:#ffe070}
-#cards .cd[data-g="3"]{box-shadow:inset 0 0 0 1px #ff8a2a,inset 0 0 24px #ff8a2a55;animation:cdin .3s ease-out backwards,cdor 1.6s ease-in-out infinite}#cards .cd[data-g="3"] .gr{color:#ffb060}
+#cards .cd[data-g="0"]{box-shadow:inset 0 0 0 1px #3a3a3a;outline:3px solid #7a7468}/* 등급 테두리: 먹빛 */
+#cards .cd[data-g="1"]{box-shadow:inset 0 0 0 1px #3a80ff,inset 0 0 18px #3a80ff40;outline:3px solid #3a80ff}#cards .cd[data-g="1"] .gr{color:#8ad8ff}
+#cards .cd[data-g="2"]{box-shadow:inset 0 0 0 1px #ffd040,inset 0 0 20px #ffd04040;outline:3px solid #ffc830}#cards .cd[data-g="2"] .gr{color:#ffe070}
+#cards .cd[data-g="3"]{box-shadow:inset 0 0 0 1px #e82020,inset 0 0 24px #e8202055;outline:3px solid #d81818;animation:cdin .3s ease-out backwards,cdor 1.6s ease-in-out infinite}#cards .cd[data-g="3"] .gr{color:#ff6a5a}
 @keyframes cdor{50%{filter:drop-shadow(0 0 8px #ff8a2a)}}
 #cards.done .cd:not(.pk){opacity:.25;transition:opacity .2s}
 #cards .cd.pk{filter:drop-shadow(0 0 6px #8ad8ff) drop-shadow(0 0 12px #8ad8ff80);transform:translateY(-4px)}@keyframes cdin{from{transform:translateY(24px) scale(.9);opacity:0}}#chti{position:fixed;left:0;right:0;top:40%;z-index:61;text-align:center;color:#f4e6c0;pointer-events:none;opacity:0;text-shadow:0 2px 0 #000}#chti small{display:block;font-size:15px;letter-spacing:6px;color:#c8a060}#chti b{display:block;font-size:34px;letter-spacing:10px;margin-top:6px}#chti.on{animation:chti 3.2s ease-in-out forwards}
@@ -502,6 +502,7 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #c12o{position:fixed;inset:0;z-index:58;background:#05070a;display:none;pointer-events:none;overflow:hidden}
 #c12o.on{display:block;animation:c12in .8s ease-out}
 #c12o.now{animation:none}
+#cards .cd .pr{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;font:13px G11B,G11;font-style:normal;color:#cfeaff;text-shadow:0 1px 0 #000}#cards .cd .pr svg{width:14px;height:14px}#cards .cd .pr.no{color:#ff7a6a}#cards .cd .pr.no~*,#cards .cd:has(.pr.no){filter:grayscale(.6) brightness(.75)}#cards .cd.sh{animation:cdsh .3s}@keyframes cdsh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .bark{position:fixed;z-index:40;max-width:220px;padding:6px 10px;background:#fff8e8;color:#2a1a0a;border:2px solid #2a1a0a;border-radius:6px;font:13px G11B,G11;pointer-events:none;box-shadow:0 2px 0 #0006}/* 판이 바뀌자마자 바로 까맣게 (토끼가 잠깐 비치지 않게) */
 #c12o.out{animation:c12out 1.4s ease-in forwards}
 #c12o .wp{display:block;background-color:transparent;box-shadow:none;border:0;position:absolute;left:50%;top:44%;width:36px;height:36px;image-rendering:pixelated;background-repeat:no-repeat;opacity:0;animation:c12f 1.6s steps(8) infinite}
