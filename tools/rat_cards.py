@@ -26,7 +26,14 @@ c=card((150,80,220),.65);R0=Image.open(G+'art/frames/4_0/0.png').convert('RGBA')
 for dx,a,col in [(-21,.45,(120,50,200)),(21,.45,(120,50,200)),(-12,.8,(150,80,235)),(12,.8,(150,80,235))]:paste(c,tint(R0,col,a),26+dx,28)
 blk=tint(R0,(8,6,14),1.0);paste(c,tint(R0,(150,90,230),1.0),25,28);paste(c,tint(R0,(150,90,230),1.0),27,28);paste(c,blk,26,28)  # 보라 테두리 한 칸
 ex,ey=26-R0.width//2,28-R0.height//2
-for x,y in [(ex+24,ey+13),(ex+27,ey+13)]:dot(c,x,y,(120,255,150,255))
+GE,GE2=(120,255,150,255),(40,160,80,255)
+def eyes(x,y,big=1):  # 초록 눈 한 쌍 (가운데 밝고 둘레 흐린 빛)
+  if big:
+    for i in (0,4):dot(c,x+i-1,y-1,GE2,3);dot(c,x+i,y,GE,1);dot(c,x+i,y-1,(220,255,230,255))
+  else:
+    for i in (0,3):dot(c,x+i,y,GE)
+for dx in (-21,-12,0,12,21):eyes(ex+24+dx,ey+13,dx==0)  # 가운데 쥐와 그림자마다 눈
+for x,y in [(9,8),(38,7),(11,42),(39,43)]:eyes(x,y,0)  # 어둠 속에 숨어 있는 눈들
 cards.append(c)
 # 4 살수: 시전 자세 쥐를 검은 그림자로, 초록 눈과 칼만 그대로 + 바닥에서 피어오르는 보라 도트
 c=card((170,60,255),.65,30);C0=Image.open(G+'art/frames/4_c/3.png').convert('RGBA');C0=C0.crop(C0.getbbox());q=C0.load()
