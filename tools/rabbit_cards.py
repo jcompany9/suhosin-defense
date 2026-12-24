@@ -17,12 +17,8 @@ def wind(c,x0,y0,x1,y1,col=W3):  # 바람 줄기: 끝으로 갈수록 흐려지�
 cards=[]
 # 1 연사: 사용자 그림(한 방향으로 몰려 나가는 바람 줄기)을 바람 초록으로 (hub/card_yeonsa_src.png)
 c=card();im=Image.open(G+'hub/card_yeonsa_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
-# 2 화살비: 위에서 비스듬히 쏟아지는 화살들 (화살을 위아래로 뒤집어 아래로 향하게)
-c=card(.45,30);AD=AR.transpose(Image.FLIP_TOP_BOTTOM)
-for x,y in [(14,12),(30,9),(42,18),(22,24),(37,32),(12,34),(27,40)]:
-  wind(c,x-9,y-10,x-3,y-4);paste(c,AD,x,y)
-for x in range(6,47,5):dot(c,x+rnd.randint(-1,1),46,(40,90,70,255))
-cards.append(c)
+# 2 화살비: 사용자 그림(비스듬히 쏟아지는 바람 화살)을 바람 초록으로 (hub/card_rain_src.png)
+c=card(.45,28);im=Image.open(G+'hub/card_rain_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
 # 3 바람 장벽: 사용자 그림(감싸 도는 바람 구슬=수호물)에서 위로 타오르던 불꽃을 지우고 바람 초록으로 (hub/card_wguard_src.png)
 c=card(.5,26);im=Image.open(G+'hub/card_wguard_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26)
 def arc(cx,cy,r,a0,a1,th=1):  # 구슬 둘레를 감싸 도는 바람 줄기: 가운데 밝고 양끝으로 흐려짐
