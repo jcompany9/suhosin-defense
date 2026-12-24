@@ -821,6 +821,7 @@ function ratDraw(dt){/* 쥐 필살기 그림: 단검 회오리, 연막, 그림�
   G.restore();G.globalAlpha=1}
  if(B.shd){const S2=B.shd,u=S2.u,fa=Math.min(1,(S2.m-S2.t)/.3,S2.t/.4);for(const c of S2.C){/* 분신: 반투명 보라 쥐. 빈 자리로 달려가고, 벨 때 공격 그림, 쥐와 같이 필살기를 쓴다 */const X=c.x/K,Z=c.y/K,mv=c.mv<.35,pz=Q.B.ds&&Q.B.ds.some(s=>s.c==c);
   if(mv){G.globalAlpha=.35*fa;line(c.sx/K,c.sy/K-12,X,Z-12,'#8a5ac0',3)/* 달려간 자국 */}
+  if(c.bn){/* 분신 왕복 베기: 분신 자리 ↔ 적 */const q=c.bn,n=q.L.length;if(q.i<n){const tx=q.P[q.i][0]/K,tz=q.P[q.i][1]/K,TX=tx-(tx>X?14:-14),v=Math.min(1,q.t/q.seg),p=v<.5?1-Math.pow(1-v*2,3):1-Math.pow((v-.5)*2,3),X1=X+(TX-X)*p,Z1=Z+(tz-Z)*p,f=TX>=X?1:-1;G.globalAlpha=.5*fa;line(X,Z-14,X1,Z1-14,'#c8a0ff',3);G.globalAlpha=.6*fa;put(spk(u)+(p>.6?'_1':'_0'),p>.6?1:0,f,X1,Z1,'#4a1a7a',.65);G.globalAlpha=1;continue}}
   if(c.fz){const F=c.fz,ex=F.P[0]/K,ez=F.P[1]/K,sd=j=>[ex+(j%2?20:-20),ez+((j*7)%5-2)],A=F.i==0?[X,Z]:sd(F.i-1),Bp=F.i<F.n?sd(F.i):[X,Z],v=Math.min(1,F.t/F.seg),p=1-Math.pow(1-v,3),X1=A[0]+(Bp[0]-A[0])*p,Z1=A[1]+(Bp[1]-A[1])*p,f=Bp[0]>=A[0]?1:-1;G.globalAlpha=.5*fa;line(A[0],A[1]-14,X1,Z1-14,'#c8a0ff',3);G.globalAlpha=.6*fa;put(spk(u)+'_1',2,f,X1,Z1,'#4a1a7a',.65);G.globalAlpha=1;continue}
   G.globalAlpha=.3*fa;disc(X,Z,10,4,'#000');G.globalAlpha=(.55+Math.sin(T*6+c.k)*.08)*fa;const at=c.at>0;
   if(pz&&FR[ZW[0]+'_c'])put(ZW[0]+'_c',3+((T/.11|0)%6),c.f,X,Z,'#4a1a7a',.65)/* 같이 시전 자세 */;else put(spk(u)+(at?'_1':'_0'),at?Math.min(2,(1-c.at/.25)*3|0):(T*5+c.k*1.7)|0,c.f,X,Z,'#4a1a7a',.65);G.globalAlpha=1}}}
