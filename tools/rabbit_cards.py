@@ -44,10 +44,11 @@ cards.append(c)
 # 4 바람 덫: 덫 + 위로 솟는 바람
 c=card(.45,30)
 # 사용자 허락: 카드에서만 회오리·덫 그림을 줄여 씀 (게임 속 그림은 그대로)
-TR=Image.open(G+'hub/rb_trap.png').convert('RGBA');TR=TR.crop(TR.getbbox());TR=TR.resize((round(TR.width*.7),round(TR.height*.7)),Image.NEAREST)
+TR=Image.open(G+'hub/rb_trap.png').convert('RGBA').reduce(2)  # 32칸 덫을 정확히 절반(16칸)으로: 2×2 섞기
+TR.putalpha(TR.getchannel('A').point(lambda v:255 if v>110 else 0));TR=TR.crop(TR.getbbox())
 TW=Image.open(G+'hub/rb_tornado.png').convert('RGBA').crop((7*64,0,8*64,64)).reduce(2)  # 64칸 한 장을 정확히 절반(32칸)으로: 2×2 칸을 섞어 덜 깨짐
 TA=TW.getchannel('A').point(lambda v:255 if v>110 else 0);TW.putalpha(TA);TW=TW.crop(TW.getbbox())
-paste(c,TR,26,36);paste(c,TW,26,25)
+paste(c,TW,26,24);paste(c,TR,26,39)  # 회오리 먼저, 덫을 앞에
 cards.append(c)
 # 5 회오리 (긴 쿨 스킬): 게임 속 토끼 회오리 그림 한 장 그대로 (카드보다 조금 커서 위아래 끝이 살짝 잘림)
 c=card(.55,28);TW=Image.open(G+'hub/rb_tornado.png').convert('RGBA').crop((7*64,0,8*64,64));TW=TW.crop(TW.getbbox());paste(c,TW,26,28)
