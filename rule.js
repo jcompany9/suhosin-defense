@@ -221,7 +221,7 @@ const RUSH_V=150,RUSH_KB=55,RUSH_STEP=.46; // 달리는 빠르기, 부딪힌 요
 // 토끼 필살기 화살비: 적이 걷는 길을 따라 화살이 쏟아진다
 const RAIN_W=1.0,RAIN_T=1.4,RAIN_GAP=.035,RAIN_B=70,RAIN_F=200;
 // 쥐 필살기 튕김 베기: 적에게 튀어나가 다음 적, 다음 적으로 튕기며 베고 돌아온다
-const BN=7,BSEG=.12,BHOP=150;
+const BN=7,BSEG=.08/* 한 번 오가는 시간 (아주 빠르게) */,BHOP=150;
 // 말 필살기 회오리 폴암: 맵 한가운데 거대한 폴암이 3초 동안 돌며 지나가는 적을 벤다
 // 말 필살기 일섬: 적이 가장 많이 늘어선 한 줄을 고르고, 0.7초 뒤 그 줄의 적이 한꺼번에 베인다
 // 개 필살기 저격: 조준경을 띄워 체력이 가장 많은 적을 찾고, 쏘면 그 옆 적들도 맞는다
@@ -247,9 +247,9 @@ function spinStep(dt){const s=B.spin;if(!s)return;s.t+=dt;const e3=v=>1-Math.pow
  s.a+=SPIN_W*dt;
  if(s.t>=SPIN_FLY&&s.t<=s.m-SPIN_BACK)for(const e of B.es){if(e.dead)continue;const dx=e.x-s.x,dy=e.y-s.y;if(Math.hypot(dx,dy)>s.Rc)continue;if((s.t-(s.last.get(e)||-9))>.3){s.last.set(e,s.t);strike(e,s.dmg,6);FX.on('spinhit',e)}}
  if(s.t>=s.m){B.spin=null;FX.on('spinend',s)}}
-function bounce(u){const L=[],R2=rng(u)*1.5;let cx=u.ux,cy=u.uy;for(let k=0;k<BN;k++){let b=null,m=1e9;for(const e of B.es){if(e.dead||L.includes(e)||e.d<PR(e).on*KU-10)continue;const d=Math.hypot(e.x-cx,e.y-cy);if(k>0&&d>BHOP)continue;if(k==0&&Math.hypot(e.x-u.x,e.y-u.y)>R2)continue;if(d<m){m=d;b=e}}if(!b)break;L.push(b);cx=b.x;cy=b.y}
- if(!L.length)return;u.hold=99;u.chain={L,i:0,t:0,seg:BSEG,a:power(u)/TY[u.t].cd*UL[0].k*2.5*stat(u.t).p*.5,P:L.map(e=>[e.x,e.y])};FX.on('bounce',u)}
-function bounceStep(dt){for(const u of S.units){const c=u.chain;if(!c)continue;c.L.forEach((e,k)=>{if(!e.dead)c.P[k]=[e.x,e.y]});c.t+=dt;while(c.t>=c.seg){c.t-=c.seg;c.i++;if(c.i<=c.L.length){const e=c.L[c.i-1];if(!e.dead)strike(e,c.a,0);FX.on('bhit',{x:c.P[c.i-1][0],y:c.P[c.i-1][1]},u)}else{u.chain=null;u.hold=0;FX.on('bend',u);break}}}}
+function bounce(u){/* 쥐 섬광 베기: 자리에서 사거리 안 적에게 빛처럼 튀어 가 베고 바로 자리로 돌아온다. 이걸 아주 빠르게 일곱 번 (적이 적으면 돌아가며 또 벤다) */const R2=rng(u)*1.5,C=B.es.filter(e=>!e.dead&&e.d>=PR(e).on*KU-10&&Math.hypot(e.x-u.x,e.y-u.y)<=R2).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,BN);if(!C.length)return;const L=[];for(let k=0;k<BN;k++)L.push(C[k%C.length]);
+ u.hold=99;u.chain={L,i:0,t:0,seg:BSEG,hd:0,ht:[],a:power(u)/TY[u.t].cd*UL[0].k*2.5*stat(u.t).p*.5,P:L.map(e=>[e.x,e.y])};FX.on('bounce',u)}
+function bounceStep(dt){for(const u of S.units){const c=u.chain;if(!c)continue;const n=c.L.length;c.L.forEach((e,k)=>{if(!e.dead)c.P[k]=[e.x,e.y]});c.t+=dt;for(;;){/* 가는 길 반쯤(적에 닿는 순간)에 벤다 */if(!c.hd&&c.t>=c.seg*.5&&c.i<n){const e=c.L[c.i];if(!e.dead)strike(e,c.a,0);c.ht[c.i]=c.t;c.hd=1;FX.on('bhit',{x:c.P[c.i][0],y:c.P[c.i][1]},u)}if(c.t<c.seg)break;c.t-=c.seg;c.i++;c.hd=0;if(c.i>=n){u.chain=null;u.hold=0;FX.on('bend',u);break}}}}
 const YS={n:36,gap:.035,w:.55,fl:.15}/* 연사: 발 수 / 간격 / 시전 자세로 기 모으는 시간 / 화살 나는 시간 */;
 function yeonsa(u){/* 토끼 연사: 활을 당겨(0.3초) 한 적에게 화살 다섯 발을 0.13초 간격으로 쏜다. 과녁이 쓰러지면 다음 적. 한 발마다 바람 표식(기본) → 다섯 발이 다 맞으면 돌풍 */let e=ultAim(u)||frontOf(u,rng(u)*1.3);if(!e)return 0;const YN=YS.n+upv(3,'ys'),A=dA(u)*.42*5/YS.n/* 다섯 발 몫을 많은 화살로 나눔 (강화로 늘어난 화살은 덤) */,tot=YS.w+YN*YS.gap+.25;u.f=e.x<u.x?-1:1;u.hold=tot;u.an=u.ad=tot;FX.on('yeonsa',u,{W:YS.w,n:YN,gap:YS.gap});
  for(let i=0;i<YN;i++)later(YS.w+i*YS.gap,()=>{if(!e||e.dead||!onP(e))e=frontOf(u,rng(u)*1.4);if(!e)return;const t=e;u.f=t.x<u.x?-1:1;FX.on('yshot',u,{x:t.x,y:t.y,fl:YS.fl,i});later(YS.fl,()=>{if(t.dead)return;strike(t,A,3,u);if(t.dead){if(upv(3,'ye')&&(u.yeN||0)<5){u.yeN=(u.yeN||0)+1;u.yeC=(u.yeC||0)+1}/* 바람의 눈 */return}const yw=upv(3,'yw');t.kb=(t.kb||0)+(t.k=='b'?.4:yw?9:2.5);t.sq=.12;if(yw&&t.k!='b'&&Math.random()<.25)FX.on('wpush',t)/* 바람 연사 */})});u.yeN=0;const e0=e;later(tot,()=>{if(!B)return;if(upv(3,'ys2')&&e0){const cx=e0.x,cy=e0.y;FX.on('gust',{x:cx,y:cy,k:'n'});for(const x of foes(cx,cy,60*KU)){hurt(x,dA(u)*.6);if(x.k!='b')x.kb=(x.kb||0)+40}}/* 폭풍 연사 */if(u.yeC){u.uc=Math.max(0,(u.uc||0)-u.yeC);u.yeC=0}/* 바람의 눈 */});return 1}
@@ -324,7 +324,7 @@ function swingStep(dt){for(const u of S.units){const s=u.sw;if(!s)continue;s.t+=
  if(s.t>=SW_END)u.sw=null}}
 // 원숭이 분신술: 털을 불면 분신 6마리가 무작위 적 옆에 펑 나타나 세 번 때리고 사라진다
 const CL_GAPX=30/* 분신은 몹 옆에 선다 */,CL_N=6,CL_GAP=.05,CL_H=[.12,.36,.6],CL_END=.85,CL_BLOW=.1;/* 바로바로 튀어나오게 (기다림 짧게) */
-const ulWind=u=>u.t==8&&ulOf(8).f=='clones'?.12:ULT*HITT[u.t];/* 분신술은 기 모으는 시간 없이 바로 */
+const ulWind=u=>u.t==8&&ulOf(8).f=='clones'?.12:u.t==0&&ulOf(0).f=='bounce'?1/* 쥐: 눈에 초록 불 붙는 시전 자세를 1초 보여준다 */:ULT*HITT[u.t];/* 분신술은 기 모으는 시간 없이 바로 */
 function clones(u){const L=B.es.filter(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU-10);if(!L.length)return;const A=power(u)/TY[u.t].cd*UL[8].k*2.5*stat(u.t).p;L.sort(()=>Math.random()-.5);u.hold=CL_BLOW+.25;
  for(let i=0;i<CL_N+Math.round((ulSz(u.t)-1)*5);i++){const e=L[i%L.length],f=Math.random()<.5?-1:1;(B.cl||(B.cl=[])).push({u,e,f,x:e.x-f*CL_GAPX,y:e.y+1,t:-CL_BLOW-i*CL_GAP,n:0,on:0,a:A*.11})}FX.on('blow',u)}
 
@@ -434,7 +434,7 @@ const ulReady=u=>u&&u.on&&S.lv[u.t]>=UNLOCK&&!(u.uc>0)&&!u.ul&&!(u.hold>0)&&!(u.
 function castUl(u){if(!B||!ulReady(u))return 'no';const e=ultAim(u)||(()=>{let b=null,m=1e9;for(const x of B.es){if(x.dead||x.d<PR(x).on*KU-10)continue;const d=Math.hypot(x.x-u.x,x.y-u.y);if(d<m&&d<rng(u)*1.6){m=d;b=x}}return b})();if(!e)return 'far';u.ul=1;u.ch=0;u.uc=UCD*stat(u.t).c*(coop(u.t,'cd')?.8:1)*ulCd(u.t)*(1-upv(u.t,'cd')-(u.t==3?upv(3,'ycd'):0));u.an=u.ad=ULT;u.w8=ulWind(u);u.cd=ULT;u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;B.lu=u.t;FX.on('charge',u);return 1}
 // ───── 필살기 갈래: 지신마다 ①은 처음부터, ②는 Lv.12, ③은 보스 두루마리로 연다. 하나만 끼운다 ─────
 const ULV=[
- [{f:'bounce',n:'튕김 베기',d:'적 사이를 튕기며 벤다'},{f:'gen',n:'회오리 베기',d:'둘레를 한 바퀴 벤다'},{f:'clones',n:'그림자 분신',d:'그림자 쥐 여섯이 적을 찌른다'}],
+ [{f:'bounce',n:'튕김 베기',d:'제자리에서 빛처럼 적에게 오가며 일곱 번 벤다'},{f:'gen',n:'회오리 베기',d:'둘레를 한 바퀴 벤다'},{f:'clones',n:'그림자 분신',d:'그림자 쥐 여섯이 적을 찌른다'}],
  [{f:'gen',n:'땅 가르기',d:'앞쪽 땅을 길게 가른다'},{f:'rally',n:'황소 함성',d:'모든 아군 공격력 +20% (8초)'}],
  [{f:'gcut',n:'가르기',d:'범위 안의 여러 적을 베어 출혈을 입힌다.'},{f:'glare',n:'맹수',d:'6초 동안 베는 적에게 출혈을 입히고, 공격속도가 60% 증가한다.'},{f:'skDrain',n:'흡혈',d:'범위 안에 여러 적을 물어 뜯어 피해의 30% 만큼 수호물의 체력을 채운다.'},{f:'skHunt',n:'피의 사냥',d:'범위 안에 체력 30% 미만인 적을 할퀴어 즉사시킨다. 즉사한 적의 수만큼 8초 동안 공격력이 증가한다.'}],
  [{f:'yeonsa',n:'연사',d:'바람을 모았다가 한 적에게 바람 화살을 서른여섯 발 마구 퍼붓는다. 맞을 때마다 살짝 밀리고 바람 표식이 쌓여, 다섯 개마다 돌풍이 터진다'},{f:'rain',n:'화살비',d:'하늘로 화살을 쏘아 올려 길 위에 화살비를 쏟는다. 맞은 적마다 바람 표식이 쌓인다'},{f:'wguard',n:'바람 장벽',d:'수호물 둘레에 큰 회오리 셋을 일으킨다. 6초 동안 회오리가 수호물을 빙빙 돌며 다가오는 적을 밀어내 가까이 오지 못하게 하고, 밀린 적에게 바람 표식을 쌓는다'},{f:'wtrap',n:'바람 덫',d:'앉은 채 길 위를 휙휙 돌며 덫 세 개를 놓고 돌아온다. 덫을 밟은 적은 센 바람에 길 뒤로 날아가 쓰러지고 바람 표식이 2개 쌓인다'}]/* 화살 폭풍은 뺌, 달빛 가호(moon)는 나중에 다시 쓸 버프 스킬로 남겨 둠 */,
