@@ -912,7 +912,7 @@ function draw0(dt){if(!MAP)return;const B=Q.B,q=calm?0:Math.max(shake>0?Math.min
      {/* 칼날 번쩍: 밑에서 끝으로 하얀 빛이 쓸려 가며 칼끝 밖으로 살짝 */const g=Math.min(1,k*2.2),a0=-2+g*10;needle(at(a0-4,0),at(a0+5,0),1.3,'#bfe8ff',.8*fa);needle(at(a0-3,0),at(a0+4,0),.6,'#ffffff',fa)}
      {/* 칼 뒤 잔빛: 칼날을 따라 붙는 얇은 초승달 */const A=at(-5,2),C=at(5,9),Bz=at(13,1);crest(A,C,Bz,2,'#6fc0ff',.35*fa);crest(A,C,Bz,1,'#e8f8ff',.85*fa);crest(A,C,Bz,.45,'#ffffff',fa)}
      if(k<.4){/* 칼날 끝선: 칼을 따라 아주 가늘고 긴 빛이 번쩍 (베는 순간) */const g=1-k/.4;needle(at(-8,0),at(24,0),.9,'#bfe8ff',.5*g);needle(at(-6,0),at(22,0),.35,'#ffffff',g)}
-     for(const[a0,a1,o,d]of[[-6,12,4.5,0],[-1,18,8,.015],[3,22,11.5,.03],[7,20,15,.05],[4,17,-3.5,.02],[8,19,-6.5,.04]]){/* 바람 줄: 칼과 나란히, 하나씩 늦게 나와 칼끝 쪽으로 밀리며 사라진 */const v=Math.max(0,Math.min(1,(T-u._r3-d)/.11));if(v<=0||v>=1)continue;const sh=v*8;needle(at(a0+sh,o),at(a1+sh,o),.9,'#a8e0ff',.45*(1-v));needle(at(a0+sh,o),at(a1+sh,o),.4,'#ffffff',(1-v))}
+     for(const[a0,o,d]of[[-6,9,0],[-8,4.5,.015],[-9,0,.025],[-7,-4.5,.02],[-4,13,.035],[-5,-8,.04]]){/* 바람 줄: 넓게 흩어진 곳에서 칼끝 한 점으로 모여드는 삼각형 (뾰족한 끝이 칼끝) */const v=Math.max(0,Math.min(1,(T-u._r3-d)/.11));if(v<=0||v>=1)continue;const tp=at(15+v*3,0),w=1-v*.5,st=at(15+(a0-15)*w+v*3,o*w);needle(st,tp,.9,'#a8e0ff',.45*(1-v));needle(st,tp,.4,'#ffffff',(1-v))}
      for(let q=0;q<4;q++){/* 칼끝에서 튀는 작은 불티 */const v=Math.min(1,(T-u._r3)/.18),[sx,sy]=at(9+v*(6+q*3),(q-1.5)*v*5);if(v<1){G.globalAlpha=1-v;G.fillStyle=q%2?'#ffffff':'#bfe8ff';G.fillRect(Math.round(sx),Math.round(sy),1,1)}}
      if(k<.45){const[tx,ty]=at(9.5,0);G.globalAlpha=1-k/.45;star(tx,ty,4*(1-k),'#ffffff')}}
     G.restore();G.globalAlpha=1}else if(u.t==0)u._r3=0
