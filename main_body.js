@@ -811,7 +811,7 @@ function fogDraw(){/* 연막: 땅에 떨어진 연막탄에서 연기가 서서�
   G.restore();G.globalAlpha=1;
   {/* 땅에 옆으로 누운 작은 연막탄 */const dir=s.x>=s.ux?1:-1;bombPx(X,Z-2,dir*Math.PI/2,Math.min(1,s.t/.4)*.9)}}}
 function ratDraw(dt){/* 쥐 필살기 그림: 단검 회오리, 연막, 그림자 분신 */const B=Q.B;
- for(const s of B.smks||[]){if(s.fly>0){/* 날아가는 연막탄: 포물선 */const v=1-s.fly/s.fm,X=(s.ux+(s.x-s.ux)*v)/K,Z=(s.uy+(s.y-s.uy)*v)/K-Math.sin(Math.PI*v)*46-12*(1-v)-2,dir=s.x>=s.ux?1:-1;G.globalAlpha=.35;disc(X,(s.uy+(s.y-s.uy)*v)/K,3,1.2,'#000');G.globalAlpha=1;bombPx(X,Z,dir*v*TAU*2.25/* 던진 쪽으로 빙글빙글 돌며 떨어져 옆으로 눕는다 */,1)}
+ for(const s of B.smks||[]){if(s.fly>0){/* 날아가는 연막탄: 포물선 */const v=1-s.fly/s.fm,X=(s.ux+(s.x-s.ux)*v)/K,Z=(s.uy+(s.y-s.uy)*v)/K-Math.sin(Math.PI*v)*60-12*(1-v)-2,dir=s.x>=s.ux?1:-1;G.globalAlpha=.35;disc(X,(s.uy+(s.y-s.uy)*v)/K,3,1.2,'#000');G.globalAlpha=1;bombPx(X,Z,dir*v*TAU*2.25/* 던진 쪽으로 빙글빙글 돌며 떨어져 옆으로 눕는다 */,1)}
   }
  if(B.ds)for(const s of B.ds){/* 단검 회오리: 도트 단검이 나선으로 휘돌아 나가며 제 몸을 돈다 (8방향 그림, 흐림 없음) + 옅은 바람 */const X0=s.x/K,Z0=s.y/K,R=s.R/K,life=Math.min(1,s.t/.25,(s.m-s.t)/.35);G.save();
   for(let arm=0;arm<3;arm++){const b=arm*TAU/3+s.t*2.4;for(let q=0;q<18;q++){const v=q/17,rr=R*(.1+.9*v),a=b+v*s.sw*.8,w=(2.5+v*6)*(1-v*.35);G.globalAlpha=.08*life*(1-v*.6);disc(X0+Math.cos(a)*rr,Z0-10+Math.sin(a)*rr*.6,w*1.3,w*.7,'#ffffff')}}
