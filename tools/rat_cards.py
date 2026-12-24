@@ -30,13 +30,7 @@ def eyespr(k):  # 시전 자세 그림에서 초록 눈빛만 떼어 냄
       if al and g>r+40 and g>b+30:E.putpixel((x,y),(r,g,b,al))
   return E.crop(E.getbbox())
 c=base((6,6,10),(26,22,34));glow(c,26,26,20,(40,70,52),.4)
-def feye(x,y,g,L):  # 작은 불꽃 눈 한 쌍: 눈(밝은 점)에서 위로 비스듬히 불꽃이 피어오름
-  C=[(230,255,235,255),(120,255,150,255),(70,220,110,255),(40,160,80,255),(30,110,60,255)]
-  for sd in (-1,1):
-    ex_=x+(0 if sd<0 else g)
-    dot(c,ex_,y,C[0]);dot(c,ex_+sd,y,C[0]);dot(c,ex_,y+1,C[2]);dot(c,ex_+sd,y+1,C[3])
-    for k in range(1,L+1):dot(c,ex_+sd*(1+k*.7),y-k,C[min(4,1+k*4//(L+1))])
-for x,y,g,L in [(11,13,4,5),(35,10,4,6),(23,25,4,6),(9,38,4,4),(37,37,4,5)]:feye(x,y,g,L)  # 다섯 쌍, 자리 불규칙
+im=Image.open(G+'hub/card_shade_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26)  # 사용자 그림: 피어오르는 초록 눈들
 cards.append(c)
 # 4 살수: 시전 자세 쥐를 검은 그림자로, 초록 눈과 칼만 그대로 + 바닥에서 피어오르는 보라 도트
 c=card((170,60,255),.65,30);C0=Image.open(G+'art/frames/4_c/3.png').convert('RGBA');C0=C0.crop(C0.getbbox());q=C0.load()
