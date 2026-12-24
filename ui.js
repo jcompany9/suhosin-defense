@@ -345,7 +345,7 @@ async function cut12(u){/* 1-2 첫 장면 (맵 위에서, 천천히): 화면이 
  {const p=scr(mid[0],0,mid[1]-20);if(p&&!CUTSKIP)camTo(p,1.7,0,1)}/* 검은 화면 뒤에서 미리 확대 */await wait(CUTSKIP?0:2000)/* 검은 화면 좀 오래 */;
  /* 1-1처럼 까만 막(cutMask): 도깨비불은 제 빛으로, 토끼는 둥근 빛으로만 보인다 */cutMask(1,1300);CMASK.spot=0;await wait(60);bk.className='';
 const W=[],rn=(a,b)=>a+Math.random()*(b-a),wisp=(d,k)=>{Q.spawn(k||'f');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)return null;e.d=d;e.cutL=1;e.cutF=1;e.oy=rn(-11,11)*Q.KU;e.ox=rn(-10,10)*Q.KU;e.sp=rn(.4,.72)/* 줄 밖으로 들쭉날쭉, 걷는 빠르기도 제각각 */;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+e.ox;e.y=p[1]+e.oy;W.push(e);if(!CUTSKIP){burst(e.x,12,e.y,12,60,['#9ae0ff','#3a80ff','#ffffff'],{g:-30,t:.5});sfx('fire')}return e};
- wisp(d0+stp*(N-1)/2);await wait(CUTSKIP?0:1700);{/* 간격·순서·크기를 불규칙하게: 가끔 큰 도깨비불 */let d=d0;const L=[];for(let k=0;k<N;k++){if(k!=(N-1)/2)L.push(d);d+=stp*rn(.55,1.45)}L.sort(()=>Math.random()-.5);for(const dd of L){wisp(dd,Math.random()<.3?'n':'f')/* 쪼개지는 도깨비불도 섞어 보여 준다 */;await wait(CUTSKIP?0:rn(260,620))}}/* 파바바박 */await wait(CUTSKIP?0:1500);
+ {/* 간격·크기를 불규칙하게, 모두 한 번에 팍 */let d=d0;for(let k=0;k<N;k++){wisp(k==(N-1)/2?d0+stp*(N-1)/2:d,k!=(N-1)/2&&Math.random()<.3?'n':'f');d+=stp*rn(.55,1.45)}}if(!CUTSKIP)shake=Math.max(shake||0,.2);await wait(CUTSKIP?0:1800);
  if(!CUTSKIP){/* 마지막으로 토끼 자리에 빛 */sfx('up');if(CMASK){CMASK.spot={x:u.x,z:u.y-8,r:44};CMASK.t0=performance.now();CMASK.fin=1400}await wait(2200)}
  await say('c12a')/* 어두운 채로 대사 → 끝나면 밝아짐 */;cutMask(0,CUTSKIP?1:1500)/* 밝아지면서 바로 걷기 시작 */;
  for(let t=0;t<70&&!CUTSKIP;t++){for(const e of W){if(e.dead)continue;e.d+=(e.sp||.55)*Q.KU;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+(e.ox||0);e.y=p[1]+(e.oy||0)+Math.sin(t*.25+e.ox)*1.5}await wait(33)}/* 천천히 오른쪽으로 */
