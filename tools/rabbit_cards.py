@@ -24,7 +24,16 @@ for x,y in [(14,12),(30,9),(42,18),(22,24),(37,32),(12,34),(27,40)]:
 for x in range(6,47,5):dot(c,x+rnd.randint(-1,1),46,(40,90,70,255))
 cards.append(c)
 # 3 바람 장벽: 사용자 그림(감싸 도는 바람 구슬=수호물)에서 위로 타오르던 불꽃을 지우고 바람 초록으로 (hub/card_wguard_src.png)
-c=card(.5,26);im=Image.open(G+'hub/card_wguard_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
+c=card(.5,26);im=Image.open(G+'hub/card_wguard_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26)
+def arc(cx,cy,r,a0,a1,th=1):  # 구슬 둘레를 감싸 도는 바람 줄기: 가운데 밝고 양끝으로 흐려짐
+  n=int(abs(a1-a0)*r*1.2)+2
+  for i in range(n+1):
+    t=i/n;a=a0+(a1-a0)*t;x=cx+math.cos(a)*r;y=cy+math.sin(a)*r
+    col=W1 if .3<t<.7 else (W2 if .12<t<.88 else W3)
+    dot(c,x,y,col)
+    if th>1 and .25<t<.75:dot(c,cx+math.cos(a)*(r-1),cy+math.sin(a)*(r-1),W3)
+for cx,cy,r,a0,a1,th in [(26,26,18,-2.2,-1.2,2),(26,26,19,-.6,.3,1),(26,26,18,1.9,2.9,2),(26,26,21,-1.0,-.3,1),(26,26,21,2.6,3.3,1),(26,26,16,.9,1.7,1),(26,26,22,-2.6,-2.1,1)]:arc(cx,cy,r,a0,a1,th)
+cards.append(c)
 # 4 바람 덫: 사용자 소용돌이 그림을 바람 초록으로 바꿈 (hub/card_wtrap_src.png)
 c=card(.5,26);im=Image.open(G+'hub/card_wtrap_src.png').convert('RGBA');paste(c,im.crop(im.getbbox()),26,26);cards.append(c)
 # 5 회오리: 사용자 그림 그대로 (hub/card_tornado_src.png, 카드보다 커서 위아래 끝이 잘림)
