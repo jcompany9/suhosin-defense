@@ -29,18 +29,8 @@ def eyespr(k):  # 시전 자세 그림에서 초록 눈빛만 떼어 냄
       r,g,b,al=q[x,y]
       if al and g>r+40 and g>b+30:E.putpixel((x,y),(r,g,b,al))
   return E.crop(E.getbbox())
-c=base((6,6,10),(26,22,34));glow(c,26,26,18,(40,60,48),.35)
-R0=Image.open(G+'art/frames/4_0/0.png').convert('RGBA');blk=tint(R0,(8,6,12),1.0)
-for dx,dy in [(-1,0),(1,0),(0,-1),(0,1)]:paste(c,tint(R0,(34,40,46),1.0),26+dx,30+dy)  # 어두운 테두리 한 칸
-paste(c,blk,26,30)
-er=random.Random(5)
-def slit(x,y,gap,br):  # 찢어진 초록 눈 한 쌍 (\ /), br: 밝기
-  hi=(int(150+105*br),255,int(170+60*br),255);lo=(30,int(110+60*br),60,255)
-  for px,py in [(0,0),(1,0),(2,1)]:dot(c,x+px,y+py,hi);dot(c,x+px,y+py+1,lo)
-  for px,py in [(0,1),(1,0),(2,0)]:dot(c,x+gap+px,y+py,hi);dot(c,x+gap+px,y+py+1,lo)
-for i,(x,y) in enumerate([(7,7),(39,9),(5,24),(42,27),(10,41),(37,42),(27,39),(16,17),(33,18)]):  # 어둠 속 눈들 (불규칙)
-  slit(x+er.randint(-2,2),y+er.randint(-2,2),er.choice((4,5,6)),er.random())
-BE=eyespr(3);ex,ey=26-R0.width//2,30-R0.height//2;paste(c,BE,ex+25,ey+10)  # 가운데 쥐: 살수처럼 불꽃 눈
+c=base((6,6,10),(26,22,34));glow(c,26,26,20,(40,70,52),.4)
+for k,x,y in [(3,24,13),(6,31,27),(8,21,40)]:paste(c,eyespr(k),x,y)  # 피어오르는 초록 눈 셋만 (자리 불규칙)
 cards.append(c)
 # 4 살수: 시전 자세 쥐를 검은 그림자로, 초록 눈과 칼만 그대로 + 바닥에서 피어오르는 보라 도트
 c=card((170,60,255),.65,30);C0=Image.open(G+'art/frames/4_c/3.png').convert('RGBA');C0=C0.crop(C0.getbbox());q=C0.load()
