@@ -99,5 +99,5 @@ for k,n in enumerate((2,3,5)):
       r,g,b,al=p[x,y]
       if al and r>=190 and g<110 and b<110 and r-g>110:p[x,y]=(70,26,29,255)
   clean(im,9);out.append(im)
-save('12_tt',out)
+# save('12_tt',out)  # 평소 던지기 그림: 지금은 일반 공격 그림(12_1)을 써서 안 넣음
 json.dump(J,open('art/frames.json','w'),ensure_ascii=False,separators=(',',':'))
