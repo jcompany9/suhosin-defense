@@ -1189,3 +1189,4 @@ T  나무   R  바위   S  산신령
 - 소 돌기 그림 `5_w` 최종: 몸 앞으로 망치를 내민 8방향(원본 art/ox_spin_src3), 순서 e→se→s→sw→w→nw→n→ne. `python3 art/ox_spin.py` = 망치 머리를 가로로 눕힌 판(지금 쓰는 것), 뒤에 '세로'를 붙이면 원본 그대로
 - 소 망치 돌리기: 반시계 방향, 휘두를 때마다 확률(HSP.p+pv×빠르기, .2~.5)로 날림, 못 날린 적은 길 뒤로 밀침(HSP.kb). 그림은 art/ox_spin.py가 손목 보호대·주먹·자루를 앞으로 더 뻗게 고침(AR 표에서 길이 조절)
 - 소 돌기 그림 `5_w` 지금 쓰는 판 = `python3 art/ox_spin2.py`: 어깨에서 일자로 뻗은 두 팔·자루·가로 망치를 그려 붙임(HAND/HEAD = 팔·망치 길이, SY = 팔 높이). 앞 판은 art/ox_spin.py. 돌린 뒤 art/pack.py
+- 소 돌기 팔: 그려 넣은 막대 팔 대신 사용자 그림의 쭉 뻗은 팔(ox_spin_src s·sw)을 떼어 붙임(ARM/FORE/DIAG), 앞·뒤는 ox_spin_src3 원래 팔 그대로
