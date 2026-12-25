@@ -411,7 +411,7 @@ function swDots(x,z,f,s){/* 부채가 지나간 길을 따라 불 도트가 남�
 function fanDots(x,y,n,k){/* 부채 위로 불 도트가 피어오른다 */for(let i=0;i<n;i++){const v=(T*(1.1+(i*29%7)*.09)+i*.377)%1,X=x+((i*47%19)-9)*(1-v*.45)+Math.sin(T*8+i*2)*2*v,Y=y+4-v*(15+(i*31%9))*k;if(v>.85&&(T*20+i|0)%2)continue;const X2=Math.round(X/2)*2,Y2=Math.round(Y/2)*2;G.fillStyle='#6a1a06';G.fillRect(X2-1,Y2-1,4,4);G.fillStyle=v<.25?'#ffe070':v<.6?'#ff9a2c':'#ff5a1e';G.fillRect(X2,Y2,2,2)}}
 function ckDraw(u){/* 닭 스킬 자세: f 불부채·p 화상 부채질·l 용암은 휘두르기(10_f), 봉황·메테오는 하늘 부르기(10_c) */const o=u.ck,t=o.t,f=uf(u),x=wx(u),z=wz(u),end=o.m-t<.1;G.globalAlpha=.4;disc(x,z,11,4,'#0a0c12');G.globalAlpha=1;
  if(o.k=='f'||o.k=='p'||o.k=='l'){/* 젖히기 → 휙 → 뻗은 채 잠깐. 세 스킬 모두 같은 자세(용암 기준) */const H=o.k=='f'?Q.CKF.h:[(o.k=='l'?Q.CKL:Q.CKP).go],PR_=.15/* 스킬이 나가기 이만큼 전에 휘두르기 시작 */,n=H.findIndex(h=>t<h-PR_),ni=n<0?H.length:n,s=ni>0?t-(H[ni-1]-PR_):9,r=n<0?9:H[n]-PR_-t;if(end&&n<0){put(ZW[9]+'_0',0,f,x,z,'#fff',0);return}
-  put(ZW[9]+'_f',s<.06?2:s<.12?1:s<(n<0?9:.36)?0:s<.42?2:3/* 부채를 아래로 내렸다가 위로 크게 올려 휘두른다 */,f,x,z,'#fff',0);if(ni>0)swDots(x,z,f,s);return}
+  put(ZW[9]+'_f',s<.06?2:s<.12?1:s<(n<0?9:.36)?0:s<.42?2:3/* 부채를 아래로 내렸다가 위로 크게 올려 휘두른다 */,-f,x,z,'#fff',0);if(ni>0)swDots(x,z,-f,s);return}
  const g=Q[{m:'CKM',b:'CKB'}[o.k]].go,v=Math.min(1,t/g),left=o.m-t-.1,a=t<g?v*1.05:Math.min(1.05,left/.45)/* 고리 도트가 모인 정도: 스킬이 끝날 때까지 이어진다 */,bst=t>=g&&t<g+.16?1-(t-g)/.16:0;
  if(a>.05){G.globalAlpha=.3*Math.min(1,a);disc(x,z+4,29,11,'#ff6a1a');G.globalAlpha=1}fireRing(x,z,a,0);
  if(end)put(ZW[9]+'_0',0,f,x,z,'#fff',0);else put(ZW[9]+'_c',0,f,x+(t<g&&v>.5?(T*28|0)%2:0),z-(t<g?0:Math.round(bst*3)+(Math.sin(t*7)>.3?1:0)),'#ffb040',.5*bst);fireRing(x,z,a,1);
