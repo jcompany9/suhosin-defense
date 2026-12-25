@@ -25,3 +25,10 @@ G={n:[[*P[k],L[k].shape[1],L[k].shape[0],dx,dy] for k,dx,dy in v] for n,v in F.i
 Image.fromarray(A).save('sp_atlas.png',compress_level=9);d=lambda v:json.dumps(v,separators=(',',':'))
 open('data.js','w').write(f'export const TIP={d(J["TIP"])};export const FR={d(G)};')
 print('묶음 다시 만듦:',len(G),'개',A.shape[1],'x',A.shape[0])
+
+# 맹수 호랑이의 빨간 그림판(hub/atlas_tred.png): 본 묶음과 칸 자리가 똑같아야 해서 여기서 늘 같이 만든다. 원본 art/frames_red/<이름>/<번호>.png
+R=np.zeros_like(A)
+for n in sorted(os.listdir('art/frames_red')):
+    for (f,_,_),(x,y,w,h,_,_) in zip(J['FR'][n],G[n]):
+        r=np.array(Image.open(f'art/frames_red/{n}/{f}').convert('RGBA'));assert r.shape[:2]==(h,w),(n,f,'빨간 그림 크기가 다름');R[y:y+h,x:x+w]=r
+R=R[:np.flatnonzero(R[...,3].any(1))[-1]+1];Image.fromarray(R).save('hub/atlas_tred.png',compress_level=9);print('빨간 호랑이 판',R.shape[1],'x',R.shape[0])
