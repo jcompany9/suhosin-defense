@@ -311,6 +311,7 @@ function mkStep(dt){for(const e of B.es)if(e.mkh>0)e.mkh-=dt;for(const u of S.un
      else if(j.k=='v'){FX.on('vthit',e,{f:j.f});strike(e,A,8,u);if(!e.dead){stunE(e,e.k=='b'&&!e.mini?C.bs:C.s);e.sq=.35}}
      else if(j.k=='k')fkHit(u,{e,a:dA(u)*.25/* 피해는 약하게: 죽이기보다 밀어내는 기술 */,P:FK.push*ulSz(u.t)})}}
    if(a>=C.end){if(!j.bk){j.bk=1;j.x1=j.x;j.y1=j.y;FX.on('mkback',u)}const v=Math.min(1,(a-C.end)/MKJ.bk),q=v*v*(3-2*v);j.x=j.x1+(j.x0-j.x1)*q;j.y=j.y1+(j.y0-j.y1)*q;j.h=Math.sin(Math.PI*v)*44}}
+  if(j.k=='c'&&j.go&&B.cl&&B.cl.some(c=>c.u==u))C.end=Math.max(C.end,j.t-MKP+.05)/* 분신이 다 사라질 때까지 준비 자세 유지 */;
   const te=j.st?MKP+C.end:mkTot(C);u.hold=Math.max(0,te-j.t+.05);if(j.t>=te){u.jp=null;u.f=j.f}}}
 function flurGo(u,j){/* 연타: 주먹을 마구 날린다. 과녁이 쓰러지면 다음 적. 마지막은 센 스트레이트. 걸리는 시간을 돌려준다 */let e=j.e;const N=FLR.n,A=dA(u),tot=N*FLR.gap;FX.on('flur',u,{m:tot+.55,n:N});
  const aim=()=>{if(!e||e.dead||!onP(e))e=foes(j.x,j.y,lr(rng(u)*1.2)).sort((a,b)=>Math.hypot(a.x-j.x,a.y-j.y)-Math.hypot(b.x-j.x,b.y-j.y))[0];if(e)j.f=e.x<j.x?-1:1;return e};
