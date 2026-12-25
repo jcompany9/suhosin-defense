@@ -278,7 +278,7 @@ function rageOn(u,t){/* 돼지 분노 시작 (이미 분노 중이면 시간만 
 function pigStep(dt){axeStep(dt);
  RGON=0;for(const u of S.units){if(u.t!=11||!u.on)continue;/* 패시브 분노: 일정 시간마다 저절로 */if(u.rg>0){u.rg-=dt;u.bs=.2;u.bsv=.4;RGON=1}else{u.rg=0;if(u.rgc==null)u.rgc=5;if((u.rgc-=dt)<=0)rageOn(u,RG_T)}}
  if(B.chs){for(const c of B.chs)c.t+=dt;B.chs=B.chs.filter(c=>c.t<c.m);if(!B.chs.length)B.chs=null}
- const w=B.iw;if(w){const e0=w.m-w.t,r0=w.t;w.t-=dt;w.at-=dt;const el=w.m-w.t;if(e0<w.g&&el>=w.g)FX.on('iwin',w.u);w.up=el>=w.g+w.j&&w.t>w.b+w.s/* 길에 서 있는 동안만 막고 때린다 */;if(w.up&&w.at<=0){/* 막힌 적을 도끼로 찍는다 */w.at=.7;let n=0;for(const e of B.es){if(e.dead||Math.hypot(e.x-w.x,e.y-w.y)>46*KU)continue;strike(e,w.a,11,w.u);n++}if(n)FX.on('iwax',w)}
+ const w=B.iw;if(w){const e0=w.m-w.t,r0=w.t;w.t-=dt;const el=w.m-w.t;if(e0<w.g&&el>=w.g)FX.on('iwin',w.u);w.up=el>=w.g+w.j&&w.t>w.b+w.s/* 길에 서 있는 동안만 막는다 */;/* 철벽 중엔 공격하지 않고 막기만 한다 */
   if(w.hp<=0)w.t=Math.min(w.t,w.b+w.s-.01)/* 체력이 다하면 바로 자리로 뛰어 돌아간다 */;if(r0>w.s&&w.t<=w.s)FX.on('iwout',w);if(w.t<=0){w.u.hold=0;B.iw=null}}}
 function ratStep(dt){for(const u of S.units)if(u.kill>0){u.kill-=dt;u.bs=.2;u.bsv=Math.max(u.bsv||0,.6);if(u.kill<=0)u.kill=0}
 
