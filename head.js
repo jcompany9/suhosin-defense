@@ -10,6 +10,7 @@ import SSR_PNG from './hub/ssr_throw.png'/* 씨름꾼(힘센) 도깨비: 걷기 
 import DG0_PNG from './hub/dg0.png'/* 단검 회오리 단검 (가로) */;
 import DG45_PNG from './hub/dg45.png'/* 단검 회오리 단검 (대각) */;
 import SMKP_PNG from './hub/smoke_puffs.png'/* 연막 연기 덩어리 6개 (큰 것→작은 것) */;
+import SHC_PNG from './hub/shcobra.png'/* 그림자 뱀 머리 3장 (tools/shadow_cobra.py) */;
 import SMKB_PNG from './hub/smoke_bomb.png'/* 연막탄 */;
 import GOBI_PNG from './hub/gob_idle.png'/* 체력 도깨비 숨쉬는 대기 (40칸 8장, 오른쪽 보기) */;
 import PF0_PNG from './hub/pf/0.png';import PF1_PNG from './hub/pf/1.png';import PF2_PNG from './hub/pf/2.png';import PF3_PNG from './hub/pf/3.png';import PF4_PNG from './hub/pf/4.png';import PF5_PNG from './hub/pf/5.png';import PF6_PNG from './hub/pf/6.png';import PF7_PNG from './hub/pf/7.png';import PF8_PNG from './hub/pf/8.png';import PF9_PNG from './hub/pf/9.png';import PF10_PNG from './hub/pf/10.png';import PF11_PNG from './hub/pf/11.png';/* 지신 프로필 (0 쥐 … 11 돼지) */
