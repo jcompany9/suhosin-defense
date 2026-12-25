@@ -326,7 +326,7 @@ function flurStep(u,j,dt,a){/* 연타: 주먹을 마구 날린다. 과녁이 쓰
  if(F.i<N){F.ac+=dt;while(F.ac>=FLR.gap&&F.i<N){F.ac-=FLR.gap;const i=F.i++;FX.on('fpun',u,{e,i});later(FLR.fl,()=>{if(e.dead)return;strike(e,A*FLR.a/N,8,u);if(e.dead)return;e.sq=.1;FX.on('fhit',e,{i})})}return}
  F.w+=dt;if(F.w<.16)return;F.done=1;C.end=a+.34;FX.on('fpun',u,{e,i:N,z:1});later(.05,()=>{if(e.dead)return;FX.on('ffin',e,{f:j.f});strike(e,A*FLR.z,8,u);if(e.dead)return;e.kb=(e.kb||0)+(e.k=='b'?2:14)*KU;e.sq=.3})}
 /* ───── 닭: 화상, 불부채, 메테오 ───── */
-const BRN={t:4,n:3,v:.13},burnAdd=(e,a,n=1)=>{/* 화상: 4초, 세 번까지 겹침. 겹칠수록 더 아프다 */const on=e.burn>0;e.brn=Math.min(BRN.n,(on?e.brn||0:0)+n);e.brU=Math.max(on?e.brU||0:0,a*BRN.v);e.burn=BRN.t;e.bd=Math.max(on?e.bd||0:0,e.brU*e.brn)};
+const BRN={t:4,n:3,v:.13},burnAdd=(e,a,n=1)=>{/* 화상: 4초, 세 번까지 겹침. 겹칠수록 더 아프다 */const on=e.burn>0,b0=on?e.brn||0:0;e.brn=Math.min(BRN.n,(on?e.brn||0:0)+n);e.brU=Math.max(on?e.brU||0:0,a*BRN.v);e.burn=BRN.t;e.bd=Math.max(on?e.bd||0:0,e.brU*e.brn);if(e.brn>b0&&!e.dead)FX.on('ignite',e,{n:e.brn})/* 새로 붙거나 한 겹 더 붙을 때 */};
 const CKF={h:[.34,.8,1.26],end:1.75,n:4,fl:.46,r:26,a:.3,s:.14},CKM={go:.62,fl:.78,end:2.1/* 바위가 터지고 조각이 흩어질 때까지 */,r:74,a:3};
 const ckGo=(u,k,e,m)=>{u.ck={k,t:0,i:0,e,m};u.f=e.x<u.x?-1:1;u.hold=m+.05;u.an=u.ad=.01;FX.on('ckup',u,{k});return 1};
 function fanfire(u){const e=ultAim(u)||frontOf(u,lr(rng(u)*1.5));return e?ckGo(u,'f',e,CKF.end):0}
