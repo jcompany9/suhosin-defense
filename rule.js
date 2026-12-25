@@ -327,13 +327,13 @@ function flurStep(u,j,dt,a){/* 연타: 주먹을 마구 날린다. 과녁이 쓰
  F.w+=dt;if(F.w<.16)return;F.done=1;C.end=a+.34;FX.on('fpun',u,{e,i:N,z:1});later(.05,()=>{if(e.dead)return;FX.on('ffin',e,{f:j.f});strike(e,A*FLR.z,8,u);if(e.dead)return;e.kb=(e.kb||0)+(e.k=='b'?2:14)*KU;e.sq=.3})}
 /* ───── 닭: 화상, 불부채, 메테오 ───── */
 const BRN={t:4,n:3,v:.13},burnAdd=(e,a,n=1)=>{/* 화상: 4초, 세 번까지 겹침. 겹칠수록 더 아프다 */const on=e.burn>0;e.brn=Math.min(BRN.n,(on?e.brn||0:0)+n);e.brU=Math.max(on?e.brU||0:0,a*BRN.v);e.burn=BRN.t;e.bd=Math.max(on?e.bd||0:0,e.brU*e.brn)};
-const CKF={h:[.34,.8,1.26],end:1.75,n:4,fl:.46,r:26,a:.3,s:.14},CKM={go:.62,fl:.78,end:1.75,r:74,a:3};
+const CKF={h:[.34,.8,1.26],end:1.75,n:4,fl:.46,r:26,a:.3,s:.14},CKM={go:.62,fl:.78,end:2.1/* 바위가 터지고 조각이 흩어질 때까지 */,r:74,a:3};
 const ckGo=(u,k,e,m)=>{u.ck={k,t:0,i:0,e,m};u.f=e.x<u.x?-1:1;u.hold=m+.05;u.an=u.ad=.01;FX.on('ckup',u,{k});return 1};
 function fanfire(u){const e=ultAim(u)||frontOf(u,lr(rng(u)*1.5));return e?ckGo(u,'f',e,CKF.end):0}
-const CKL={go:.5,end:1.15}/* 용암: 하늘 부르는 자세로 불을 모았다가 */;
+const CKL={go:.5,end:1.05}/* 용암: 부채를 크게 휘둘러 뿜는다 */;
 function lavaCast(u){const e=ultAim(u)||frontOf(u,lr(rng(u)*1.5));return e?ckGo(u,'l',e,CKL.end):0}
 function meteor(u){const e=oxSpot(u,2.6)||foes(u.x,u.y,1e9)[0];return e?ckGo(u,'m',e,CKM.end):0}
-const CKP={go:.5,end:1.05,r:[0,17,25,36],a:[0,.7,1.35,2.3]}/* 화상 부채질: 화상 겹친 수마다 번지는 넓이·힘 */,CKB={go:.45,end:1.15,in:.75/* 도트가 모여 나타남 */,ch:.42/* 고개 젖히기 */,fr:1.35/* 불 뿜기 */,fd:.6,out:.55/* 도트로 흩어짐 */,r:58,n:5,a:.42};
+const CKP={go:.5,end:1.05,r:[0,17,25,36],a:[0,.7,1.35,2.3]}/* 화상 부채질: 화상 겹친 수마다 번지는 넓이·힘 */,CKB={go:.45,end:4.05/* 봉황이 흩어질 때까지 하늘을 부른다 */,in:.75/* 도트가 모여 나타남 */,ch:.42/* 고개 젖히기 */,fr:1.35/* 불 뿜기 */,fd:.6,out:.55/* 도트로 흩어짐 */,r:58,n:5,a:.42};
 const ckBurn=(u,R)=>foes(u.x,u.y,R).filter(e=>e.burn>0&&e.brn>0);
 function fanburn(u){const R=lr(rng(u)*1.8),e=ckBurn(u,R)[0]||ultAim(u)||frontOf(u,R);return e?ckGo(u,'p',e,CKP.end):0}
 function phoenix(u){const e=oxSpot(u,2.4)||frontOf(u,lr(rng(u)*1.8));return e?ckGo(u,'b',e,CKB.end):0}
@@ -345,7 +345,7 @@ function ckStep(dt){phxStep(dt);for(const e of B.es)if(e.brn&&!(e.burn>0)){e.brn
     for(let q=0;q<CKF.n;q++){const e=L[q%L.length],fl=CKF.fl+q*.05,b={e,x:e.x,y:e.y,fl,q,i};FX.on('ckball',u,b);later(fl,()=>{if(!e.dead&&!e.tw){b.x=e.x;b.y=e.y}FX.on('ckhit',{x:b.x,y:b.y});for(const z of foes(b.x,b.y,CKF.r*KU*ulSz(9))){strike(z,A*(z==e?CKF.a:CKF.s),9,u);if(!z.dead)z.sq=.15}})}}}
   else if(o.k=='p'){if(!o.i&&o.t>=CKP.go){o.i=1;const R=lr(rng(u)*1.8),A=dA(u);let L=ckBurn(u,R);FX.on('ckfan',u,{i:0,big:1});if(!L.length){/* 화상 입은 적이 없으면 가까운 셋에게 작은 불 */L=foes(u.x,u.y,R).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,3)}
     L.sort((a,b)=>(b.brn||0)-(a.brn||0)).slice(0,12).forEach((e,i)=>{const n=Math.max(1,Math.min(3,e.brn||1));later(.1+i*.055,()=>{if(e.dead||e.tw)return;const x=e.x,y=e.y,r=CKP.r[n]*KU*ulSz(9),bs=e.k=='b'&&!e.mini;FX.on('ckcol',e,{n,r});strike(e,A*CKP.a[n],9,u);if(!e.dead)e.sq=.2;for(const z of foes(x,y,r))if(z!=e&&!z.dead){strike(z,A*CKP.a[n]*.3,9,u);if(!z.dead)z.sq=.15}})})}}
-  else if(o.k=='l'){if(!o.i&&o.t>=CKL.go){o.i=1;const e=ok(o.e)?o.e:ultAim(u)||frontOf(u,lr(rng(u)*1.5));if(e){u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;u.ulCast=1;try{fireRoad(u)}finally{u.ulCast=0}FX.on('ckburst',u)}}}
+  else if(o.k=='l'){if(!o.i&&o.t>=CKL.go){o.i=1;const e=ok(o.e)?o.e:ultAim(u)||frontOf(u,lr(rng(u)*1.5));if(e){u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;u.ulCast=1;try{fireRoad(u)}finally{u.ulCast=0}FX.on('ckfan',u,{i:0,big:2})}}}
   else if(o.k=='b'){if(!o.i&&o.t>=CKB.go){o.i=1;const e=ok(o.e)?o.e:oxSpot(u,2.4);if(e){const rt=PR(e),v=EN[e.k].v*(e.ice>0?e.ik:1)*(PR(e).SPD||1),q=!e.atS&&!(e.stn>0)?at(rt,Math.min(LR(e)-20*KU,e.d+v*(phxT()+.4))):[e.x,e.y],p={x:q[0],y:q[1],t:0,n:0,a:dA(u)*CKB.a,u};u.f=p.x<u.x?-1:1;(B.phx||(B.phx=[])).push(p);FX.on('ckburst',u);FX.on('phxgo',u,p)}}}
   else if(o.k=='m'){if(!o.i&&!ok(o.e)){const n=oxSpot(u,2.6)||foes(u.x,u.y,1e9)[0];if(n)o.e=n}
    if(!o.i&&o.t>=CKM.go){o.i=1;const e=o.e,rt=PR(e),v=EN[e.k].v*(e.ice>0?e.ik:1)*(PR(e).SPD||1),q=ok(e)&&!e.atS&&!(e.stn>0)?at(rt,Math.min(LR(e)-20*KU,e.d+v*CKM.fl*.8)):[e.x,e.y],x=q[0],y=q[1],A=dA(u)*CKM.a;u.f=x<u.x?-1:1;FX.on('ckburst',u);FX.on('metgo',u,{x,y,fl:CKM.fl,R:CKM.r*KU*ulSz(9)});

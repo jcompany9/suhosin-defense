@@ -8,5 +8,7 @@ def add(key,L,cx,by):
     J['FR'][key]=out;J['TIP'][key]=[[20,-22]]*len(L);print(key,out)
 im=Image.open('art/rooster_swing_src.gif');L=[]
 for i in(0,2,3,4):im.seek(i);L.append(im.convert('RGBA'))
-add('10_f',L,35,54);add('10_c',[Image.open('art/rooster_cast_src.png').convert('RGBA')],31,50)
+add('10_f',L,35,54)
+for i,k in((2,-1),(3,-2)):J['FR']['10_f'][i][1]+=k   # 몸이 앞으로 쏠린 장은 머리·몸통 가운데가 맞게 당김
+add('10_c',[Image.open('art/rooster_cast_src.png').convert('RGBA')],31,50)
 json.dump(J,open('art/frames.json','w'),ensure_ascii=False)
