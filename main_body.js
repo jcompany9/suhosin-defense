@@ -414,7 +414,7 @@ Q.FX.on=(k,a,b)=>{if(k=='axes'){/* 쌍도끼 찍기: 앞쪽에 큰 도끼 자국
  if(k=='chainp'){shake=Math.max(shake,.06);sfx('sword',pan(a));return}
  if(k=='iwgrow'){const X=wx(a),Z=wz(a);sfx('thud',pan(a));ring(X,Z,30,'#ffb070',.35);burst(X,4,Z,10,70,['#c8a070','#8a6040'],{g:200});return}
  if(k=='iwin'){blastFx(wx(a),wz(a),'#ffb070');sfx('drum',pan(a));return}
- if(k=='iwout'){const X=a.x/K,Z=a.y/K;burst(X,10,Z,12,90,['#c8a070','#8a6040'],{g:200});return}
+ if(k=='iwout'){/* 제자리에 쿵 착지: 갈 때와 같은 흔들림 */const X=a.sx/K,Z=a.sy/K;shake=Math.max(shake,.12);sfx('thud',pan({x:a.sx}));crack(X,Z,26,'#ffa040',.7);burst(X,10,Z,12,90,['#c8a070','#8a6040'],{g:200});return}
  if(k=='iwax'){const X=a.x/K,Z=a.y/K,f=-1;burst(X+f*26,0,Z,8,110,['#c8a070','#fff'],{g:300});shake=Math.max(shake,.08);sfx('sword',pan(a));return}
  if(k=='iwhit'){const X=a.x/K,Z=a.y/K-20;star(X+8,Z,5,'#ffd0a0');return}
 if(k=='dshit'){const X=a.x/K,Z=a.y/K-14,lite=T-(a._dsh||-9)<.12;a._dsh=T;if(!lite)star(X,Z,6,'#e8f8ff');{/* 피 튀김: 빨간 도트가 사방으로 튀었다 떨어진다 */const P=[...Array(lite?3:6)].map(()=>{const an=Math.random()*TAU;return[Math.cos(an)*rnd(25,70),Math.sin(an)*rnd(15,45)-rnd(30,60),Math.random()<.35?2:1,Math.random()<.5?'#d01a2a':Math.random()<.5?'#8a0a14':'#ff4a4a']});fx(.45,q=>{const t=(1-q)*.45;for(const[vx,vy,sz,c]of P){G.globalAlpha=Math.min(1,q*3);G.fillStyle=c;G.fillRect(Math.round(X+vx*t),Math.round(Z+vy*t+160*t*t),sz,sz)}G.globalAlpha=1})}if(!lite)sfx('sword',pan(a));return}
