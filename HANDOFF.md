@@ -1211,3 +1211,5 @@ T  나무   R  바위   S  산신령
 - **닭(t=9)**: 기본 능력 화상 `burnAdd`/BRN(4초, 세 번까지 겹침, e.brn). strike의 t===9에서 붙음 → 용암도 화상. 그림 `burnS`
   - 불부채 `fanfire`/CKF(세 번 휘두르기 × 화구 4개, 화상 덜 붙은 적부터), 메테오 `meteor`/CKM(BIGS 28초, 바위 그림 hub/meteor.png ← art/meteor.py). 상태 u.ck, `ckStep`, `ckDraw`, 불덩이 `fireB`
   - 새벽 울음·홰치기 자리는 아직 옛것 (새 스킬 고르는 중: 화상 터뜨리기, 불타는 달걀 등)
+- 닭 스킬 다 참: 용암·불부채·**화상 부채질**(`fanburn`/CKP: 화상 입은 적의 불을 겹친 수만큼 키움, 없으면 가까운 셋)·**봉황**(`phoenix`/CKB, B.phx, `phxStep`·`phxDraw`, 길을 거꾸로 훑음)·메테오(긴 쿨). 새벽 울음·홰치기는 코드만 남김
+  - 봉황 그림 hub/phoenix.png(104×92 여섯 칸) ← art/phoenix.py
