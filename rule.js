@@ -19,7 +19,7 @@ const TY=[
  zo('오',1,'투창',9,.95,128,0,'창을 던져 멀리 있는 적을 맞힌다'),
  zo('미',0,'마력 쌍검',5.2,.6,72,0,'푸른 마력 쌍검으로 빠르게 X자로 벤다')/* 근거리 마검사로 바꿈 (전엔 방울 마법) */,
  zo('신',1,'맨주먹',11.5,1.3,148,0,'주먹으로 때린다. 쉬지 않고 때릴수록 공격이 점점 빨라진다 (최대 +60%)'),
- zo('유',2,'불부채',7.4,1.35,96,28,'불바람을 일으켜 태운다. 맞은 적은 4초 동안 화상을 입고, 화상은 세 번까지 겹쳐 더 아프다'),
+ zo('유',2,'불부채',7.4,1.35,96,28,'불바람을 일으켜 태운다. 한 번 맞은 적은 화상을 입고, 한 번 더 맞으면 5초 동안 화염에 휩싸여 훨씬 아프다'),
  zo('술',1,'조총',11,.95,118,0,'조총으로 멀리 있는 적을 쏜다. 적이 멀리 있을수록 더 아프다 (최대 +60%)'),
  zo('해',0,'쌍도끼',10,1.35,76,0,'쌍도끼를 X자로 내려찍는다. 12초마다 6초 동안 분노해 불타오르며, 공격 속도 +40%, 피해 +25%')];
 const ZN=TY.length,anyZ=()=>Math.random()*ZN|0;
@@ -326,7 +326,8 @@ function flurStep(u,j,dt,a){/* 연타: 주먹을 마구 날린다. 과녁이 쓰
  if(F.i<N){F.ac+=dt;while(F.ac>=FLR.gap&&F.i<N){F.ac-=FLR.gap;const i=F.i++;FX.on('fpun',u,{e,i});later(FLR.fl,()=>{if(e.dead)return;strike(e,A*FLR.a/N,8,u);if(e.dead)return;e.sq=.1;FX.on('fhit',e,{i})})}return}
  F.w+=dt;if(F.w<.16)return;F.done=1;C.end=a+.34;FX.on('fpun',u,{e,i:N,z:1});later(.05,()=>{if(e.dead)return;FX.on('ffin',e,{f:j.f});strike(e,A*FLR.z,8,u);if(e.dead)return;e.kb=(e.kb||0)+(e.k=='b'?2:14)*KU;e.sq=.3})}
 /* ───── 닭: 화상, 불부채, 메테오 ───── */
-const BRN={t:4,n:3,v:.13},burnAdd=(e,a,n=1)=>{/* 화상: 4초, 세 번까지 겹침. 겹칠수록 더 아프다 */const on=e.burn>0,b0=on?e.brn||0:0;e.brn=Math.min(BRN.n,(on?e.brn||0:0)+n);e.brU=Math.max(on?e.brU||0:0,a*BRN.v);e.burn=BRN.t;e.bd=Math.max(on?e.bd||0:0,e.brU*e.brn);if(e.brn>b0&&!e.dead)FX.on('ignite',e,{n:e.brn})/* 새로 붙거나 한 겹 더 붙을 때 */};
+const BRN={t:4/* 화상 시간 */,ft:5/* 화염 시간 (맞아도 안 늘어남) */,v:.13/* 화상 세기 */,fv:.36/* 화염 세기 */,gap:.3},burnAdd=(e,a,n=1)=>{/* 닭 불: 한 번 맞으면 화상(e.brn 1), 화상일 때 또 맞으면 화염(2). 화염은 정해진 시간만 타고 꺼진다. 한꺼번에 여러 발 맞아도 화상이 잠깐은 보이게 0.3초 틈을 둔다 */if(e.dead)return;const on=e.burn>0&&e.brn>0;if(!on){e.brn=0;e.brU=0;e.bd=0;e.brG=0}e.brU=Math.max(e.brU||0,a*BRN.v);if(e.brn>=2){e.bd=Math.max(e.bd||0,e.brU/BRN.v*BRN.fv);return}
+ if(e.brn==1&&n<2&&e.brG>0){e.bd=Math.max(e.bd||0,e.brU);return}e.brn=Math.min(2,(e.brn||0)+n);e.brG=BRN.gap;if(e.brn>=2){e.burn=BRN.ft;e.bd=e.brU/BRN.v*BRN.fv;FX.on('ablaze',e)}else{e.burn=BRN.t;e.bd=e.brU}};
 const CKF={h:[.34,.8,1.26],end:1.75,n:4,fl:.46,r:26,a:.3,s:.14},CKM={go:.62,fl:.78,end:2.1/* 바위가 터지고 조각이 흩어질 때까지 */,r:74,a:3};
 const ckGo=(u,k,e,m)=>{u.ck={k,t:0,i:0,e,m};u.f=e.x<u.x?-1:1;u.hold=m+.05;u.an=u.ad=.01;FX.on('ckup',u,{k});return 1};
 function fanfire(u){const e=ultAim(u)||frontOf(u,lr(rng(u)*1.5));return e?ckGo(u,'f',e,CKF.end):0}
@@ -339,12 +340,12 @@ function fanburn(u){const R=lr(rng(u)*1.8),e=ckBurn(u,R)[0]||ultAim(u)||frontOf(
 function phoenix(u){const e=oxSpot(u,2.4)||frontOf(u,lr(rng(u)*1.8));return e?ckGo(u,'b',e,CKB.end):0}
 const phxT=()=>CKB.in+CKB.ch;
 function phxStep(dt){if(!B.phx)return;for(const p of B.phx){const q=p.t;p.t+=dt;if(q<CKB.in&&p.t>=CKB.in)FX.on('phxin',p);if(q<phxT()&&p.t>=phxT())FX.on('phxfire',p);while(p.n<CKB.n&&p.t>=phxT()+.28/* 내려앉아 불이 땅에 닿기까지 */+p.n*((CKB.fr-.1)/CKB.n)){p.n++;const R=CKB.r*KU*ulSz(9);for(const e of foes(p.x,p.y,R*1.05)){if(Math.abs(e.y-p.y)>R*.72)continue;strike(e,p.a,9,p.u);if(!e.dead)e.sq=.12}FX.on('phxburn',p)}}B.phx=B.phx.filter(p=>p.t<phxT()+CKB.fr+CKB.fd+CKB.out);if(!B.phx.length)B.phx=null}
-function ckStep(dt){phxStep(dt);for(const e of B.es)if(e.brn&&!(e.burn>0)){e.brn=0;e.brU=0;e.bd=0}
+function ckStep(dt){phxStep(dt);for(const e of B.es)if(e.brG>0)e.brG-=dt;for(const e of B.es)if(e.brn&&!(e.burn>0)){e.brn=0;e.brU=0;e.bd=0}
  for(const u of S.units){const o=u.ck;if(!o)continue;o.t+=dt;u.hold=Math.max(u.hold||0,o.m-o.t+.05);const ok=e=>e&&!e.dead&&onP(e);
   if(o.k=='f'){while(o.i<3&&o.t>=CKF.h[o.i]){const i=o.i++;FX.on('ckfan',u,{i});const L=foes(u.x,u.y,lr(rng(u)*1.7)).map(e=>[Math.random()-(e.k=='b'?.4:0)+(e.brn||0)*.2,e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])/* 화상이 덜 붙은 적부터 */;if(!L.length)continue;const c=L.reduce((s,e)=>s+(e.x<u.x?-1:1),0);u.f=c<0?-1:1;const A=dA(u);
     for(let q=0;q<CKF.n;q++){const e=L[q%L.length],fl=CKF.fl+q*.05,b={e,x:e.x,y:e.y,fl,q,i};FX.on('ckball',u,b);later(fl,()=>{if(!e.dead&&!e.tw){b.x=e.x;b.y=e.y}FX.on('ckhit',{x:b.x,y:b.y});for(const z of foes(b.x,b.y,CKF.r*KU*ulSz(9))){strike(z,A*(z==e?CKF.a:CKF.s),9,u);if(!z.dead)z.sq=.15}})}}}
   else if(o.k=='p'){if(!o.i&&o.t>=CKP.go){o.i=1;const R=lr(rng(u)*1.8),A=dA(u);let L=ckBurn(u,R);FX.on('ckfan',u,{i:0,big:1});if(!L.length){/* 화상 입은 적이 없으면 가까운 셋에게 작은 불 */L=foes(u.x,u.y,R).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,3)}
-    L.sort((a,b)=>(b.brn||0)-(a.brn||0)).slice(0,12).forEach((e,i)=>{const n=Math.max(1,Math.min(3,e.brn||1));later(.1+i*.055,()=>{if(e.dead||e.tw)return;const x=e.x,y=e.y,r=CKP.r[n]*KU*ulSz(9),bs=e.k=='b'&&!e.mini;FX.on('ckcol',e,{n,r});strike(e,A*CKP.a[n],9,u);if(!e.dead)e.sq=.2;for(const z of foes(x,y,r))if(z!=e&&!z.dead){strike(z,A*CKP.a[n]*.3,9,u);if(!z.dead)z.sq=.15}})})}}
+    L.sort((a,b)=>(b.brn||0)-(a.brn||0)).slice(0,12).forEach((e,i)=>{const n=e.brn>=2?3:1/* 화염이면 크게, 화상이면 작게 */;later(.1+i*.055,()=>{if(e.dead||e.tw)return;const x=e.x,y=e.y,r=CKP.r[n]*KU*ulSz(9),bs=e.k=='b'&&!e.mini;FX.on('ckcol',e,{n,r});strike(e,A*CKP.a[n],9,u);if(!e.dead)e.sq=.2;for(const z of foes(x,y,r))if(z!=e&&!z.dead){strike(z,A*CKP.a[n]*.3,9,u);if(!z.dead)z.sq=.15}})})}}
   else if(o.k=='l'){if(!o.i&&o.t>=CKL.go){o.i=1;const e=ok(o.e)?o.e:ultAim(u)||frontOf(u,lr(rng(u)*1.5));if(e){u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;u.ulCast=1;try{fireRoad(u)}finally{u.ulCast=0}FX.on('ckfan',u,{i:0,big:2})}}}
   else if(o.k=='b'){if(!o.i&&o.t>=CKB.go){o.i=1;const e=ok(o.e)?o.e:oxSpot(u,2.4);if(e){const rt=PR(e),v=EN[e.k].v*(e.ice>0?e.ik:1)*(PR(e).SPD||1),q=!e.atS&&!(e.stn>0)?at(rt,Math.min(LR(e)-20*KU,e.d+v*(phxT()+.4))):[e.x,e.y],p={x:q[0],y:q[1],t:0,n:0,a:dA(u)*CKB.a,u};u.f=p.x<u.x?-1:1;(B.phx||(B.phx=[])).push(p);FX.on('ckburst',u);FX.on('phxgo',u,p)}}}
   else if(o.k=='m'){if(!o.i&&!ok(o.e)){const n=oxSpot(u,2.6)||foes(u.x,u.y,1e9)[0];if(n)o.e=n}
@@ -511,7 +512,7 @@ const BIGS={
  5:{f:'cobra',n:'그림자 뱀',d:'체력이 가장 많은 적 발밑에서 그림자 뱀이 솟아 온몸을 휘감는다. 7초 동안 느리게 하면서 꽉꽉 조이고, 그 적이 쓰러지면 다음 적으로 옮겨 간다',cd:24,need:u=>!!cobAim(u.x,u.y,rng(u)*1.5)},
  6:{f:'gallop',n:'질풍 베기',d:'사거리 안 길에 적이 둘 이상이거나 보스가 오면, 길을 따라 내달리며 지나는 적을 모두 벤다. 벤 적은 4초 동안 출혈. 말이 출혈 중인 적을 다시 치면 남은 출혈이 한 번에 터진다',cd:22,need:u=>nearN(u,rng(u))>=2||B.es.some(e=>!e.dead&&!(e.inv>0)&&e.k=='b'&&Math.hypot(e.x-u.x,e.y-u.y)<rng(u))},
  8:{f:'flykick',n:'밀어차기',d:'맨 앞 적 앞으로 뛰어들어 힘껏 찬다. 뒤에 오던 적들까지 줄줄이 밀려난다',cd:30,need:u=>!!frontOf(u,rng(u)*1.7)},
- 9:{f:'meteor',n:'메테오',d:'하늘에서 불타는 바위를 떨어뜨린다. 적이 가장 몰린 곳에 떨어져 둘레 적을 날려 버리고 화상을 세 번 겹쳐 입힌다',cd:28,need:u=>nearN(u,rng(u)*2)>=3||B.es.some(e=>!e.dead&&!(e.inv>0)&&e.k=='b'&&Math.hypot(e.x-u.x,e.y-u.y)<rng(u)*2)},
+ 9:{f:'meteor',n:'메테오',d:'하늘에서 불타는 바위를 떨어뜨린다. 적이 가장 몰린 곳에 떨어져 둘레 적을 날려 버리고 바로 화염에 휩싸이게 한다',cd:28,need:u=>nearN(u,rng(u)*2)>=3||B.es.some(e=>!e.dead&&!(e.inv>0)&&e.k=='b'&&Math.hypot(e.x-u.x,e.y-u.y)<rng(u)*2)},
  10:{f:'snipe',n:'저격',d:'조준경으로 체력이 가장 많은 적을 찾아 한 발에 꿰뚫는다. 둘레 적도 함께 맞는다',cd:24,need:u=>B.es.some(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU+20)},
  11:{f:'leap',n:'대지 강타',d:'맵에 적이 몰려 있으면, 그쪽으로 세 번 뛰어 내려찍어 밀쳐낸다',cd:30,need:u=>nearN(u,1e9)>=4/* 맵 어디든 적이 몰려 있으면 뛰어간다 */}};
 const bigCd=u=>BIGS[u.t].cd*(.5+.5*stat(u.t).c)*skCdM(u.t,BIGS[u.t].n)*(1-upv(u.t,'cd'))/* 쿨 줄이기는 절반만 먹는다 */;
@@ -539,7 +540,7 @@ function plBurst(e){/* 병에 걸린 적이 죽으면 가까운 적에게 병이
 function plagueStep(dt){for(const e of B.es){if(e.dead||!(e.pg>0))continue;const o=e.po;if(!o){e.pg=0;continue}e.pg-=dt;e.pk+=dt;if(e.pk>=PL_TK){e.pk-=PL_TK;hurt(e,o.a*(e.k=='b'?1.6:1));if(e.dead)continue}
  e.ps-=dt;if(e.ps<=0){e.ps=PL_SP;let b=null,m=PL_R;for(const x of B.es){if(x.dead||x.pg>0)continue;const d=Math.hypot(x.x-e.x,x.y-e.y);if(d<m){m=d;b=x}}if(b&&infect(b,o))FX.on('plsp',e,b)}
  if(e.pg<=0)e.po=null}}
-function fireStep(dt){if(!B.fire||!B.fire.length)return;for(const f of B.fire){f.t-=dt;f.tk+=dt;if(f.tk>=.5){f.tk-=.5;const lit=(f.m-f.t)/f.sp*7;for(const e of[...B.es])if(!e.dead&&e.d>=f.d0&&e.d<=f.d1&&Math.abs(e.d-f.dc)<=lit){e.burn=Math.max(e.burn||0,1);e.bd=Math.max(e.bd||0,f.a*.3);strike(e,f.a,9)}}}B.fire=B.fire.filter(f=>f.t>0)}
+function fireStep(dt){if(!B.fire||!B.fire.length)return;for(const f of B.fire){f.t-=dt;f.tk+=dt;if(f.tk>=.5){f.tk-=.5;const lit=(f.m-f.t)/f.sp*7;for(const e of[...B.es])if(!e.dead&&e.d>=f.d0&&e.d<=f.d1&&Math.abs(e.d-f.dc)<=lit){strike(e,f.a,9)/* 화상은 strike에서 */}}}B.fire=B.fire.filter(f=>f.t>0)}
 function ulStep(dt){for(const s of B.ul){const U=UL[s.z];s.t+=dt;while(s.n<U.h.length&&s.t>=U.h[s.n]){s.n++;FX.on('ulhit',s);const A=Math.atan2(s.y-s.sy,s.x-s.sx),cx=Math.cos(A),cy=Math.sin(A);
   for(const e of[...B.es]){if(e.dead)continue;const r=EN[e.k].r*.5;let ok;if(U.L){const X=e.x-s.sx,Y=e.y-s.sy,f=X*cx+Y*cy;ok=f>-6&&f<U.L*(s.sz||1)+r&&Math.abs(X*cy-Y*cx)<U.w*(s.sz||1)+r}else ok=Math.hypot(e.x-s.x,e.y-s.y)<U.r*(s.sz||1)+r;
    if(ok){if(s.z==7){/* 종에 맞으면 잠든다: 보스는 짧게 졸며 느려지기만 */const t=e.k=='b'?1.2:e.k=='s'?1.8:2.6;e.zz=Math.max(e.zz||0,t);e.ice=Math.max(e.ice||0,t);e.ik=e.k=='b'?.35:0}strike(e,s.a,s.z)}}}}
@@ -607,7 +608,7 @@ const ULV=[
  [{f:'iai',n:'일섬',d:'길을 한 줄로 벤다'},{f:'gen',n:'폴암 휘두르기',d:'폴암으로 크게 쓸어 벤다'},{f:'gale',n:'질풍',d:'둘레 아군 공격 속도 +30% (6초)'}],
  [{f:'ogeom',n:'오검',d:'검 다섯 자루가 차례로 적에게 꽂힌다. 적이 쓰러지면 남은 검은 바로 옆 적에게 날아간다. 꽂힌 검은 검기로 쌓인다'},{f:'mangeom',n:'난검',d:'검을 수없이 하늘로 쏘아 올리면, 넓은 곳에 화살비처럼 쏟아진다. 땅에 꽂힌 검은 8초 동안 남아, 그 위를 걷는 적을 베고 느리게 한다'},{f:'cheon',n:'천검',d:'검 다섯 자루를 하늘로 쏘아 올리면, 하나로 합쳐진 큰 검이 적 무리 가운데로 내리꽂힌다. 맞은 적은 1초 동안 멈추고, 꽂힌 검이 8초 동안 길을 막는다. 부딪힌 적은 검이 사라질 때까지 얼어붙는다'},{f:'swdance',n:'검무',d:'가장 센 적(보스 먼저) 머리 위에 검 다섯 자루가 서서 7초 동안 마구 찌른다(끝나갈수록 빨라진다). 그동안 검기가 터져도 2자루가 남아 계속 터지고, 끝에 다섯 자루가 한꺼번에 내리꽂혀 꽂힌 검기를 모두 터뜨린다'},{f:'pageom',n:'파검',d:'적 몸에 꽂힌 검과 땅에 박힌 난검·천검을 모두 깨뜨려 터뜨린다. 꽂힌 검이 많을수록 세게 터진다'}],
  [{f:'clones',n:'분신술',d:'제자리에서 분신 여섯을 불러낸다. 분신이 주먹과 발차기를 섞어 여러 적을 두들긴다'},{f:'upper',n:'어퍼컷',d:'맨 앞 적 앞으로 뛰어들어 하늘로 날려 버린다. 날아간 적은 길 시작점에 쿵 떨어진다. 바로 옆 적도 둘까지 같이 날아간다 (보스는 길의 4분의 1만큼만 돌아감)'},{f:'flurry',n:'연타',d:'적 앞으로 뛰어들어 주먹을 마흔 대 넘게 미친 듯이 날리고, 마지막에 센 한 방을 꽂는다. 맞힐 때마다 공격 속도도 빨라진다'},{f:'vital',n:'급소타격',d:'체력이 가장 많은 적 앞으로 뛰어들어 급소를 찬다. 아주 큰 피해를 입히고 1.2초 동안 휘청거리게 한다'}],
- [{f:'lavaCast',n:'용암',d:'길에 용암을 뿜는다. 밟은 적은 화상을 입는다'},{f:'fanfire',n:'불부채',d:'부채를 세 번 크게 휘두른다. 휘두를 때마다 화구 네 개가 적들에게 날아가 터지고 화상을 입힌다'},{f:'fanburn',n:'화상 부채질',d:'부채를 크게 부쳐 화상 입은 적의 불을 확 키운다. 화상이 많이 겹친 적일수록 크게 타오르고 아프다. 화상 입은 적이 없으면 가까운 적 셋에게 불을 붙인다'},{f:'phoenix',n:'봉황',d:'적이 몰린 곳 위에 봉황을 불러낸다. 불티가 모여 봉황이 되면 아래로 불을 뿜어 둘레 적을 태운다'}]/* 새벽 울음(dawn)은 나중에 쓸 버프로 남겨 둠 */,
+ [{f:'lavaCast',n:'용암',d:'길에 용암을 뿜는다. 밟은 적은 화상을 입는다'},{f:'fanfire',n:'불부채',d:'부채를 세 번 크게 휘두른다. 휘두를 때마다 화구 네 개가 적들에게 날아가 터지고 화상을 입힌다'},{f:'fanburn',n:'화상 부채질',d:'부채를 크게 부쳐 화상 입은 적의 불을 확 키운다. 화염에 휩싸인 적은 훨씬 크게 타오르고 아프다. 화상 입은 적이 없으면 가까운 적 셋에게 불을 붙인다'},{f:'phoenix',n:'봉황',d:'적이 몰린 곳 위에 봉황을 불러낸다. 불티가 모여 봉황이 되면 아래로 불을 뿜어 둘레 적을 태운다'}]/* 새벽 울음(dawn)은 나중에 쓸 버프로 남겨 둠 */,
  [{f:'dgmg',n:'난사',d:'기관총을 꺼내 마구 갈긴다. 총알 일흔 발이 사거리 안 적에게 아무렇게나 날아가 맞고, 맞은 적은 조금씩 밀려난다'},{f:'dgshot',n:'샷건',d:'앞으로 산탄을 세 번 쏜다. 가까운 적일수록 더 아프게 맞고 멀리 밀려난다'},{f:'dgnade',n:'수류탄',d:'적이 몰린 곳에 수류탄을 던진다. 펑 터지며 둘레 적을 날려 버린다'},{f:'dgflash',n:'섬광탄',d:'섬광탄을 던져 번쩍! 둘레 적의 눈을 멀게 한다. 5초 동안 공격하지 못하고 비틀거리며 느리게 걷는다 (보스는 2.5초). 수호물을 때리는 적부터 노린다'}]/* 소총 연사(dgrif)·약점 포착(mark)은 빼고 코드만 남겨 둠 */,
  [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'적이 몰린 길로 뛰어내려 여섯 칸을 거꾸로 달리며 들이받아 밀친 뒤 제자리로 돌아온다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 돼지 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 돼지 체력이 남아 있는 동안 적이 지나가지 못한다. 체력은 천천히 줄고, 적과 부딪히면 적의 공격력만큼 더 준다. 분노하면 체력 +50% (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
 // 버프와 저주 필살기
