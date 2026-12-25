@@ -140,7 +140,7 @@ function seat(){ // 같은 것은 하나만 싸우고, 나머지는 목록에서
  if(S.m.mode=='boss'){for(const u of S.units)if(u.on&&!(u.s<MAXP))u.on=0;return} // 보스전: 자리는 손으로 정한다
  const Z=seats(),have={},top={},all=[];for(const u of [...S.units].sort((a,b)=>(b.god!=null)-(a.god!=null)||!!b.sm-!!a.sm||b.g-a.g||b.on-a.on)){const k=u.god!=null?500+u.god:u.sm?600+u.id:u.t*9+u.g;if(have[k]){u.on=0;continue}have[k]=1;all.push([u,u.g+(top[u.t]?0:100)]);top[u.t]=1}
  const pick=new Set(all.sort((a,b)=>b[1]-a[1]||b[0].on-a[0].on).slice(0,MAXP).map(q=>q[0])),left=[];for(const u of S.units)if(u.on&&!pick.has(u)){u.on=0;left.push(u.s)}
- for(const u of placed())if(!seatOpen(u.s))u.on=0;const used=new Set(placed().map(u=>u.s)),free=Z.map((_,i)=>i).filter(i=>!used.has(i)&&seatOpen(i));free.sort((a,b)=>Z[a][2]-Z[b][2]);const rest=[...pick].filter(u=>!u.on).sort((a,b)=>(BIGS[b.t]?.f=='flykick')-(BIGS[a.t]?.f=='flykick')||TY[a.t].rng-TY[b.t].rng);for(const u of rest){if(!free.length)break;/* 이단 옆차기 지신(원숭이)은 가로 자리부터 */if(BIGS[u.t]?.f=='flykick'){const j=free.findIndex(i=>Z[i][4]);if(j>=0){sit(u,free.splice(j,1)[0]);continue}}/* 근거리는 붉은 자리, 원거리·마법은 푸른 자리부터 */const m=KIND[u.t]=='근거리',w=m?'near':'high';let j=free.findIndex(i=>Z[i][3]==w);if(j<0)j=m?0:free.length-1;sit(u,free.splice(j,1)[0])}}
+ for(const u of placed())if(!seatOpen(u.s))u.on=0;const used=new Set(placed().map(u=>u.s)),free=Z.map((_,i)=>i).filter(i=>!used.has(i)&&seatOpen(i));free.sort((a,b)=>Z[a][2]-Z[b][2]);const rest=[...pick].filter(u=>!u.on).sort((a,b)=>TY[a.t].rng-TY[b.t].rng);for(const u of rest){if(!free.length)break;/* 근거리는 붉은 자리, 원거리·마법은 푸른 자리부터 */const m=KIND[u.t]=='근거리',w=m?'near':'high';let j=free.findIndex(i=>Z[i][3]==w);if(j<0)j=m?0:free.length-1;sit(u,free.splice(j,1)[0])}}
 const lowest=()=>{const L=[...new Set(placed().map(u=>u.t))];return L.length?L.reduce((a,b)=>S.lv[b]<S.lv[a]?b:a):-1}; // 자동 강화는 가장 낮은 동물부터
 function autoStep(){const A=S.au,R={d:[],u:0};for(let i=0;i<10;i++){if(A.d&&S.tic){R.d.push(draw(1));continue}
  const k=lowest(),turn=A.u&&(!A.d||(S.units.length>=8&&(A.b||0)<=0)),g0=S.gold; // 뽑기와 강화에 골드를 나눠 쓴다
@@ -293,25 +293,25 @@ function bounce(u){/* 쥐 섬광 베기: 자리에서 사거리 안 적에게 �
 function bounceStep(dt){for(const u of S.units){const c=u.chain;if(!c)continue;const n=c.L.length;c.L.forEach((e,k)=>{if(!e.dead)c.P[k]=[e.x,e.y]});c.t+=dt;for(;;){/* 가는 길 반쯤(적에 닿는 순간)에 벤다 */if(!c.hd&&c.t>=c.seg*.5&&c.i<n){const e=c.L[c.i];if(!e.dead)strike(e,c.a,0);c.ht[c.i]=c.t;c.hd=1;FX.on('bhit',{x:c.P[c.i][0],y:c.P[c.i][1]},u)}if(c.t<c.seg)break;c.t-=c.seg;c.i++;c.hd=0;if(c.i>=n){u.chain=null;u.hold=0;FX.on('bend',u);break}}}}
 const MOM={v:.06,n:10,t:2.4}/* 원숭이 기본 능력: 한 대마다 공격 속도 +6%, 열 번까지, 이만큼 못 때리면 풀림 */,FLR={n:44,gap:.027,fl:.07,a:1.8,z:.6}/* 연타: 주먹 수 / 간격 / 자세 잡는 시간 / 주먹 나는 시간 / 주먹 모두의 힘 / 마지막 한 방 */;
 /* 원숭이 스킬은 모두: 점프해서 적 앞에 착지(MKJ.in) → 준비 자세(MKJ.po) → 스킬(C.hit에 맞고 C.end까지) → 점프해서 자리로(MKJ.bk) */
-const MKJ={in:.36,po:.34,bk:.32},MKP=.7,UCT={hit:.1,end:.7,a:1.4,T:1.5,n:2,r:30}/* 어퍼컷: 힘 / 적이 하늘에 있는 시간 / 같이 날아가는 옆 적 수·거리 */,VTC={hit:.2,end:.6,a:2.6,s:1.2,bs:.5}/* 급소타격 */,FKC={hit:.14,end:.44}/* 이단 옆차기 */,CLC={hit:.05,end:.6}/* 분신술 */,FLC={hit:.05,end:0};
+const MKJ={in:.36,po:.34,bk:.32},MKP=.7,UCT={hit:.1,end:.7,a:1.4,T:1.5,n:2,r:30}/* 어퍼컷: 힘 / 적이 하늘에 있는 시간 / 같이 날아가는 옆 적 수·거리 */,VTC={hit:.2,end:.6,a:2.6,s:1.2,bs:.5}/* 급소타격 */,FKC={hit:.14,end:.44}/* 밀어차기(옛 이단 옆차기) */,CLC={hit:.05,end:.6}/* 분신술 */,FLC={hit:.05,end:0};
 const mkTot=C=>MKP+C.end+MKJ.bk;
-function mkGo(u,e,k,C){if(!e||u.jp)return 0;const f=e.x<u.x?-1:1;u.jp={k,t:0,e,f,x0:u.x,y0:u.y,x:u.x,y:u.y,h:0,g:(k=='f'?48:22)*KU,tx:e.x-f*(k=='f'?48:22)*KU,ty:e.y+1,C:{...C}};u.f=f;u.hold=mkTot(C)+.05;u.an=u.ad=.01;mkHold(e,MKP+C.hit+.1);FX.on('mkgo',u,{k});return 1}
+function mkGo(u,e,k,C,st){if(!e||u.jp)return 0;const f=e.x<u.x?-1:1;u.jp={k,t:0,e,f,x0:u.x,y0:u.y,x:u.x,y:u.y,h:0,g:(k=='f'?48:22)*KU,tx:e.x-f*(k=='f'?48:22)*KU,ty:e.y+1,C:{...C}};if(st)Object.assign(u.jp,{st:1,t:MKJ.in,ld:1,tx:u.x,ty:u.y});u.f=f;u.hold=mkTot(C)+.05;u.an=u.ad=.01;if(!st){mkHold(e,MKP+C.hit+.1);FX.on('mkgo',u,{k})}return 1}
 const mkHold=(e,t)=>{stunE(e,t);e.mkh=Math.max(e.mkh||0,t)}/* 원숭이가 뛰어드는 동안 과녁은 제자리 (어지러운 별은 안 보임) */;
-const upper=u=>mkGo(u,frontOf(u,rng(u)*1.6),'u',UCT),vital=u=>mkGo(u,strongOf(u,rng(u)*2),'v',VTC),flurry=u=>mkGo(u,ultAim(u)||frontOf(u,rng(u)*1.6),'f',FLC),clones=u=>mkGo(u,frontOf(u,rng(u)*1.6),'c',CLC),flykick=u=>mkGo(u,frontOf(u,rng(u)*1.7),'k',FKC);
-function skyThrow(e){/* 하늘 높이 날아가 사라졌다가 나온 곳(보스는 조금 뒤)에 떨어진다 */const b=e.k=='b'&&!e.mini,on=PR(e).on*KU,d1=b?Math.max(on+10,e.d-(LR(e)-on)*.25):on-70;twSet(e,Math.min(e.d,d1),e.x,e.y,UCT.T,0);e.tw.sky=1;e.kb=0;e.kf=0}
+const upper=u=>mkGo(u,frontOf(u,rng(u)*1.6),'u',UCT),vital=u=>mkGo(u,strongOf(u,rng(u)*2),'v',VTC),flurry=u=>mkGo(u,ultAim(u)||frontOf(u,rng(u)*1.6),'f',FLC),clones=u=>mkGo(u,frontOf(u,rng(u)*1.6),'c',CLC,1)/* 분신술만 제자리에서 */,flykick=u=>mkGo(u,frontOf(u,rng(u)*1.7),'k',FKC);
+function skyThrow(e){/* 하늘 높이 날아가 사라졌다가 길 시작점(보스는 조금 뒤)에 쿵 떨어진다 */const b=e.k=='b'&&!e.mini,on=PR(e).on*KU,d1=b?Math.max(on+16,e.d-(LR(e)-on)*.25):on+16/* 길 시작점, 눈에 보이는 곳 */;twSet(e,Math.min(e.d,d1),e.x,e.y,UCT.T,0);e.tw.sky=1;e.kb=0;e.kf=0}
 function mkStep(dt){for(const e of B.es)if(e.mkh>0)e.mkh-=dt;for(const u of S.units){const j=u.jp;if(!j)continue;j.t+=dt;const C=j.C;let e=j.e,a=j.t-MKP;
-  if(!j.hit&&a<C.hit&&!e.dead&&!e.tw){j.tx=e.x-j.f*j.g;j.ty=e.y+1}
+  if(!j.st&&!j.hit&&a<C.hit&&!e.dead&&!e.tw){j.tx=e.x-j.f*j.g;j.ty=e.y+1}
   if(j.t<MKJ.in){const v=j.t/MKJ.in,q=v*v*(3-2*v);j.x=j.x0+(j.tx-j.x0)*q;j.y=j.y0+(j.ty-j.y0)*q;j.h=Math.sin(Math.PI*v)*52}
   else{if(!j.ld){j.ld=1;FX.on('mkland',u,{x:j.tx,y:j.ty})}
    if(!j.bk){if(!j.hit){j.x=j.tx;j.y=j.ty}j.h=0}
-   if(a>=0&&!j.go){j.go=1;if(e.dead||e.tw){/* 뛰어든 사이 과녁이 사라졌으면 가까운 적으로, 없으면 돌아간다 */const n=foes(j.x,j.y,80*KU)[0];if(n){j.e=e=n;j.f=n.x<j.x?-1:1;mkHold(n,C.hit+.1)}else{j.t=MKP+C.end;a=C.end;j.hit=1}}
+   if(a>=0&&!j.go){j.go=1;if(!j.st&&(e.dead||e.tw)){/* 뛰어든 사이 과녁이 사라졌으면 가까운 적으로, 없으면 돌아간다 */const n=foes(j.x,j.y,80*KU)[0];if(n){j.e=e=n;j.f=n.x<j.x?-1:1;mkHold(n,C.hit+.1)}else{j.t=MKP+C.end;a=C.end;j.hit=1}}
     if(!j.hit){if(j.k=='f')C.end=flurGo(u,j);if(j.k=='c')cloneGo(u)}}
    if(!j.hit&&a>=C.hit){j.hit=1;if(!e.dead&&!e.tw){const A=dA(u)*(C.a||0);
      if(j.k=='u'){const L=[e,...foes(e.x,e.y,UCT.r*KU).filter(x=>x!=e&&x.k!='b').slice(0,Math.round(UCT.n*ulSz(u.t)))];FX.on('uphit',e,{f:j.f});L.forEach((x,i)=>{strike(x,i?A*.5:A,8,u);if(!x.dead&&!x.tw)skyThrow(x)})}
      else if(j.k=='v'){FX.on('vthit',e,{f:j.f});strike(e,A,8,u);if(!e.dead){stunE(e,e.k=='b'&&!e.mini?C.bs:C.s);e.sq=.35}}
      else if(j.k=='k')fkHit(u,{e,a:dA(u)*.25/* 피해는 약하게: 죽이기보다 밀어내는 기술 */,P:FK.push*ulSz(u.t)})}}
    if(a>=C.end){if(!j.bk){j.bk=1;j.x1=j.x;j.y1=j.y;FX.on('mkback',u)}const v=Math.min(1,(a-C.end)/MKJ.bk),q=v*v*(3-2*v);j.x=j.x1+(j.x0-j.x1)*q;j.y=j.y1+(j.y0-j.y1)*q;j.h=Math.sin(Math.PI*v)*44}}
-  u.hold=Math.max(u.hold||0,mkTot(C)-j.t+.05);if(j.t>=mkTot(C)){u.jp=null;u.f=j.f}}}
+  const te=j.st?MKP+C.end:mkTot(C);u.hold=Math.max(0,te-j.t+.05);if(j.t>=te){u.jp=null;u.f=j.f}}}
 function flurGo(u,j){/* 연타: 주먹을 마구 날린다. 과녁이 쓰러지면 다음 적. 마지막은 센 스트레이트. 걸리는 시간을 돌려준다 */let e=j.e;const N=FLR.n,A=dA(u),tot=N*FLR.gap;FX.on('flur',u,{m:tot+.55,n:N});
  const aim=()=>{if(!e||e.dead||!onP(e))e=foes(j.x,j.y,lr(rng(u)*1.2)).sort((a,b)=>Math.hypot(a.x-j.x,a.y-j.y)-Math.hypot(b.x-j.x,b.y-j.y))[0];if(e)j.f=e.x<j.x?-1:1;return e};
  for(let i=0;i<N;i++)later(i*FLR.gap,()=>{const t=aim();FX.on('fpun',u,{e:t,i});if(t)later(FLR.fl,()=>{if(t.dead)return;strike(t,A*FLR.a/N,8,u);if(t.dead)return;mkHold(t,.1);t.sq=.1;FX.on('fhit',t,{i})})});
@@ -400,7 +400,7 @@ const ulWind=u=>u.t==8&&1?.12:u.t==0?1/* 쥐: 눈에 초록 불 붙는 시전 �
 function cloneGo(u){const L=B.es.filter(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU-10);if(!L.length)return;const A=power(u)/TY[u.t].cd*UL[8].k*2.5*stat(u.t).p;L.sort(()=>Math.random()-.5);u.hold=CL_BLOW+.25;
  for(let i=0;i<CL_N+Math.round((ulSz(u.t)-1)*5);i++){const e=L[i%L.length],f=Math.random()<.5?-1:1;(B.cl||(B.cl=[])).push({u,e,f,x:e.x-f*CL_GAPX,y:e.y+1,t:-CL_BLOW-i*CL_GAP,n:0,on:0,a:A*.11})}FX.on('blow',u)}
 
-// ───── 원숭이 이단 옆차기: 맨 앞 적에게 날아가 차고, 길을 따라 뒤로 줄줄이 밀어낸다 ─────
+// ───── 원숭이 밀어차기(옛 이단 옆차기): 맨 앞 적에게 날아가 차고, 길을 따라 뒤로 줄줄이 밀어낸다 ─────
 const FK={go:.24,kick:.3,back:.26,push:95,decay:.72,gap:30};
 const WT={n:1,f:1.15,a:.45,s:.6,b:.12};
 /* 근력: 밀치는 힘 대 버티는 힘. 지신 근력(STRG, 힘캐 소·원숭이·돼지만 높음)과 요괴 근력(ESTR)을 견줘서 밀리는 거리를 정한다. 같으면 그대로, 셀수록 더 밀림 (√비율, 0.2~2배) */
@@ -416,7 +416,7 @@ const BIGS={
  3:{f:'tornado',n:'회오리',d:'적이 몰린 길 위에 회오리가 5초 동안 서서 왔다 갔다 떠돈다. 둘레 졸개를 빨아들여 붙잡고, 도는 동안 계속 피해를 주며 바람 표식을 쌓는다. 사라질 때 사방으로 내던지며 남은 표식을 돌풍으로 터뜨리고, 땅에 떨어진 적은 두 번 더 아파한다. 보스는 느려지기만 한다',cd:22,need:u=>nearN(u,rng(u))>=3},
  5:{f:'cobra',n:'그림자 뱀',d:'체력이 가장 많은 적 발밑에서 그림자 뱀이 솟아 온몸을 휘감는다. 7초 동안 느리게 하면서 꽉꽉 조이고, 그 적이 쓰러지면 다음 적으로 옮겨 간다',cd:24,need:u=>!!cobAim(u.x,u.y,rng(u)*1.5)},
  6:{f:'gallop',n:'질풍 베기',d:'사거리 안 길에 적이 둘 이상이거나 보스가 오면, 길을 따라 내달리며 지나는 적을 모두 벤다. 벤 적은 4초 동안 출혈. 말이 출혈 중인 적을 다시 치면 남은 출혈이 한 번에 터진다',cd:22,need:u=>nearN(u,rng(u))>=2||B.es.some(e=>!e.dead&&!(e.inv>0)&&e.k=='b'&&Math.hypot(e.x-u.x,e.y-u.y)<rng(u))},
- 8:{f:'flykick',n:'이단 옆차기',d:'맨 앞 적 앞으로 뛰어들어 힘껏 찬다. 뒤에 오던 적들까지 줄줄이 밀려난다',cd:30,need:u=>!!frontOf(u,rng(u)*1.7)},
+ 8:{f:'flykick',n:'밀어차기',d:'맨 앞 적 앞으로 뛰어들어 힘껏 찬다. 뒤에 오던 적들까지 줄줄이 밀려난다',cd:30,need:u=>!!frontOf(u,rng(u)*1.7)},
  11:{f:'leap',n:'대지 강타',d:'맵에 적이 몰려 있으면, 그쪽으로 세 번 뛰어 내려찍어 밀쳐낸다',cd:30,need:u=>nearN(u,1e9)>=4/* 맵 어디든 적이 몰려 있으면 뛰어간다 */}};
 const bigCd=u=>BIGS[u.t].cd*(.5+.5*stat(u.t).c)*skCdM(u.t,BIGS[u.t].n)*(1-upv(u.t,'cd'))/* 쿨 줄이기는 절반만 먹는다 */;
 const bigOf=t=>BIGS[t],bigReady=u=>{const k=BIGS[u.t];return k&&u.on&&S.lv[u.t]>=UNLOCK&&skHas(u.t,k.n)&&!(u.bc>0)&&!u.ul&&!u.fk&&!(u.fkp>0)&&!(u.st>0)&&!(u.hold>0)};
@@ -510,7 +510,7 @@ const ULV=[
  [{f:'swamp',n:'독 늪',d:'길을 따라 독을 깐다. 6초 동안 그 위를 걷는 적은 독에 걸리고 느려진다'},{f:'plague',n:'전염병',d:'칼에 병을 묻혀 한 적에게 옮긴다. 둘레 적에게 하나씩 번지고, 걸린 적은 죽을 때까지 낫지 않는다'},{f:'coil',n:'똬리',d:'큰 뱀이 길을 휘감아 안에 든 적을 4초 동안 한곳에 모아 조인다. 뒤에서 오는 적은 길이 막힌다 (보스는 느려지기만 함)'},{f:'petri',n:'석화',d:'메두사가 눈을 번쩍 뜨면 눈을 마주친 적들이 3초 동안 돌로 굳는다. 돌이 깨질 때 피해를 입는다 (보스는 1.5초)'}]/* 함정 구멍(pit)·저주 표식(curse)·마비 덫(ptrap)은 나중에 다시 쓸 수 있게 남겨 둠 */,
  [{f:'iai',n:'일섬',d:'길을 한 줄로 벤다'},{f:'gen',n:'폴암 휘두르기',d:'폴암으로 크게 쓸어 벤다'},{f:'gale',n:'질풍',d:'둘레 아군 공격 속도 +30% (6초)'}],
  [{f:'ogeom',n:'오검',d:'검 다섯 자루가 차례로 적에게 꽂힌다. 적이 쓰러지면 남은 검은 바로 옆 적에게 날아간다. 꽂힌 검은 검기로 쌓인다'},{f:'mangeom',n:'난검',d:'검을 수없이 하늘로 쏘아 올리면, 넓은 곳에 화살비처럼 쏟아진다. 땅에 꽂힌 검은 8초 동안 남아, 그 위를 걷는 적을 베고 느리게 한다'},{f:'cheon',n:'천검',d:'검 다섯 자루를 하늘로 쏘아 올리면, 하나로 합쳐진 큰 검이 적 무리 가운데로 내리꽂힌다. 맞은 적은 1초 동안 멈추고, 꽂힌 검이 8초 동안 길을 막는다. 부딪힌 적은 검이 사라질 때까지 얼어붙는다'},{f:'swdance',n:'검무',d:'가장 센 적(보스 먼저) 머리 위에 검 다섯 자루가 서서 7초 동안 마구 찌른다(끝나갈수록 빨라진다). 그동안 검기가 터져도 2자루가 남아 계속 터지고, 끝에 다섯 자루가 한꺼번에 내리꽂혀 꽂힌 검기를 모두 터뜨린다'},{f:'pageom',n:'파검',d:'적 몸에 꽂힌 검과 땅에 박힌 난검·천검을 모두 깨뜨려 터뜨린다. 꽂힌 검이 많을수록 세게 터진다'}],
- [{f:'clones',n:'분신술',d:'적 앞으로 뛰어들어 분신 여섯을 불러낸다. 분신이 여러 적을 두들긴다'},{f:'upper',n:'어퍼컷',d:'맨 앞 적 앞으로 뛰어들어 하늘로 날려 버린다. 날아간 적은 처음 나온 곳으로 돌아간다. 바로 옆 적도 둘까지 같이 날아간다 (보스는 길의 4분의 1만큼만 돌아감)'},{f:'flurry',n:'연타',d:'적 앞으로 뛰어들어 주먹을 마흔 대 넘게 미친 듯이 날리고, 마지막에 센 한 방을 꽂는다. 맞힐 때마다 공격 속도도 빨라진다'},{f:'vital',n:'급소타격',d:'체력이 가장 많은 적 앞으로 뛰어들어 급소를 찬다. 아주 큰 피해를 입히고 1.2초 동안 휘청거리게 한다'}],
+ [{f:'clones',n:'분신술',d:'제자리에서 분신 여섯을 불러낸다. 분신이 주먹과 발차기를 섞어 여러 적을 두들긴다'},{f:'upper',n:'어퍼컷',d:'맨 앞 적 앞으로 뛰어들어 하늘로 날려 버린다. 날아간 적은 길 시작점에 쿵 떨어진다. 바로 옆 적도 둘까지 같이 날아간다 (보스는 길의 4분의 1만큼만 돌아감)'},{f:'flurry',n:'연타',d:'적 앞으로 뛰어들어 주먹을 마흔 대 넘게 미친 듯이 날리고, 마지막에 센 한 방을 꽂는다. 맞힐 때마다 공격 속도도 빨라진다'},{f:'vital',n:'급소타격',d:'체력이 가장 많은 적 앞으로 뛰어들어 급소를 찬다. 아주 큰 피해를 입히고 1.2초 동안 휘청거리게 한다'}],
  [{f:'fireRoad',n:'용암',d:'길에 용암을 뿜는다'},{f:'gen',n:'불부채',d:'불바람이 휩쓴다'},{f:'dawn',n:'새벽 울음',d:'모든 아군 공격 속도 +35% (6초)'}],
  [{f:'snipe',n:'저격',d:'가장 센 적을 저격한다'},{f:'gen',n:'난사',d:'한곳에 총알을 퍼붓는다'},{f:'mark',n:'약점 포착',d:'가장 센 적이 받는 피해 +80% (8초)'}],
  [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'적이 몰린 길로 뛰어내려 여섯 칸을 거꾸로 달리며 들이받아 밀친 뒤 제자리로 돌아온다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 돼지 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 돼지 체력이 남아 있는 동안 적이 지나가지 못한다. 체력은 천천히 줄고, 적과 부딪히면 적의 공격력만큼 더 준다. 분노하면 체력 +50% (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
