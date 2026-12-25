@@ -15,7 +15,7 @@ import GOBI_PNG from './hub/gob_idle.png'/* 체력 도깨비 숨쉬는 대기 (4
 import PF0_PNG from './hub/pf/0.png';import PF1_PNG from './hub/pf/1.png';import PF2_PNG from './hub/pf/2.png';import PF3_PNG from './hub/pf/3.png';import PF4_PNG from './hub/pf/4.png';import PF5_PNG from './hub/pf/5.png';import PF6_PNG from './hub/pf/6.png';import PF7_PNG from './hub/pf/7.png';import PF8_PNG from './hub/pf/8.png';import PF9_PNG from './hub/pf/9.png';import PF10_PNG from './hub/pf/10.png';import PF11_PNG from './hub/pf/11.png';/* 지신 프로필 (0 쥐 … 11 돼지) */
 import GOBLE_PNG from './hub/gob_lie_e.png'/* 체력 도깨비 누운 그림 (머리 왼쪽, 32칸) */;const PIM=new Image();PIM.src=POLEPNG;/* 말 필살기 폴암 그림 */const FIM=new Image();FIM.src=FIREPNG; // 닭 불길 그림
 const $=i=>document.getElementById(i),box=$('w'),calm=false/* 예전엔 컴퓨터의 '움직임 줄이기(애니메이션 효과 끄기)' 설정을 따라 흔들림·멈칫·먼지를 껐는데, 그 설정이 켜진 PC에서 천둥 흔들림이 안 보여서 항상 켜 둠. 되돌리려면 matchMedia('(prefers-reduced-motion:reduce)').matches */,rnd=(a,b)=>a+Math.random()*(b-a),K=Q.KU,TAU=6.283;
-const cv=document.createElement('canvas'),G=cv.getContext('2d',{alpha:false});box.prepend(cv);
+const cv=document.createElement('canvas');let G=cv.getContext('2d',{alpha:false})/* 돌 그림 만들 때 잠깐 다른 도화지로 바꾼다 */;box.prepend(cv);
 let T=0,shake=0,stop=0,SNAP3=1,QK=0/* 큰 지진 흔들림(칸 수): 천둥 같은 큰 한 방용, 1초에 14칸씩 잦아든다 */; // SNAP3: 공격을 세 장으로
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const FIRE=['#fff4c0','#ffc04a','#ff7a1e','#c8321c'],hx=c=>typeof c=='number'?'#'+c.toString(16).padStart(6,'0'):c;
