@@ -1214,3 +1214,4 @@ T  나무   R  바위   S  산신령
 - 닭 스킬 다 참: 용암·불부채·**화상 부채질**(`fanburn`/CKP: 화상 입은 적의 불을 겹친 수만큼 키움, 없으면 가까운 셋)·**봉황**(`phoenix`/CKB, B.phx, `phxStep`·`phxDraw`, 길을 거꾸로 훑음)·메테오(긴 쿨). 새벽 울음·홰치기는 코드만 남김
   - 봉황 그림 hub/phoenix.png(104×92 여섯 칸) ← art/phoenix.py
 - **봉황 바꿈**(위 '길 훑기'는 없앰): 사용자 그림(art/phoenix_src.gif → hub/phoenix.png 106×92 아홉 칸). 적이 몰린 곳 위에 2×2 도트가 서서히 모여 나타남(PHA 미리 만든 12단계) → 고개 젖힘 → 불 뿜기(5번 맞음) → 도트로 흩어짐. 시간은 CKB(in/ch/fr/fd/out). 그림 46줄 위는 요괴 앞, 아래(불바다)는 요괴 뒤에 그림(phxDraw low)
+- 봉황 다시: 땅에서 PHH=58칸 띄워 하늘에서 퍼덕임(art/phoenix_fly_src.gif → hub/phoenix.png 116×92 아홉 칸), 불줄기는 `breath`가 부리(PHB)에서 땅까지 직접 그림, 불바다는 앞 그림에서 뗀 hub/phx_pool.png(요괴 뒤). 자르는 건 art/phoenix_cut.py

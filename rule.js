@@ -331,12 +331,12 @@ const CKF={h:[.34,.8,1.26],end:1.75,n:4,fl:.46,r:26,a:.3,s:.14},CKM={go:.62,fl:.
 const ckGo=(u,k,e,m)=>{u.ck={k,t:0,i:0,e,m};u.f=e.x<u.x?-1:1;u.hold=m+.05;u.an=u.ad=.01;FX.on('ckup',u,{k});return 1};
 function fanfire(u){const e=ultAim(u)||frontOf(u,lr(rng(u)*1.5));return e?ckGo(u,'f',e,CKF.end):0}
 function meteor(u){const e=oxSpot(u,2.6)||foes(u.x,u.y,1e9)[0];return e?ckGo(u,'m',e,CKM.end):0}
-const CKP={go:.5,end:1.05,r:[0,17,25,36],a:[0,.7,1.35,2.3]}/* 화상 부채질: 화상 겹친 수마다 번지는 넓이·힘 */,CKB={go:.45,end:1.15,in:.75/* 도트가 모여 나타남 */,ch:.42/* 고개 젖히기 */,fr:1.15/* 불 뿜기 */,fd:.36,out:.55/* 도트로 흩어짐 */,r:58,n:5,a:.42};
+const CKP={go:.5,end:1.05,r:[0,17,25,36],a:[0,.7,1.35,2.3]}/* 화상 부채질: 화상 겹친 수마다 번지는 넓이·힘 */,CKB={go:.45,end:1.15,in:.75/* 도트가 모여 나타남 */,ch:.42/* 고개 젖히기 */,fr:1.35/* 불 뿜기 */,fd:.36,out:.55/* 도트로 흩어짐 */,r:58,n:5,a:.42};
 const ckBurn=(u,R)=>foes(u.x,u.y,R).filter(e=>e.burn>0&&e.brn>0);
 function fanburn(u){const R=lr(rng(u)*1.8),e=ckBurn(u,R)[0]||ultAim(u)||frontOf(u,R);return e?ckGo(u,'p',e,CKP.end):0}
 function phoenix(u){const e=oxSpot(u,2.4)||frontOf(u,lr(rng(u)*1.8));return e?ckGo(u,'b',e,CKB.end):0}
 const phxT=()=>CKB.in+CKB.ch;
-function phxStep(dt){if(!B.phx)return;for(const p of B.phx){const q=p.t;p.t+=dt;if(q<CKB.in&&p.t>=CKB.in)FX.on('phxin',p);if(q<phxT()&&p.t>=phxT())FX.on('phxfire',p);while(p.n<CKB.n&&p.t>=phxT()+.08+p.n*(CKB.fr/CKB.n)){p.n++;const R=CKB.r*KU*ulSz(9);for(const e of foes(p.x,p.y,R*1.05)){if(Math.abs(e.y-p.y)>R*.72)continue;strike(e,p.a,9,p.u);if(!e.dead)e.sq=.12}FX.on('phxburn',p)}}B.phx=B.phx.filter(p=>p.t<phxT()+CKB.fr+CKB.fd+CKB.out);if(!B.phx.length)B.phx=null}
+function phxStep(dt){if(!B.phx)return;for(const p of B.phx){const q=p.t;p.t+=dt;if(q<CKB.in&&p.t>=CKB.in)FX.on('phxin',p);if(q<phxT()&&p.t>=phxT())FX.on('phxfire',p);while(p.n<CKB.n&&p.t>=phxT()+.2/* 불이 땅에 닿기까지 */+p.n*((CKB.fr-.1)/CKB.n)){p.n++;const R=CKB.r*KU*ulSz(9);for(const e of foes(p.x,p.y,R*1.05)){if(Math.abs(e.y-p.y)>R*.72)continue;strike(e,p.a,9,p.u);if(!e.dead)e.sq=.12}FX.on('phxburn',p)}}B.phx=B.phx.filter(p=>p.t<phxT()+CKB.fr+CKB.fd+CKB.out);if(!B.phx.length)B.phx=null}
 function ckStep(dt){phxStep(dt);for(const e of B.es)if(e.brn&&!(e.burn>0)){e.brn=0;e.brU=0;e.bd=0}
  for(const u of S.units){const o=u.ck;if(!o)continue;o.t+=dt;u.hold=Math.max(u.hold||0,o.m-o.t+.05);const ok=e=>e&&!e.dead&&onP(e);
   if(o.k=='f'){while(o.i<3&&o.t>=CKF.h[o.i]){const i=o.i++;FX.on('ckfan',u,{i});const L=foes(u.x,u.y,lr(rng(u)*1.7)).map(e=>[Math.random()-(e.k=='b'?.4:0)+(e.brn||0)*.2,e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])/* 화상이 덜 붙은 적부터 */;if(!L.length)continue;const c=L.reduce((s,e)=>s+(e.x<u.x?-1:1),0);u.f=c<0?-1:1;const A=dA(u);
