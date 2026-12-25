@@ -279,7 +279,7 @@ function pigStep(dt){axeStep(dt);
  RGON=0;for(const u of S.units){if(u.t!=11||!u.on)continue;/* 패시브 분노: 일정 시간마다 저절로 */if(u.rg>0){u.rg-=dt;u.bs=.2;u.bsv=.4;RGON=1}else{u.rg=0;if(u.rgc==null)u.rgc=5;if((u.rgc-=dt)<=0)rageOn(u,RG_T)}}
  if(B.chs){for(const c of B.chs)c.t+=dt;B.chs=B.chs.filter(c=>c.t<c.m);if(!B.chs.length)B.chs=null}
  const w=B.iw;if(w){w.t-=dt;w.at-=dt;if(w.at<=0&&w.t<w.m-.4){/* 막힌 적을 도끼로 찍는다 */w.at=.7;let n=0;for(const e of B.es){if(e.dead||Math.hypot(e.x-w.x,e.y-w.y)>46*KU)continue;strike(e,w.a,11,w.u);n++}if(n)FX.on('iwax',w)}
-  if(w.t<=0||w.hp<=0){w.u.hold=0;FX.on('iwout',w);B.iw=null}}}
+  if(w.hp<=0)w.t=Math.min(w.t,.39)/* 체력이 다하면 바로 자리로 뛰어 돌아간다 */;if(w.t<=0){w.u.hold=0;FX.on('iwout',w);B.iw=null}}}
 function ratStep(dt){for(const u of S.units)if(u.kill>0){u.kill-=dt;u.bs=.2;u.bsv=Math.max(u.bsv||0,.6);if(u.kill<=0)u.kill=0}
 
  if(B.ds){for(const s of B.ds){s.t+=dt;for(const d of s.D){const p=dsPos(s,d);if(!p)continue;for(const e of B.es){if(e.dead||d.hit.has(e)||Math.abs(e.x-p[0])>40||Math.abs(e.y-p[1])>40||!onP(e)||Math.hypot(e.x-p[0],e.y-p[1])>14*KU+EN[e.k].r*.5)continue;/* 배열을 새로 안 만들고 빠르게 */d.hit.add(e);strike(e,s.a,0,s.u);FX.on('dshit',e)}}}B.ds=B.ds.filter(s=>s.t<s.m);if(!B.ds.length)B.ds=null}
