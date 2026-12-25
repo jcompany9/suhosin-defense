@@ -388,7 +388,7 @@ const BIGS={
  1:{f:'quake',n:'지진',d:'사거리 안 길에 적이 둘 이상 오면, 땅이 솟구쳐 길 뒤로 밀어낸다',cd:28,need:u=>nearN(u,rng(u))>=2},
  2:{f:'roar',n:'포효',d:'범위 내 여러 적을 밀치고 15% - 50% 확률로 기절시킨다.'/* 졸개 50%·강한 적 35%·보스 15% (RO_ST) */,cd:26,need:u=>nearN(u,rng(u)*1.25)>=2},
  3:{f:'tornado',n:'회오리',d:'적이 몰린 길 위에 회오리가 5초 동안 서서 왔다 갔다 떠돈다. 둘레 졸개를 빨아들여 붙잡고, 도는 동안 계속 피해를 주며 바람 표식을 쌓는다. 사라질 때 사방으로 내던지며 남은 표식을 돌풍으로 터뜨리고, 땅에 떨어진 적은 두 번 더 아파한다. 보스는 느려지기만 한다',cd:22,need:u=>nearN(u,rng(u))>=3},
- 5:{f:'cobra',n:'휘감기',d:'땅속으로 스며들어 체력이 가장 많은 적에게 다가가 온몸으로 휘감는다. 7초 동안 느리게 하면서 물어뜯고, 그 적이 쓰러지면 다음 적으로 옮겨 간다',cd:24,need:u=>!!cobAim(u.x,u.y,rng(u)*1.5)},
+ 5:{f:'cobra',n:'그림자 뱀',d:'그림자가 땅을 기어가 체력이 가장 많은 적을 커다란 뱀이 되어 휘감는다. 7초 동안 느리게 하면서 물어뜯고, 그 적이 쓰러지면 다음 적으로 옮겨 간다',cd:24,need:u=>!!cobAim(u.x,u.y,rng(u)*1.5)},
  6:{f:'gallop',n:'질풍 베기',d:'사거리 안 길에 적이 둘 이상이거나 보스가 오면, 길을 따라 내달리며 지나는 적을 모두 벤다. 벤 적은 4초 동안 출혈. 말이 출혈 중인 적을 다시 치면 남은 출혈이 한 번에 터진다',cd:22,need:u=>nearN(u,rng(u))>=2||B.es.some(e=>!e.dead&&!(e.inv>0)&&e.k=='b'&&Math.hypot(e.x-u.x,e.y-u.y)<rng(u))},
  8:{f:'flykick',n:'이단 옆차기',d:'가로줄에 적이 오면, 맨 앞 적을 차서 뒤 적들까지 줄줄이 밀어낸다',cd:30,prep:.35,need:u=>rowFoe(u)},
  11:{f:'leap',n:'대지 강타',d:'맵에 적이 몰려 있으면, 그쪽으로 세 번 뛰어 내려찍어 밀쳐낸다',cd:30,need:u=>nearN(u,1e9)>=4/* 맵 어디든 적이 몰려 있으면 뛰어간다 */}};
@@ -587,7 +587,7 @@ const OGW=.6/* 오검 준비 시간 */;function ogeom(u){/* 양 오검: 검 다�
   later(.24,()=>hit(e,0))}));return 1}
 function skDrain(u){return NSK['흡혈'].f(u)}function skHunt(u){return NSK['피의 사냥'].f(u)}
 // ───── 뱀: 맹독(패시브), 독 늪, 전염병, 똬리, 마비 덫, 코브라 소환 ─────
-const PSN_P=.35,PSN_T=4/* 맹독: 때릴 때 독에 걸릴 확률, 남는 시간 */,SWP={t:6,b:110,f:70}/* 독 늪: 시간 / 적 뒤로·앞으로 깔리는 길이 */,COI={t:4,r:85,w:.6}/* 똬리: 시간 / 끌어모으는 길 길이 / 감기는 시간 */,PTR={n:3,t:2.5,r:15,life:14}/* 마비 덫: 개수 / 마비 시간 / 밟는 범위 / 남는 시간 */,COB={go:.4/* 땅속으로 들어가고 나오는 시간 */,t:7,bt:.8,slow:.35}/* 코브라: 시간 / 무는 간격 / 걷는 빠르기 */;
+const PSN_P=.35,PSN_T=4/* 맹독: 때릴 때 독에 걸릴 확률, 남는 시간 */,SWP={t:6,b:110,f:70}/* 독 늪: 시간 / 적 뒤로·앞으로 깔리는 길이 */,COI={t:4,r:85,w:.6}/* 똬리: 시간 / 끌어모으는 길 길이 / 감기는 시간 */,PTR={n:3,t:2.5,r:15,life:14}/* 마비 덫: 개수 / 마비 시간 / 밟는 범위 / 남는 시간 */,COB={go:.7/* 그림자가 기어가는 시간 */,t:7,bt:.8,slow:.35}/* 코브라: 시간 / 무는 간격 / 걷는 빠르기 */;
 const psnE=(e,t,a)=>{const nw=!(e.psn>0);e.psn=Math.max(e.psn||0,t);e.pd=Math.max(e.pd||0,a);if(nw)FX.on('psnin',e)},paraE=(e,t)=>{stunE(e,t);e.para=Math.max(e.para||0,t)}/* 마비: 보스도 똑같이 걸린다 */;
 const snkCast=(u,x,c)=>{u.hold=Math.max(u.hold||0,.45);if(x!=null)u.f=x<u.x?-1:1;FX.on('scast',u,c)};
 function swamp(u){/* 독 늪: 겨눈 적 자리에서 길을 따라 앞뒤로 독이 번진다. 밟고 있는 동안 독에 걸리고 느려진다 */const e0=ultAim(u)||B.es.find(onP);if(!e0)return 0;const rt=PR(e0),z=ulSz(u.t),d=e0.d+12*KU,d0=Math.max(0,d-SWP.b*z),d1=Math.min(LR(e0)-ST_GAP*KU,d+SWP.f*z),pts=[];for(let q=d0;q<=d1;q+=7){const p=at(rt,q);pts.push([p[0],p[1]])}
@@ -597,18 +597,18 @@ function coil(u){/* 똬리: 큰 뱀이 길에 솟아 빙 둘러 감으며, 둘�
 function ptrap(u){/* 마비 덫: 체력이 가장 많은 적부터 그 앞길에 덫을 던져 깐다. 밟으면 누구든(보스도) 마비 */const L=B.es.filter(onP).sort((a,b)=>b.hp-a.hp);if(!L.length)return 0;const G2=[];for(const e of L){if(G2.length>=PTR.n)break;const rt=PR(e),d=clampD(rt,e.d+EN[e.k].v*(PR(e).SPD||1)*.5+34*KU),p=at(rt,d);if(d<=e.d+6*KU||G2.some(s=>Math.hypot(s.x-p[0],s.y-p[1])<30*KU))continue;G2.push({rt,d,x:p[0],y:p[1]})}
  if(!G2.length)return 0;snkCast(u,G2[0].x,'y');const A=dA(u)*.3;G2.forEach((s,i)=>{FX.on('ptthrow',u,{x:s.x,y:s.y,w:.15+i*.1});later(.5+i*.1,()=>{if(!B)return;zone({k:'ptrap',rt:s.rt,d:s.d,r:PTR.r*KU,t:PTR.life,a:A});FX.on('ptset',s)})});return 1}
 const cobAim=(x,y,R)=>{let b=null;for(const e of B.es)if(onP(e)&&Math.hypot(e.x-x,e.y-y)<=R&&(!b||e.hp>b.hp))b=e;return b};
-function cobra(u){/* 휘감기: 뱀 지신이 땅속으로 스며들어 사라졌다가, 체력이 가장 많은 적 발밑에서 솟아 몸으로 휘감는다. 느리게 하면서 자꾸 물어뜯고, 그 적이 죽으면 다음으로 체력 많은 적에게 옮겨 간다. 끝나면 제자리로 돌아온다 */if(B.cob)return 0;const e=cobAim(u.x,u.y,lr(rng(u)*1.8));if(!e)return 0;u.hold=.5;B.cob={u,e,x:e.x,y:e.y,pre:COB.go,t:COB.t,m:COB.t,po:0,bt:.7,mv:0,a:dA(u)*.3};FX.on('cobgo',u);return 1}
+function cobra(u){/* 그림자 뱀: 뱀 지신의 그림자가 땅을 기어가 체력이 가장 많은 적 발밑에서 커다란 코브라로 일어선다. 휘감아 느리게 하면서 자꾸 물어뜯고, 그 적이 죽으면 다음으로 체력 많은 적에게 기어간다. 지신은 제자리에서 계속 싸운다 */if(B.cob)return 0;const e=cobAim(u.x,u.y,lr(rng(u)*1.8));if(!e)return 0;snkCast(u,e.x,'d');B.cob={u,e,x:e.x,y:e.y,ux:u.x,uy:u.y,pre:COB.go,t:COB.t,m:COB.t,po:0,bt:.7,mv:0,a:dA(u)*.22};FX.on('cobgo',u);return 1}
 function snkStep(dt){
  for(const e of B.es){if(e.para>0)e.para-=dt;if(e.coi>0)e.coi-=dt}
  if(B.pz){for(const f of B.pz){f.t-=dt;f.tk+=dt;if(f.tk<.5)continue;f.tk-=.5;const lit=(f.m-f.t)/f.sp*7;for(const e of[...B.es])if(!e.dead&&PR(e)===f.rt&&e.d>=f.d0&&e.d<=f.d1&&Math.abs(e.d-f.dc)<=lit){psnE(e,2.5,f.p);slowE(e,.6,e.k=='b'?.8:.6);strike(e,f.a,-1)}}B.pz=B.pz.filter(f=>f.t>0);if(!B.pz.length)B.pz=null}
  const c=B.coil;if(c){c.t-=dt;c.tk-=dt;const hit=c.tk<=0;if(hit){c.tk=1;FX.on('coilsq',c)}for(const e of[...B.es]){if(e.dead||e.tw||e.air>0||PR(e)!==c.rt||Math.abs(e.d-c.d)>c.R)continue;if(e.k=='b'&&!e.mini)slowE(e,.3,.4);else{/* 가운데로 스르르 끌려와 갇힌다 (적마다 조금씩 다른 자리) */const to=c.d+(((e.id||0)*37%5)-2)*9*KU;e.d+=(to-e.d)*Math.min(1,dt*4);e.ice=Math.max(e.ice||0,.12);e.ik=0;e.coi=.12}if(hit)strike(e,c.a,-1)}
   if(c.t<=0){FX.on('coilout',c);B.coil=null}}
- const w=B.cob;if(w){w.u.hold=Math.max(w.u.hold||0,.15);if(!w.u.on){B.cob=null;return}
+ const w=B.cob;if(w){if(!w.u.on){B.cob=null;return}
   if(w.pre>0){w.pre-=dt;if(w.e.dead||w.e.gone){const n=cobAim(w.x,w.y,240*KU);if(n)w.e=n}w.x=w.e.x;w.y=w.e.y;if(w.pre<=0)FX.on('cobin',w.e);return}
-  if(w.po>0){w.po-=dt;if(w.po<=0){w.u.hold=0;B.cob=null}return}
-  w.t-=dt;if(w.e.dead||w.e.gone){const n=cobAim(w.x,w.y,170*KU);if(!n)w.t=Math.min(w.t,.3);else{w.e=n;w.ox=w.x;w.oy=w.y;w.mv=.35;w.bt=.6}}
-  if(!w.e.dead){if(w.mv>0){w.mv-=dt;const q=1-Math.max(0,w.mv)/.35;w.x=w.ox+(w.e.x-w.ox)*q;w.y=w.oy+(w.e.y-w.oy)*q}else{w.x=w.e.x;w.y=w.e.y;slowE(w.e,.25,COB.slow);w.e.coi=.12;if(w.t>.3&&(w.bt-=dt)<=0){w.bt=COB.bt;w.bT=1;strike(w.e,w.a,-1);if(!w.e.dead)psnE(w.e,3,w.a*.5);FX.on('cobbite',w.e)}}}
-  if(w.t<=0){FX.on('cobout',w);w.po=COB.go;FX.on('cobhome',w.u)}}}
+  if(w.po>0){w.po-=dt;if(w.po<=0)B.cob=null;return}
+  w.t-=dt;if(w.e.dead||w.e.gone){const n=cobAim(w.x,w.y,170*KU);if(!n)w.t=Math.min(w.t,.3);else{w.e=n;w.ox=w.x;w.oy=w.y;w.mv=.45;w.bt=.6}}
+  if(!w.e.dead){if(w.mv>0){w.mv-=dt;const q=1-Math.max(0,w.mv)/.45;w.x=w.ox+(w.e.x-w.ox)*q;w.y=w.oy+(w.e.y-w.oy)*q}else{w.x=w.e.x;w.y=w.e.y;slowE(w.e,.25,COB.slow);w.e.coi=.12;if(w.t>.3&&(w.bt-=dt)<=0){w.bt=COB.bt;w.bT=1;strike(w.e,w.a,-1);if(!w.e.dead)psnE(w.e,3,w.a*.5);FX.on('cobbite',w.e)}}}
+  if(w.t<=0){FX.on('cobout',w);w.po=.5}}}
 const ULF={swamp,coil,ptrap,cobra,axeb,axes,chainp,iwall,dstorm,smokeb,shade,frenzy,killer,wguard,wtrap,yeonsa,pierce,shower,thbless,thunder,thund,chainl,thcloud,ldragon,cheonroe,pageom,swdance,whirl,mangeom,cheon,ogeom,skDrain,skHunt,gcut,xcut,pit,gallop,tornado,flykick,rally,gale,moon,glare,taunt,qi,dawn,bless,curse,mark,bounce,quake,roar,rain,storm,plague,iai,clones,swing,fireRoad,snipe,leap,rush};
 /* ───── 스킬 두루마리: 스킬마다 정해진 두루마리를 주워서 배우고, 겹치면 레벨이 오른다 (지금은 호랑이만) ─────
    base: 처음부터 가진 기본 스킬. pool: 스테이지 번호 % 3 마다 떨어지는 두루마리 둘. SKLV: 레벨이 오르는 장 수 (1·3·6·10장). 레벨마다 재사용 -10% */
