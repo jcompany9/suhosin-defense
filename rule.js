@@ -205,7 +205,7 @@ function ultAim(u){const R=rng(u),L=B.es.filter(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(
 const power=u=>atk(u)*(u.t==hourOf()||(coop(u.t,'hour')&&hourOf()<2)?HBOOST:1)*(slotKind(u)=='near'&&TY[u.t].kind=='근거리'?NEAR_UP:1)*(u.ba>0?1+u.bav:1)*(u.fg>0?1+FRG.v:1)/* 대장간 */*(1+aura(u))*(u.ulCast?ulDmg(u.t)*(u.ulm||1):1);
 // 격려 패시브: 가까운 아군 공격력을 올린다 (가장 큰 것 하나만)
 const aura=u=>{if(!B)return 0;let m=0;for(const a of S.units){if(a==u||!a.on)continue;const v=atv(a.t,'aura');if(v>m&&Math.hypot(a.x-u.x,a.y-u.y)<90)m=v}return m/100+oxAura(u)};
-const HIDE=new Set([0,2,3,4,5,7,8,9,11])/* 8: 원숭이 주먹은 날아가는 것 없이 바로 맞는다 */; // 날아가는 모습을 그리지 않는 발사체: 토끼 화살과 마법
+const HIDE=new Set([0,2,3,4,5,7,8,9,10,11])/* 8: 원숭이 주먹은 날아가는 것 없이 바로 맞는다 */; // 날아가는 모습을 그리지 않는 발사체: 토끼 화살과 마법
 function release(u){const T=TY[u.t];let b=B.tg[u.id];
  if(u.ul){let fk=ulOf(u.t).f;const sh=u.t==0&&B.shd&&B.shd.u==u;if(sh&&fk=='shade')fk=RATP/* 분신이 있는 동안엔 짝 필살기 */;const f=ULF[fk];u.ulCast=1;recast(u);try{if(f){f(u);if(sh&&fk!='shade')shdCast(fk,u)/* 분신들도 같이 */;if(!u.echoed&&ugv(u.t,'shape')==1){u.echo=.9}return}}finally{if(f)u.ulCast=0}}if(u.ul){const U=UL[u.t];u.ulCast=1;const s={z:u.t,g:u.g,x:u.ux,y:u.uy,sx:u.x,sy:u.y,a:power(u)/T.cd*U.k*2.5*stat(u.t).p/U.h.length,t:0,n:0,sz:ulSz(u.t)};u.ulCast=0;B.ul.push(s);FX.on('ult',s);if(!u.echoed&&ugv(u.t,'shape')==1)u.echo=.9;return}
  if(!b||b.dead||Math.hypot(b.x-u.x,b.y-u.y)>rng(u)+26){b=null;let bd=rng(u)+10;for(const e of B.es){if(e.dead||e.d<PR(e).on*KU-10)continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<bd){bd=d;b=e}}if(!b)return}
@@ -228,7 +228,7 @@ const BN=7,BSEG=.08/* 한 번 오가는 시간 (아주 빠르게) */,BHOP=150;
 const SN_AIM=.55,SN_FIRE=.9,SN_END=1.25,SN_R=46;
 function snipe(u){let b=null;for(const e of B.es){if(e.dead||e.inv>0||e.d<PR(e).on*KU-10)continue;if(!b||e.hp>b.hp)b=e}if(!b)return;u.hold=SN_END;B.snipe={u,e:b,t:0,fired:0,tx:b.x,ty:b.y,a:power(u)/TY[u.t].cd*UL[10].k*2.5*stat(u.t).p};FX.on('snipe',B.snipe)}
 function snipeStep(dt){const s=B.snipe;if(!s)return;s.t+=dt;if(!s.e.dead){s.tx=s.e.x;s.ty=s.e.y}
- if(!s.fired&&s.t>=SN_FIRE){s.fired=1;if(!s.e.dead)strike(s.e,s.a*2.2,10);for(const e of B.es)if(e!=s.e&&!e.dead&&Math.hypot(e.x-s.tx,e.y-s.ty)<SN_R)strike(e,s.a*.6,10);FX.on('snipeshot',s)}
+ if(!s.fired&&s.t>=SN_FIRE){s.fired=1;if(!s.e.dead)strike(s.e,s.a*2.2,10,s.u);for(const e of B.es)if(e!=s.e&&!e.dead&&Math.hypot(e.x-s.tx,e.y-s.ty)<SN_R)strike(e,s.a*.6,10,s.u);FX.on('snipeshot',s)}
  if(s.t>=SN_END){B.snipe=null}}
 const IAI_CUT=.75,IAI_END=1.1,IAI_W=20;
 function iai(u){const L=B.es.filter(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU-10);if(!L.length)return;let best=null,bs=-1;

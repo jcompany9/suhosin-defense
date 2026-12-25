@@ -388,6 +388,7 @@ function mkDraw(u){/* 원숭이 스킬: 점프 → 준비 자세 → 스킬 → 
  else if(j.k=='f'&&!j.hop){const r=act(u);key=spk(u)+'_1';i=r[1];ox=r[2]}
  G.globalAlpha=.4;disc(X,Z,h>4?7:10,h>4?3:4,'#0a0c12');G.globalAlpha=1;put(key,i,f,X+ox*f,Z-h-oh,'#ffffff',wt);
  if(j.k=='v'&&a>=0&&a<C.hit&&!j.e.dead){/* 노리는 급소: 붉은 점이 한곳으로 조여든다 */const x=j.e.x/K,y=j.e.y/K-fo(j.e)[1]*1.1,r=Math.round(3+(1-a/C.hit)*14);px(x-1,y-1,3,3,'#ff2a2a');for(const[p,b]of[[1,0],[-1,0],[0,1],[0,-1]])px(Math.round(x+p*r)-(p?2:0),Math.round(y+b*r)-(b?2:0),p?5:1,b?5:1,'#ff4a3a')}}
+function gunHit(X,Z,s){/* 총알 맞은 자리: 뾰족한 불꽃 + 사방으로 튀는 불똥 */const a0=rnd(0,1.57),R=6*s;fx(.15,q=>{const r=R*(q>.6?1:.55+q*.5);for(let k=0;k<4;k++){const an=a0+k*1.571,c=Math.cos(an),n=Math.sin(an);for(let i=0;i<r;i++){const w=(1-i/r)*2.6*s;px(X+c*i-w/2,Z+n*i-w/2,w,w,i<r*.45?'#ffffff':'#ffd860')}}});for(let i=0;i<3*s;i++){const an=rnd(0,TAU),v=rnd(40,110);part({x:X,y:Z,vx:Math.cos(an)*v,vy:Math.sin(an)*v-20,g:240,t:rnd(.14,.3),c:i%2?'#ffb040':'#fff4c0',s:i%3?1:2})}}
 const DGK={r:'11_r',m:'11_m',g:'11_g'},dgTip=u=>{const k=DGK[u.dg&&u.dg.k]||'11_1',q=TIP[k][0];return[wx(u)+q[0]*uf(u),wz(u)+q[1]]};
 function spin4(im,x,y,a){/* 점 그림을 90도씩 딱딱 돌려 그린다 (뭉개지지 않게) */G.save();G.translate(Math.round(x),Math.round(y));G.rotate((((a%4)+4)%4|0)*Math.PI/2);G.drawImage(im,-(im.width>>1),-(im.height>>1));G.restore()}
 function dogDraw(u){/* 개 스킬: r 소총 연사, m 난사, g 샷건, n 수류탄 */const o=u.dg,t=o.t,f=uf(u),x=wx(u),z=wz(u),s=T-(u._dgT||-9),W=ZW[10];G.globalAlpha=.4;disc(x,z,10,4,'#0a0c12');G.globalAlpha=1;
@@ -488,7 +489,6 @@ if(k=='splpop'){burst(a.x/K,14,a.y/K,18,80,['#c890ff','#7a3aff','#ffffff'],{g:-3
  if(k=='snipe'){sfx('charge',pan(a.u));if(!calm)stop=Math.max(stop,.1)}
  if(k=='snipeshot'){const s=a,[gx,gy,gz]=tip(s.u),tx=s.tx/K,tz=s.ty/K,f=uf(s.u);if(!calm)stop=Math.max(stop,.2);shake=Math.max(shake,.6);sfx('ult2',pan(s.u));sfx('boss',pan(s.u));
   if(!s.e.dead){s.e.kb=(s.e.kb||0)+(s.e.k=='b'?14:40);s.e.sq=.3}
-  fxk(.2,k=>{G.globalAlpha=k;line(gx,gz-gy,tx,tz-16,'#fff4c0',Math.round(1+k*4));line(gx,gz-gy-1,tx,tz-17,'#ffffff',1);G.globalAlpha=1});
   fxk(.16,k=>{G.globalAlpha=k*.5;px(-ox-5,-oy-5,VW+10,VH+10,'#ffffff');G.globalAlpha=1},1);
   fxk(.3,k=>{const v=1-k;G.globalAlpha=k;for(let i=0;i<10;i++){const an=i/10*TAU;line(tx+Math.cos(an)*(6+v*10),tz-16+Math.sin(an)*(6+v*10),tx+Math.cos(an)*(14+v*26),tz-16+Math.sin(an)*(14+v*26),i%2?'#ffe68a':'#ffffff',2)}G.globalAlpha=1});
   boomFx(tx,tz-14,26,['#ffffff','#ffe68a','#ff8a2a']);crack(tx,tz+2,22,'#ffb060',.8);ring(tx,tz,58,'#ffd870',.45);ring(tx,tz,34,'#ffffff',.3);burst(tx,14,tz,34,230,['#fff','#ffe68a','#8a7a6a'],{g:250});star(gx,gz-gy,20,'#ffe68a');
@@ -520,6 +520,7 @@ if(k=='splpop'){burst(a.x/K,14,a.y/K,18,80,['#c890ff','#7a3aff','#ffffff'],{g:-3
   if(a.z==11){shake=Math.max(shake,.12);crack(x,z,r*.6,'#b070ff',.8);burst(x,4,z,22,140,['#d8b8f0','#8a7a98','#6a5a50'],{g:300})}else if(a.z==7){shake=Math.max(shake,.08);for(let i=0;i<3;i++)ring(x,z,r*(.5+i*.28),i%2?'#f8f0dc':'#7ac0ec',.3+i*.1);burst(x,4,z,14,90,['#f8f0dc','#e8dcc0','#ffe08a'],{g:60})}else boomFx(x,z-20,r*(a.z==4?.62:.5),C);
   ring(x,z,r,c,.32);burst(x,20,z,a.z==4?20:12,120,C,{g:40})}
  if(k=='arrow'&&a.z==3){const e=a.e,h=e&&!e.dead?fo(e)[1]:24;arrowHit(a.tx/K,a.ty/K,h);sfx('pop',pan({x:a.tx}),1)}
+ else if(k=='arrow'&&a.z==10){gunHit(a.tx/K,a.ty/K-(a.e&&!a.e.dead?fo(a.e)[1]*.9:14),1.3);if(a.e)a.e.sq=.12}
  else if(k=='arrow'){const x=a.tx/K,z=a.ty/K;star(x,z-28,9,hx(COL[a.z]));burst(x,28,z,6,90,['#fff',hx(COL[a.z])],{g:120})}
  if(k=='hit'){a.sq=.1;const f=fo(a);if(Math.random()<(a.k=='b'?.2:.07))pop(a.x/K+rnd(-8,8),f[1]+26,a.y/K,short(b),'#fff',13,.6)}
  if(k=='crit'&&b)pop(a.x/K,fo(a)[1]+30,a.y/K,short(b),'#ff3a2a',19,.7)/* 치명타: 크고 빨간 피해 숫자 */;
@@ -566,14 +567,14 @@ if(k=='splpop'){burst(a.x/K,14,a.y/K,18,80,['#c890ff','#7a3aff','#ffffff'],{g:-3
   fx(.3,k=>{const v=1-k,w=Math.round(90*Math.min(1,v*4)),s=Math.round(X+(f>0?v*50:-v*50-w));G.globalAlpha=k;G.fillStyle='#ff3a2a';G.fillRect(s,Y-2,w,4);G.fillStyle='#ffffff';G.fillRect(s,Y-1,w,2);G.globalAlpha=1});
   pop(a.x/K,fo(a)[1]*2+8,a.y/K,'급소!','#ff5a3a',18,.8);for(let i=0;i<20;i++)part({x:X,y:Y+rnd(-4,4),vx:f*rnd(40,240),vy:rnd(-100,60),g:260,t:rnd(.2,.5),c:['#ffffff','#ff5a3a','#ffd870'][i%3],s:i%3?2:3});return}
  if(k=='dgup'){a._dgT=-9;sfx(b.k=='n'?'put':'pump',pan(a));return}
- if(k=='dgfire'){a._dgT=T;const f=uf(a),[x_,y]=dgTip(a),x=x_-f*3/* 반동으로 총이 물러난 만큼 */,X=b.x/K,Zz=b.y/K,K_=b.k,g=K_=='g',D=Math.hypot(X-x,Zz-y)||1,cx=(X-x)/D,cy=(Zz-y)/D;sfx(g?'gun3':K_=='m'?'gun2':'gun1',pan(a));if(g){shake=Math.max(shake,.24);if(!calm)stop=Math.max(stop,.045)}else shake=Math.max(shake,K_=='m'?.07:.045);
+ if(k=='dgfire'){a._dgT=T;const f=uf(a),[x_,y]=dgTip(a),x=x_-f*3/* 반동으로 총이 물러난 만큼 */,X=b.x/K,Zz=b.y/K,K_=b.k,g=K_=='g';sfx(g?'gun3':K_=='m'?'gun2':'gun1',pan(a));if(g){shake=Math.max(shake,.24);if(!calm)stop=Math.max(stop,.045)}else shake=Math.max(shake,K_=='m'?.07:.045);
   {/* 총구 불꽃: 앞으로 뾰족한 도트 불꽃 */const S=g?2.1:K_=='m'?rnd(1.05,1.5):rnd(.9,1.15),up=rnd(-1,1);fx(g?.1:.045,q=>{const k2=q>.4?1:.6;for(let i=0;i<12*S*k2;i++){const w=(1-i/(12*S*k2))*3.4*S*k2;px(x+f*i-(f<0?1:0),y-w+up*(i/12),1,w*2,i<5*S?'#ffffff':i<8*S?'#ffe88a':'#ff9a30')}for(const s of[-1,1])for(let i=1;i<6*S*k2;i++)px(x+f*(2+i*.6),y+s*i*.9,2,1.5,i<3*S?'#fff4c0':'#ffb040')})}
   {/* 탄피: 뒤로 튀어 떨어진다 */const n=g?1:1;part({x:x-f*(g?26:28),y:y-1,vx:-f*rnd(20,60),vy:-rnd(70,120),g:420,t:rnd(.4,.6),c:g?'#e8343c':'#ffd060',s:g?3:2})}
-  if(g){const an=Math.atan2(cy,cx),R=b.R/K;for(let i=0;i<13;i++){const A=an+(i/12-.5)*1.15+rnd(-.04,.04),L=R*rnd(.72,1);fx(.13,q=>{const v=1-q,p=Math.min(1,v*1.25),p0=Math.max(0,p-.3);G.globalAlpha=Math.min(1,q*2);line(x+Math.cos(A)*L*p0,y+Math.sin(A)*L*p0,x+Math.cos(A)*L*p,y+Math.sin(A)*L*p,i%3?'#ffe08a':'#ffffff',i%3?1:2);G.globalAlpha=1})}for(let i=0;i<9;i++)part({x:x+f*rnd(2,14),y:y+rnd(-4,4),vx:f*rnd(15,60),vy:rnd(-30,6),t:rnd(.35,.7),c:i%2?'#c8c8c0':'#8a8a88',s:3})}
-  else{fx(K_=='m'?.12:.075,q=>{const p=Math.min(1,(1-q)*1.3),p0=Math.max(0,p-.42);line(x+(X-x)*p0,y+(Zz-y)*p0,x+(X-x)*p,y+(Zz-y)*p,'#ffc050',2);line(x+(X-x)*(p0+p)/2,y+(Zz-y)*(p0+p)/2,x+(X-x)*p,y+(Zz-y)*p,'#fffbe0',1)});if(b.i%4==0)part({x:x+f*4,y:y-2,vx:f*rnd(4,16),vy:-rnd(14,30),t:rnd(.3,.6),c:'#b8b8b0',s:2});
+  if(g){for(let i=0;i<9;i++)part({x:x+f*rnd(2,14),y:y+rnd(-4,4),vx:f*rnd(15,60),vy:rnd(-30,6),t:rnd(.35,.7),c:i%2?'#c8c8c0':'#8a8a88',s:3})}
+  else{/* 날아가는 총알은 안 그린다: 총구 불꽃과 맞은 자리만 */if(b.i%4==0)part({x:x+f*4,y:y-2,vx:f*rnd(4,16),vy:-rnd(14,30),t:rnd(.3,.6),c:'#b8b8b0',s:2});
    if(b.ms)for(let i=0;i<4;i++)part({x:X+rnd(-2,2),y:Zz,vx:rnd(-26,26),vy:-rnd(30,80),g:300,t:rnd(.2,.4),c:i%2?'#c8a070':'#8a6a48',s:2})/* 빗나간 총알: 흙이 튄다 */}
   return}
- if(k=='dghit'){const X=a.x/K+rnd(-5,5),Z=a.y/K-rnd(8,20);if(b.k=='g'){star(X,Z,10,'#fff0b0');for(let i=0;i<5;i++)part({x:X,y:Z,vx:rnd(-80,80),vy:rnd(-90,-10),g:260,t:rnd(.2,.4),c:i%2?'#ffe08a':'#ffffff',s:2})}else{fx(.07,q=>{const r=q>.5?4:2;px(X-r,Z,r*2+1,1,'#fff4c0');px(X,Z-r,1,r*2+1,'#fff4c0');px(X-1,Z-1,3,3,'#ffffff')});if(Math.random()<.5)part({x:X,y:Z,vx:rnd(-60,60),vy:rnd(-60,0),g:220,t:rnd(.15,.3),c:'#ffc860',s:2})}return}
+ if(k=='dghit'){gunHit(a.x/K+rnd(-6,6),a.y/K-rnd(7,21),b.k=='g'?1.9:1.6);return}
  if(k=='dgthrow'){/* 수류탄: 빙글빙글 날아가 → 땅에 톡 튀고 → 빨갛게 깜박 */const f=uf(a),x0=wx(a)+f*10,z0=wz(a)-30,X=b.x/K,Z=b.y/K,D=b.fl+b.rl;sfx('sword',pan(a),1);fxk(D,q=>{const t=(1-q)*D;let x,y,h,sp;if(t<b.fl){const v=t/b.fl;x=x0+(X-f*7-x0)*v;y=z0+30+(Z-z0-30)*v;h=30*(1-v)+Math.sin(Math.PI*v)*62;sp=t*16*f}else{const v=(t-b.fl)/b.rl;x=X-f*7+f*7*Math.min(1,v*1.6);y=Z;h=v<.6?Math.sin(Math.PI*v/.6)*9:0;sp=(b.fl*16+Math.min(1,v*1.6)*2)*f}G.globalAlpha=.35;disc(x,y,6,3,'#0a0c12');G.globalAlpha=1;const GI=b.F?FLSI:GRNI;if(GI.complete)spin4(GI,x,y-h-6,Math.floor(sp));if(t>b.fl&&(T*22|0)%2){G.globalAlpha=.55;disc(x,y-h-5,5,6,b.F?'#d8f4ff':'#ff4030');G.globalAlpha=1}},1);return}
  if(k=='dgflash'){/* 섬광탄: 화면이 하얗게 번쩍, 가운데서 빛살이 쫙 뻗고 빛 고리가 퍼진다 */const X=a.x/K,Z=a.y/K-8,R=b.R/K;sfx('flash',pan(a));shake=Math.max(shake,.16);if(!calm)stop=Math.max(stop,.06);
   fxk(.42,k=>{G.globalAlpha=k>.82?.66:k*k*.55;px(-ox-5,-oy-5,VW+10,VH+10,'#ffffff');G.globalAlpha=1},1);
@@ -867,7 +868,7 @@ function gradeUp(u,g){const X=wx(u),Z=wz(u),c=GC[g],W=8+g*3,big=g>=3;u.glow=.7;u
 const heart=(x,y,c)=>{px(x-2,y-1,2,2,c);px(x+1,y-1,2,2,c);px(x-2,y,5,2,c);px(x-1,y+2,3,1,c);px(x,y+3,1,1,c)};
 /* ───── 날아가는 것 ───── */
 const MAGIC=new Set([0,2,3,4,5,6,7,9,10,11]); // 날아가는 모습 없이 쏘는 곳과 맞는 곳만 보여 준다
-function shots(){for(const s of Q.B.sh){if(MAGIC.has(s.z))continue;const x=s.x/K,gy=s.y/K,X=s.tx/K,Z=s.ty/K,D=Math.hypot(X-s.x0,Z-s.z0)||1,q=Math.min(1,Math.hypot(x-s.x0,gy-s.z0)/D),H=s.e.dead?28:fo(s.e)[1],h=(s.py||30)+(H-(s.py||30))*q,y=gy-h,a=Math.atan2(Z-H-(s.z0-s.py),X-s.x0),c=Math.cos(a),n=Math.sin(a),z=s.z;
+function shots(){for(const s of Q.B.sh){if(MAGIC.has(s.z)||s.z==10/* 개 총알은 안 보인다 */)continue;const x=s.x/K,gy=s.y/K,X=s.tx/K,Z=s.ty/K,D=Math.hypot(X-s.x0,Z-s.z0)||1,q=Math.min(1,Math.hypot(x-s.x0,gy-s.z0)/D),H=s.e.dead?28:fo(s.e)[1],h=(s.py||30)+(H-(s.py||30))*q,y=gy-h,a=Math.atan2(Z-H-(s.z0-s.py),X-s.x0),c=Math.cos(a),n=Math.sin(a),z=s.z;
   if(z==0)for(let i=-1;i<2;i++){const o=i*Math.sin(q*3.14)*13,a=x-n*o,b=y+c*o-Math.sin(q*3.14)*8,w=Math.abs(Math.sin(T*14+i))*5+2;px(a-w/2-1,b-6,w+2,12,'#1a0e14');px(a-w/2,b-5,w,10,'#ffe8b0');px(a-w/4,b-3,w/2,6,'#e03424')}
   else if(z==3){} // 토끼 화살은 날아가는 모습을 그리지 않는다)}
   else if(z==6){line(x-c*30,y-n*30,x,y,'#2a1014',4);line(x-c*30,y-n*30,x-c*6,y-n*6,'#b8402c',2);line(x-c*7,y-n*7,x,y,'#f0f8ff',3)}
