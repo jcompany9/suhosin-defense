@@ -1244,3 +1244,4 @@ T  나무   R  바위   S  산신령
   - 양: 커밋 7e9a0ff에서 꺼내 art/frames에 넣음(art/sheep_restore.py). 빨간 호랑이: 원본 art/frames_red, 이제 pack.py가 빨간 판도 늘 같이 만듦
   - 그림을 바꿀 땐 sp_atlas.png를 직접 고치지 말고 꼭 art/frames에 넣고 pack.py. 양 프로필(hub/pf/7.png)은 아직 옛 양 → 새 그림 필요
 - 소 지진: 망치를 소 바로 앞(HMQ.fw 44, dn 7칸)에 내려침. `quakeGo(u,o)`가 그 자리에서 두 갈래로 갈라져 가까운 길에 닿은 뒤 길 앞뒤로 퍼짐. 한쪽 길이 QK_B 190, 노린 적까지는 QK_MX 320까지 더 뻗음
+- 소 지진 자리 확정: `oxFront(u,rt)` = 소 위·아래·왼·오른쪽에 바로 붙은 길 한가운데 중 수호물에서 가장 먼(길을 따라 잰) 곳. 거기를 치고 길 양쪽으로 갈라짐. (바로 위 줄의 HMQ.fw/dn 방식은 없앰)

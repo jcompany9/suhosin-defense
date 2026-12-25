@@ -379,8 +379,10 @@ function cleaveGo(u,o){const e=o.e,rt=PR(e);let ds=e.tw?nearD(rt,o.x,o.y):e.d;fo
  const f={rt,ds,d1,L0,x0:u.x+u.f*14*KU,y0:u.y+3,qx:q[0],qy:q[1],t:0,m:(L0+ds-d1)/CLV.sp+CLV.t,a:dA(u)*CLV.a,hit:new Set(),tk:0,pts,u};(B.clv||(B.clv=[])).push(f);FX.on('cleave',u,f)}
 function clvStep(dt){for(const e of B.es)if(e.clv>0)e.clv-=dt;if(!B.clv)return;for(const f of B.clv){f.t+=dt;f.tk-=dt;const front=f.ds-(f.t*CLV.sp-f.L0)/* 지금 갈라진 끝 */,tk=f.tk<=0;if(tk)f.tk=.5;for(const e of[...B.es]){if(e.dead||e.tw||e.inv>0||PR(e)!==f.rt||e.d>f.ds+8||e.d<f.d1-6||e.d<front)continue;const bs=e.k=='b'&&!e.mini;if(!f.hit.has(e)&&f.t<(f.L0+f.ds-f.d1)/CLV.sp+.15){f.hit.add(e);strike(e,f.a,1,f.u);if(e.dead)continue;e.up=bs?.2:.45;stunE(e,bs?.2:.55);e.sq=.3;FX.on('clvhit',e);continue}
    e.clv=.2;if(!(e.stn>0)){const k=bs?.75:CLV.sl;e.ik=e.ice>.2&&e.ik<k&&e.ik>0?e.ik:k;e.ice=Math.max(e.ice||0,.15)}if(tk)strike(e,f.a*CLV.tk,1,f.u)}}B.clv=B.clv.filter(f=>f.t<f.m);if(!B.clv.length)B.clv=null}
-const HMQ={fw:44,dn:7/* 소 앞 몇 칸을 치나 */,hit:1.05,end:1.55,r:48,a:.7}/* 지진: 큰 쇠망치 한 방 */,MOL={h:[.62,1.12,1.74]/* 내려치는 때 */,dl:[.34,.34,.46]/* 망치가 나타나 내려치기까지 */,a:[.8,.8,1.5],end:2.1,t:3,bt:1.4/* 박혀 있는 시간 (보스) */,pop:.66/* 튀어 오르는 시간 */,pa:.5};
-function quake(u){/* 지진: 큰 쇠망치를 불러내 소 바로 앞을 내려친다. 거기서 땅이 양쪽으로 갈라져 길을 따라 퍼진다 */const e=oxSpot(u,2.4)||foes(u.x,u.y,1e9).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(!e)return 0;u.f=e.x<u.x?-1:1;u.ox={k:'q',t:0,e,x:u.x+u.f*HMQ.fw*KU,y:u.y+HMQ.dn*KU,m:HMQ.end};u.hold=HMQ.end+.05;u.an=u.ad=.01;FX.on('oxup',u,{k:'q'});return 1}
+const HMQ={hit:1.05,end:1.55,r:48,a:.7}/* 지진: 큰 쇠망치 한 방 */,MOL={h:[.62,1.12,1.74]/* 내려치는 때 */,dl:[.34,.34,.46]/* 망치가 나타나 내려치기까지 */,a:[.8,.8,1.5],end:2.1,t:3,bt:1.4/* 박혀 있는 시간 (보스) */,pop:.66/* 튀어 오르는 시간 */,pa:.5};
+const oxFront=(u,rt)=>{/* 소 앞자리: 소의 위·아래·왼쪽·오른쪽에 바로 붙은 길 한가운데. 여럿이면 수호물에서 가장 먼(길을 따라 재서) 곳. 없으면 가장 가까운 길 */const C=[],T=9*KU;let on=null;for(let d=rt.on*KU+8*KU;d<rt.LEN*KU-ST_GAP*KU;d+=3*KU){const q=at(rt,d),x=q[0]-u.x,y=q[1]-u.y,ax=Math.abs(x)<=T,ay=Math.abs(y)<=T;if(ax==ay){on=null;continue}const o=Math.min(Math.abs(x),Math.abs(y)),D=Math.max(Math.abs(x),Math.abs(y));if(!on||on.v!=ax){on={v:ax,o,D,d,q};C.push(on)}else if(o<on.o){on.o=o;on.D=D;on.d=d;on.q=q}}
+ const m=Math.min(...C.map(c=>c.D));if(!C.length||m>90*KU){const q=at(rt,nearD(rt,u.x,u.y));return[q[0],q[1]]}const b=C.filter(c=>c.D<=m+15*KU).sort((a,b)=>a.d-b.d)[0];return[b.q[0],b.q[1]]};
+function quake(u){/* 지진: 큰 쇠망치를 불러내 소 앞 길 한가운데를 내려친다. 거기서 땅이 양쪽으로 갈라져 길을 따라 퍼진다 */const e=oxSpot(u,2.4)||foes(u.x,u.y,1e9).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(!e)return 0;const p=oxFront(u,PR(e));u.f=(Math.abs(p[0]-u.x)>12*KU?p[0]:e.x)<u.x?-1:1;u.ox={k:'q',t:0,e,x:p[0],y:p[1],m:HMQ.end};u.hold=HMQ.end+.05;u.an=u.ad=.01;FX.on('oxup',u,{k:'q'});return 1}
 const moleAim=u=>strongOf(u,rng(u)*2.4);
 function mole(u){/* 두더지 잡기: 체력이 가장 많은 적 하나를 망치로 세 번 내려쳐, 칠 때마다 한 단씩 땅에 박는다. 한동안 박혀 있다가 튀어 오른다 */const e=moleAim(u);if(!e)return 0;u.ox={k:'m',t:0,n:0,w:0,e,x:e.x,y:e.y,m:MOL.end};u.f=e.x<u.x?-1:1;u.hold=MOL.end+.05;u.an=u.ad=.01;mkHold(e,MOL.h[0]+.1);FX.on('oxup',u,{k:'m'});return 1}
 function moleStep(u,o){const ok=e=>!e.dead&&!e.tw;
@@ -507,7 +509,7 @@ const inCross=(u,e,R)=>Math.abs(e.y-u.y)<FK_BAND&&Math.abs(e.x-u.x)<=R;
 /* 밀치기는 모두 긴 쿨 스킬: 필살기와 따로 돌고, 조건이 맞을 때만 저절로 나간다 (물리 계열 = 밀치기 담당) */
 const nearN=(u,R)=>{let n=0;for(const e of B.es)if(!e.dead&&e.d>=PR(e).on*KU-10&&Math.hypot(e.x-u.x,e.y-u.y)<=R)n+=e.k=='b'?3:e.k=='s'?2:1;return n};
 const BIGS={
- 1:{f:'quake',n:'지진',d:'큰 쇠망치로 바로 앞을 내려친다. 땅이 양쪽으로 갈라지며 길을 따라 퍼져, 적을 뒤로 밀어내고 넘어뜨린다',cd:28,need:u=>nearN(u,rng(u))>=2},
+ 1:{f:'quake',n:'지진',d:'큰 쇠망치로 앞길을 내려친다. 땅이 양쪽으로 갈라지며 길을 따라 퍼져, 적을 뒤로 밀어내고 넘어뜨린다',cd:28,need:u=>nearN(u,rng(u))>=2},
  2:{f:'roar',n:'포효',d:'범위 내 여러 적을 밀치고 15% - 50% 확률로 기절시킨다.'/* 졸개 50%·강한 적 35%·보스 15% (RO_ST) */,cd:26,need:u=>nearN(u,rng(u)*1.25)>=2},
  3:{f:'tornado',n:'회오리',d:'적이 몰린 길 위에 회오리가 5초 동안 서서 왔다 갔다 떠돈다. 둘레 졸개를 빨아들여 붙잡고, 도는 동안 계속 피해를 주며 바람 표식을 쌓는다. 사라질 때 사방으로 내던지며 남은 표식을 돌풍으로 터뜨리고, 땅에 떨어진 적은 두 번 더 아파한다. 보스는 느려지기만 한다',cd:22,need:u=>nearN(u,rng(u))>=3},
  5:{f:'cobra',n:'그림자 뱀',d:'체력이 가장 많은 적 발밑에서 그림자 뱀이 솟아 온몸을 휘감는다. 7초 동안 느리게 하면서 꽉꽉 조이고, 그 적이 쓰러지면 다음 적으로 옮겨 간다',cd:24,need:u=>!!cobAim(u.x,u.y,rng(u)*1.5)},
