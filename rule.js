@@ -291,21 +291,24 @@ function ratStep(dt){mkStep(dt);for(const u of S.units)if(u.t==8&&u.mkn>0&&(u.mk
 function bounce(u){/* 쥐 섬광 베기: 자리에서 사거리 안 적에게 빛처럼 튀어 가 베고 바로 자리로 돌아온다. 이걸 아주 빠르게 일곱 번 (적이 적으면 돌아가며 또 벤다) */const R2=rng(u)*1.5,C=B.es.filter(e=>!e.dead&&e.d>=PR(e).on*KU-10&&Math.hypot(e.x-u.x,e.y-u.y)<=R2).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,BN);if(!C.length)return;const L=[];for(let k=0;k<BN;k++)L.push(C[k%C.length]);
  u.hold=99;u.chain={L,i:0,t:0,seg:BSEG,hd:0,ht:[],a:power(u)/TY[u.t].cd*UL[0].k*2.5*stat(u.t).p*.5,P:L.map(e=>[e.x,e.y])};FX.on('bounce',u)}
 function bounceStep(dt){for(const u of S.units){const c=u.chain;if(!c)continue;const n=c.L.length;c.L.forEach((e,k)=>{if(!e.dead)c.P[k]=[e.x,e.y]});c.t+=dt;for(;;){/* 가는 길 반쯤(적에 닿는 순간)에 벤다 */if(!c.hd&&c.t>=c.seg*.5&&c.i<n){const e=c.L[c.i];if(!e.dead)strike(e,c.a,0);c.ht[c.i]=c.t;c.hd=1;FX.on('bhit',{x:c.P[c.i][0],y:c.P[c.i][1]},u)}if(c.t<c.seg)break;c.t-=c.seg;c.i++;c.hd=0;if(c.i>=n){u.chain=null;u.hold=0;FX.on('bend',u);break}}}}
-const MOM={v:.06,n:10,t:2.4}/* 원숭이 기본 능력: 한 대마다 공격 속도 +6%, 열 번까지, 이만큼 못 때리면 풀림 */,FLR={n:44,gap:.027,fl:.07,a:1.8,z:.6}/* 연타: 주먹 수 / 간격 / 자세 잡는 시간 / 주먹 나는 시간 / 주먹 모두의 힘 / 마지막 한 방 */;
-/* 원숭이 스킬은 모두: 점프해서 적 앞에 착지(MKJ.in) → 준비 자세(MKJ.po) → 스킬(C.hit에 맞고 C.end까지) → 점프해서 자리로(MKJ.bk) */
-const MKJ={in:.36,po:.34,bk:.32},MKP=.7,UCT={hit:.1,end:.7,a:1.4,T:1.5,n:2,r:30}/* 어퍼컷: 힘 / 적이 하늘에 있는 시간 / 같이 날아가는 옆 적 수·거리 */,VTC={hit:.2,end:.6,a:2.6,s:1.2,bs:.5}/* 급소타격 */,FKC={hit:.14,end:.44}/* 밀어차기(옛 이단 옆차기) */,CLC={hit:.05,end:.6}/* 분신술 */,FLC={hit:.05,end:0};
+const MOM={v:.06,n:10,t:2.4}/* 원숭이 기본 능력: 한 대마다 공격 속도 +6%, 열 번까지, 이만큼 못 때리면 풀림 */,FLR={n:44,gap:.027,fl:.07,mv:.18/* 다음 적으로 옮겨 가는 시간 */,a:1.8,z:.6}/* 연타: 주먹 수 / 간격 / 자세 잡는 시간 / 주먹 나는 시간 / 주먹 모두의 힘 / 마지막 한 방 */;
+/* 원숭이 스킬은 모두: 자리에서 준비 자세(MKJ.rd) → 점프해서 적 앞에 착지(MKJ.in) → 준비 자세(MKJ.po) → 스킬(C.hit에 맞고 C.end까지) → 점프해서 자리로(MKJ.bk) */
+const MKJ={rd:.3/* 자리에서 준비 자세 */,in:.36,po:.2,bk:.32},MKP=.56,UCT={hit:.1,end:.7,a:1.4,T:1.5,n:2,r:30}/* 어퍼컷: 힘 / 적이 하늘에 있는 시간 / 같이 날아가는 옆 적 수·거리 */,VTC={hit:.2,end:.6,a:2.6,s:1.2,bs:.5}/* 급소타격 */,FKC={hit:.14,end:.44}/* 밀어차기(옛 이단 옆차기) */,CLC={hit:.05,end:.6}/* 분신술 */,FLC={hit:.05,end:0};
 const mkTot=C=>MKP+C.end+MKJ.bk;
-function mkGo(u,e,k,C,st){if(!e||u.jp)return 0;const f=e.x<u.x?-1:1;u.jp={k,t:0,e,f,x0:u.x,y0:u.y,x:u.x,y:u.y,h:0,g:(k=='f'?48:22)*KU,tx:e.x-f*(k=='f'?48:22)*KU,ty:e.y+1,C:{...C}};if(st)Object.assign(u.jp,{st:1,t:MKJ.in,ld:1,tx:u.x,ty:u.y});u.f=f;u.hold=mkTot(C)+.05;u.an=u.ad=.01;if(!st){mkHold(e,MKP+C.hit+.1);FX.on('mkgo',u,{k})}return 1}
+function mkGo(u,e,k,C,st){if(!e||u.jp)return 0;const f=e.x<u.x?-1:1;u.jp={k,t:-MKJ.rd,e,f,x0:u.x,y0:u.y,x:u.x,y:u.y,h:0,g:(k=='f'?48:22)*KU,tx:e.x-f*(k=='f'?48:22)*KU,ty:e.y+1,C:{...C}};if(st)Object.assign(u.jp,{st:1,ld:1,tx:u.x,ty:u.y});u.f=f;u.hold=MKJ.rd+mkTot(C)+.05;u.an=u.ad=.01;FX.on('mkrd',u);return 1}
 const mkHold=(e,t)=>{stunE(e,t);e.mkh=Math.max(e.mkh||0,t)}/* 원숭이가 뛰어드는 동안 과녁은 제자리 (어지러운 별은 안 보임) */;
 const upper=u=>mkGo(u,frontOf(u,rng(u)*1.6),'u',UCT),vital=u=>mkGo(u,strongOf(u,rng(u)*2),'v',VTC),flurry=u=>mkGo(u,ultAim(u)||frontOf(u,rng(u)*1.6),'f',FLC),clones=u=>mkGo(u,frontOf(u,rng(u)*1.6),'c',CLC,1)/* 분신술만 제자리에서 */,flykick=u=>mkGo(u,frontOf(u,rng(u)*1.7),'k',FKC);
 function skyThrow(e){/* 하늘 높이 날아가 사라졌다가 길 시작점(보스는 조금 뒤)에 쿵 떨어진다 */const b=e.k=='b'&&!e.mini,on=PR(e).on*KU,d1=b?Math.max(on+16,e.d-(LR(e)-on)*.25):on+16/* 길 시작점, 눈에 보이는 곳 */;twSet(e,Math.min(e.d,d1),e.x,e.y,UCT.T,0);e.tw.sky=1;e.kb=0;e.kf=0}
-function mkStep(dt){for(const e of B.es)if(e.mkh>0)e.mkh-=dt;for(const u of S.units){const j=u.jp;if(!j)continue;j.t+=dt;const C=j.C;let e=j.e,a=j.t-MKP;
+function mkStep(dt){for(const e of B.es)if(e.mkh>0)e.mkh-=dt;for(const u of S.units){const j=u.jp;if(!j)continue;j.t+=dt;const C=j.C;let e=j.e;
+  if(!j.tk){if(j.t<0){u.hold=mkTot(C)-j.t+.05;continue}/* 준비 자세가 끝나고 뛰어오르는 순간 */j.tk=1;if(j.st)j.t=MKJ.in;else{if(e.dead||e.tw||!onP(e)){e=frontOf(u,rng(u)*1.7);if(!e){u.jp=null;u.hold=0;continue}j.e=e;j.f=u.f=e.x<u.x?-1:1}mkHold(e,MKP+C.hit+.1);FX.on('mkgo',u,{k:j.k})}}
+  let a=j.t-MKP;
   if(!j.st&&!j.hit&&a<C.hit&&!e.dead&&!e.tw){j.tx=e.x-j.f*j.g;j.ty=e.y+1}
   if(j.t<MKJ.in){const v=j.t/MKJ.in,q=v*v*(3-2*v);j.x=j.x0+(j.tx-j.x0)*q;j.y=j.y0+(j.ty-j.y0)*q;j.h=Math.sin(Math.PI*v)*52}
   else{if(!j.ld){j.ld=1;FX.on('mkland',u,{x:j.tx,y:j.ty})}
-   if(!j.bk){if(!j.hit){j.x=j.tx;j.y=j.ty}j.h=0}
+   if(!j.bk&&!j.fl){if(!j.hit){j.x=j.tx;j.y=j.ty}j.h=0}
    if(a>=0&&!j.go){j.go=1;if(!j.st&&(e.dead||e.tw)){/* 뛰어든 사이 과녁이 사라졌으면 가까운 적으로, 없으면 돌아간다 */const n=foes(j.x,j.y,80*KU)[0];if(n){j.e=e=n;j.f=n.x<j.x?-1:1;mkHold(n,C.hit+.1)}else{j.t=MKP+C.end;a=C.end;j.hit=1}}
-    if(!j.hit){if(j.k=='f')C.end=flurGo(u,j);if(j.k=='c')cloneGo(u)}}
+    if(!j.hit&&j.k=='c')cloneGo(u)}
+   if(j.k=='f'&&j.go&&!j.bk&&!(j.hit&&!j.fl)){j.hit=1;flurStep(u,j,dt,a)}
    if(!j.hit&&a>=C.hit){j.hit=1;if(!e.dead&&!e.tw){const A=dA(u)*(C.a||0);
      if(j.k=='u'){const L=[e,...foes(e.x,e.y,UCT.r*KU).filter(x=>x!=e&&x.k!='b').slice(0,Math.round(UCT.n*ulSz(u.t)))];FX.on('uphit',e,{f:j.f});L.forEach((x,i)=>{strike(x,i?A*.5:A,8,u);if(!x.dead&&!x.tw)skyThrow(x)})}
      else if(j.k=='v'){FX.on('vthit',e,{f:j.f});strike(e,A,8,u);if(!e.dead){stunE(e,e.k=='b'&&!e.mini?C.bs:C.s);e.sq=.35}}
@@ -313,10 +316,15 @@ function mkStep(dt){for(const e of B.es)if(e.mkh>0)e.mkh-=dt;for(const u of S.un
    if(a>=C.end){if(!j.bk){j.bk=1;j.x1=j.x;j.y1=j.y;FX.on('mkback',u)}const v=Math.min(1,(a-C.end)/MKJ.bk),q=v*v*(3-2*v);j.x=j.x1+(j.x0-j.x1)*q;j.y=j.y1+(j.y0-j.y1)*q;j.h=Math.sin(Math.PI*v)*44}}
   if(j.k=='c'&&j.go&&B.cl&&B.cl.some(c=>c.u==u))C.end=Math.max(C.end,j.t-MKP+.05)/* 분신이 다 사라질 때까지 준비 자세 유지 */;
   const te=j.st?MKP+C.end:mkTot(C);u.hold=Math.max(0,te-j.t+.05);if(j.t>=te){u.jp=null;u.f=j.f}}}
-function flurGo(u,j){/* 연타: 주먹을 마구 날린다. 과녁이 쓰러지면 다음 적. 마지막은 센 스트레이트. 걸리는 시간을 돌려준다 */let e=j.e;const N=FLR.n,A=dA(u),tot=N*FLR.gap;FX.on('flur',u,{m:tot+.55,n:N});
- const aim=()=>{if(!e||e.dead||!onP(e))e=foes(j.x,j.y,lr(rng(u)*1.2)).sort((a,b)=>Math.hypot(a.x-j.x,a.y-j.y)-Math.hypot(b.x-j.x,b.y-j.y))[0];if(e)j.f=e.x<j.x?-1:1;return e};
- for(let i=0;i<N;i++)later(i*FLR.gap,()=>{const t=aim();FX.on('fpun',u,{e:t,i});if(t)later(FLR.fl,()=>{if(t.dead)return;strike(t,A*FLR.a/N,8,u);if(t.dead)return;mkHold(t,.1);t.sq=.1;FX.on('fhit',t,{i})})});
- later(tot+.14,()=>{const t=aim();FX.on('fpun',u,{e:t,i:N,z:1});if(t)later(.05,()=>{if(t.dead)return;FX.on('ffin',t,{f:j.f});strike(t,A*FLR.z,8,u);if(t.dead)return;t.kb=(t.kb||0)+(t.k=='b'?2:14)*KU;t.sq=.3})});return tot+.5}
+function flurStep(u,j,dt,a){/* 연타: 주먹을 마구 날린다. 과녁이 쓰러지면 다음 적 앞으로 폴짝 옮겨 가 이어서 때린다. 마지막은 센 스트레이트 */
+ const F=j.fl||(j.fl={e:j.e,i:0,ac:0,mv:0,w:0}),C=j.C,A=dA(u),N=FLR.n,ok=e=>e&&!e.dead&&onP(e);if(F.done)return;C.end=a+.1;
+ if(!F.on){F.on=1;FX.on('flur',u,{n:N})}
+ if(!ok(F.e)){const n=foes(j.x,j.y,lr(rng(u)*1.6)).sort((p,q)=>Math.hypot(p.x-j.x,p.y-j.y)-Math.hypot(q.x-j.x,q.y-j.y))[0];if(!n){F.done=1;C.end=a+.12;return}
+  F.e=n;const f=n.x<j.x?-1:1,x1=n.x-f*j.g,y1=n.y+1;j.f=f;if(Math.hypot(x1-j.x,y1-j.y)>8*KU){F.mv=FLR.mv;F.x0=j.x;F.y0=j.y;F.x1=x1;F.y1=y1;FX.on('mkback',u)}mkHold(n,FLR.mv+.12)}
+ if(F.mv>0){F.mv-=dt;const v=1-Math.max(0,F.mv)/FLR.mv,q=v*v*(3-2*v);j.x=F.x0+(F.x1-F.x0)*q;j.y=F.y0+(F.y1-F.y0)*q;j.h=Math.sin(Math.PI*v)*14;j.hop=F.mv>0;return}
+ j.h=0;j.hop=0;const e=F.e;mkHold(e,.1);
+ if(F.i<N){F.ac+=dt;while(F.ac>=FLR.gap&&F.i<N){F.ac-=FLR.gap;const i=F.i++;FX.on('fpun',u,{e,i});later(FLR.fl,()=>{if(e.dead)return;strike(e,A*FLR.a/N,8,u);if(e.dead)return;e.sq=.1;FX.on('fhit',e,{i})})}return}
+ F.w+=dt;if(F.w<.16)return;F.done=1;C.end=a+.34;FX.on('fpun',u,{e,i:N,z:1});later(.05,()=>{if(e.dead)return;FX.on('ffin',e,{f:j.f});strike(e,A*FLR.z,8,u);if(e.dead)return;e.kb=(e.kb||0)+(e.k=='b'?2:14)*KU;e.sq=.3})}
 const YS={n:36,gap:.035,w:.55,fl:.15}/* 연사: 발 수 / 간격 / 시전 자세로 기 모으는 시간 / 화살 나는 시간 */;
 function yeonsa(u){/* 토끼 연사: 활을 당겨(0.3초) 한 적에게 화살 다섯 발을 0.13초 간격으로 쏜다. 과녁이 쓰러지면 다음 적. 한 발마다 바람 표식(기본) → 다섯 발이 다 맞으면 돌풍 */let e=ultAim(u)||frontOf(u,rng(u)*1.3);if(!e)return 0;const YN=YS.n+upv(3,'ys'),A=dA(u)*.42*5/YS.n/* 다섯 발 몫을 많은 화살로 나눔 (강화로 늘어난 화살은 덤) */,tot=YS.w+YN*YS.gap+.25;u.f=e.x<u.x?-1:1;u.hold=tot;u.an=u.ad=tot;FX.on('yeonsa',u,{W:YS.w,n:YN,gap:YS.gap});
  for(let i=0;i<YN;i++)later(YS.w+i*YS.gap,()=>{if(!e||e.dead||!onP(e))e=frontOf(u,rng(u)*1.4);if(!e)return;const t=e;u.f=t.x<u.x?-1:1;FX.on('yshot',u,{x:t.x,y:t.y,fl:YS.fl,i});later(YS.fl,()=>{if(t.dead)return;strike(t,A,3,u);if(t.dead){if(upv(3,'ye')&&(u.yeN||0)<5){u.yeN=(u.yeN||0)+1;u.yeC=(u.yeC||0)+1}/* 바람의 눈 */return}const yw=upv(3,'yw');t.kb=(t.kb||0)+(t.k=='b'?.4:yw?9:2.5);t.sq=.12;if(yw&&t.k!='b'&&Math.random()<.25)FX.on('wpush',t)/* 바람 연사 */})});u.yeN=0;const e0=e;later(tot,()=>{if(!B)return;if(upv(3,'ys2')&&e0){const cx=e0.x,cy=e0.y;FX.on('gust',{x:cx,y:cy,k:'n'});for(const x of foes(cx,cy,60*KU)){hurt(x,dA(u)*.6);if(x.k!='b')x.kb=(x.kb||0)+40}}/* 폭풍 연사 */if(u.yeC){u.uc=Math.max(0,(u.uc||0)-u.yeC);u.yeC=0}/* 바람의 눈 */});return 1}
