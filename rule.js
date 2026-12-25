@@ -616,7 +616,7 @@ function snkStep(dt){
   if(w.t<=0){FX.on('cobout',w);w.po=.05}}}
 const ULF={swamp,coil,ptrap,cobra,axeb,axes,chainp,iwall,dstorm,smokeb,shade,frenzy,killer,wguard,wtrap,yeonsa,pierce,shower,thbless,thunder,thund,chainl,thcloud,ldragon,cheonroe,pageom,swdance,whirl,mangeom,cheon,ogeom,skDrain,skHunt,gcut,xcut,pit,gallop,tornado,flykick,rally,gale,moon,glare,taunt,qi,dawn,bless,curse,mark,bounce,quake,roar,rain,storm,plague,iai,clones,swing,fireRoad,snipe,leap,rush};
 /* 뱀 시전: 먼저 멈춰 서서 독 연기를 피우고(SNG초), 그다음 칼을 휘둘러 스킬이 나간다. 그새 적이 사라졌으면 쿨을 돌려준다 */
-const SNG=.6;for(const[f,c]of[['swamp','g'],['plague','p'],['coil','g'],['ptrap','y'],['cobra','d']]){const fn=ULF[f];ULF[f]=u=>{if(u.t!=5)return fn(u);if(u.sng>0||!B.es.some(onP)||f=='cobra'&&B.cob)return 0;const B0=B;u.sng=1;u.hold=SNG+.1;FX.on('sngather',u,c);later(SNG,()=>{u.sng=0;if(B!==B0||!u.on)return;if(!fn(u)){if(f=='cobra')u.bc=Math.min(u.bc||0,1);else u.uc=Math.min(u.uc||0,1)}});return 1}}
+const SNG=.6;for(const[f,c]of[['swamp','g'],['plague','d'],['coil','g'],['ptrap','g'],['cobra','d']]){const fn=ULF[f];ULF[f]=u=>{if(u.t!=5)return fn(u);if(u.sng>0||!B.es.some(onP)||f=='cobra'&&B.cob)return 0;const B0=B;u.sng=1;u.hold=SNG+.1;FX.on('sngather',u,c);later(SNG,()=>{u.sng=0;if(B!==B0||!u.on)return;if(!fn(u)){if(f=='cobra')u.bc=Math.min(u.bc||0,1);else u.uc=Math.min(u.uc||0,1)}});return 1}}
 
 /* ───── 스킬 두루마리: 스킬마다 정해진 두루마리를 주워서 배우고, 겹치면 레벨이 오른다 (지금은 호랑이만) ─────
    base: 처음부터 가진 기본 스킬. pool: 스테이지 번호 % 3 마다 떨어지는 두루마리 둘. SKLV: 레벨이 오르는 장 수 (1·3·6·10장). 레벨마다 재사용 -10% */
