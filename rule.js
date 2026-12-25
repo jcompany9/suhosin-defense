@@ -476,12 +476,12 @@ function stormStep(dt){if(!B.storm||!B.storm.length)return;for(const s of B.stor
 function fireRoad(u){const Q=P();let e0=null,m=1e9;for(const e of B.es){if(e.dead||e.inv>0)continue;const d=Math.hypot(e.x-u.ux,e.y-u.uy);if(d<m){m=d;e0=e}}const d=e0?e0.d:0,d0=Math.max(0,d-FIRE_B),d1=d+FIRE_F,pts=[];for(let q=d0;q<=d1;q+=7){const p=at(Q,q);pts.push([p[0],p[1]])}
  const f={d0,d1,dc:d,ic:Math.round((d-d0)/7),sp:.035,t:FIRE_T,m:FIRE_T,a:power(u)/TY[u.t].cd*2.4*2.5*stat(u.t).p*.16,tk:0,pts};(B.fire||(B.fire=[])).push(f);FX.on('fireroad',f)}
 // 소 지진: 내리찍은 자리에서 길을 따라 앞뒤로 금이 달려간다. 지나가며 치고, 끝에 여진이 한 번 더
-const QK_KB=55,QK_KF=28,QK_B=190/* 한쪽으로 뻗는 길이 */,QK_MX=320/* 노린 적까지는 여기까지 더 뻗는다 */,QK_SP=.042,QK_T=3,QK_AF=2.05;
+const QK_KB=55/* 양쪽으로 미는 거리 */,QK_B=190/* 한쪽으로 뻗는 길이 */,QK_MX=320/* 노린 적까지는 여기까지 더 뻗는다 */,QK_SP=.042,QK_T=3,QK_AF=2.05;
 function quakeGo(u,o){/* 친 자리(소 앞)에서 두 갈래로 갈라져, 가까운 길에 닿으면 길 앞뒤로 달려간다 */const e=o.e,rt=e&&!e.dead?PR(e):P(),z=ulSz(u.t),d=nearD(rt,o.x,o.y),q0=at(rt,d),gp=Math.max(12,Math.min(90,Math.hypot(q0[0]-o.x,q0[1]-o.y)))*KU/* 길까지 거리만큼 벌어지며 닿는다 */,rch=QK_B*z*KU,ed=e&&!e.dead?e.d-d:0,LN=LR(e||{})||1e9;
  const d0=Math.max(0,d-Math.max(rch,Math.min(QK_MX*KU,-ed+20))),d1=Math.min(LN,d+Math.max(rch,Math.min(QK_MX*KU,ed+20))),arm=s=>{const A=[],D=s<0?d-d0:d1-d,g=Math.min(gp,D),p=at(rt,d+s*g),L=Math.hypot(p[0]-o.x,p[1]-o.y),n=Math.max(1,Math.round(L/7));for(let i=1;i<=n;i++)A.push([o.x+(p[0]-o.x)*i/n,o.y+(p[1]-o.y)*i/n]);for(let q=g+7;q<=D;q+=7){const t=at(rt,d+s*q);A.push([t[0],t[1]])}return A},bk=arm(-1),pts=[...bk.reverse(),[o.x,o.y],...arm(1)];
  const f={d0,d1,dc:d,ic:bk.length,sp:QK_SP,t:0,m:QK_T,af:0,a0:QK_AF,hit:new Set(),a:power(u)/TY[u.t].cd*UL[1].k*2.5*stat(u.t).p,pts};(B.qk||(B.qk=[])).push(f);FX.on('quake',f)}
 function quakeStep(dt){if(!B.qk||!B.qk.length)return;for(const f of B.qk){f.t+=dt;const lit=f.t/f.sp*7;
- for(const e of B.es){if(e.dead||f.hit.has(e)||e.d<f.d0||e.d>f.d1||Math.abs(e.d-f.dc)>lit)continue;f.hit.add(e);strike(e,f.a*.55,1);e.sq=.35;stunE(e,e.k=='b'?.4:1.1);/* 솟구친 땅에 떠올랐다 넘어지고, 뒤에 있던 적은 뒤로 밀린다 */const b=e.k=='b';e.up=b?.25:.45;if(e.d<f.dc)e.kb=(e.kb||0)+(b?10:QK_KB);else e.kb=(e.kb||0)+(b?4:14)}
+ for(const e of B.es){if(e.dead||f.hit.has(e)||e.d<f.d0||e.d>f.d1||Math.abs(e.d-f.dc)>lit)continue;f.hit.add(e);strike(e,f.a*.55,1);e.sq=.35;stunE(e,e.k=='b'?.4:1.1);/* 솟구친 땅에 떠올랐다 넘어지고, 뒤에 있던 적은 뒤로 밀린다 */const b=e.k=='b';e.up=b?.25:.45;/* 갈라지는 방향대로 민다: 친 자리보다 뒤에 있으면 뒤로, 앞에 있으면 앞(수호물 쪽)으로. 수호물에 바로 닿게는 안 민다 */const w=b?10:QK_KB;if(e.d<f.dc)e.kb=(e.kb||0)+w;else if(!e.atS)e.kf=Math.max(e.kf||0,Math.max(0,Math.min(w*pushF(e),LR(e)-90*KU-e.d)))}
  if(!f.af&&f.t>=QK_AF){f.af=1;for(const e of B.es)if(!e.dead&&e.d>=f.d0&&e.d<=f.d1){strike(e,f.a*.35,1);e.sq=.3}FX.on('quake2',f)}}
  B.qk=B.qk.filter(f=>f.t<f.m)}
 // 원숭이 여의봉 난무: 커진 여의봉으로 왼쪽→오른쪽, 오른쪽→왼쪽 두 번 쓸고, 하늘 기둥으로 마무리
@@ -509,7 +509,7 @@ const inCross=(u,e,R)=>Math.abs(e.y-u.y)<FK_BAND&&Math.abs(e.x-u.x)<=R;
 /* 밀치기는 모두 긴 쿨 스킬: 필살기와 따로 돌고, 조건이 맞을 때만 저절로 나간다 (물리 계열 = 밀치기 담당) */
 const nearN=(u,R)=>{let n=0;for(const e of B.es)if(!e.dead&&e.d>=PR(e).on*KU-10&&Math.hypot(e.x-u.x,e.y-u.y)<=R)n+=e.k=='b'?3:e.k=='s'?2:1;return n};
 const BIGS={
- 1:{f:'quake',n:'지진',d:'큰 쇠망치로 앞길을 내려친다. 땅이 양쪽으로 갈라지며 길을 따라 퍼져, 적을 뒤로 밀어내고 넘어뜨린다',cd:28,need:u=>nearN(u,rng(u))>=2},
+ 1:{f:'quake',n:'지진',d:'큰 쇠망치로 앞길을 내려친다. 땅이 양쪽으로 갈라지며 길을 따라 퍼져, 적을 양쪽으로 밀어내고 넘어뜨린다',cd:28,need:u=>nearN(u,rng(u))>=2},
  2:{f:'roar',n:'포효',d:'범위 내 여러 적을 밀치고 15% - 50% 확률로 기절시킨다.'/* 졸개 50%·강한 적 35%·보스 15% (RO_ST) */,cd:26,need:u=>nearN(u,rng(u)*1.25)>=2},
  3:{f:'tornado',n:'회오리',d:'적이 몰린 길 위에 회오리가 5초 동안 서서 왔다 갔다 떠돈다. 둘레 졸개를 빨아들여 붙잡고, 도는 동안 계속 피해를 주며 바람 표식을 쌓는다. 사라질 때 사방으로 내던지며 남은 표식을 돌풍으로 터뜨리고, 땅에 떨어진 적은 두 번 더 아파한다. 보스는 느려지기만 한다',cd:22,need:u=>nearN(u,rng(u))>=3},
  5:{f:'cobra',n:'그림자 뱀',d:'체력이 가장 많은 적 발밑에서 그림자 뱀이 솟아 온몸을 휘감는다. 7초 동안 느리게 하면서 꽉꽉 조이고, 그 적이 쓰러지면 다음 적으로 옮겨 간다',cd:24,need:u=>!!cobAim(u.x,u.y,rng(u)*1.5)},
