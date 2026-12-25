@@ -335,10 +335,16 @@ function leap(u){const pts=lpPts(u);u.hold=LP_N*(LP_UP+LP_STAY)+LP_BACK;u.leap={
 function leapStep(dt){for(const u of S.units){const l=u.leap;if(!l)continue;l.t+=dt;const H=LP_UP+LP_STAY;
  while(l.n<LP_N&&l.t>=l.n*H+LP_UP){const p=l.P[l.n+1],big=l.n==LP_N-1,R2=LP_R*(big?1.25:1);for(const e of B.es){if(e.dead)continue;const d=Math.hypot(e.x-p[0],e.y-p[1]);if(d<R2+EN[e.k].r*.5){strike(e,l.a*(big?1.5:1)*(d<R2*.5?1.3:1),11);e.kb=(e.kb||0)+(e.k=='b'?12:Math.round((big?75:50)*(1-d/(R2*1.6))));e.sq=.3;e.ice=Math.max(e.ice||0,.4);e.ik=.2}}l.n++;FX.on('leapland',{tx:p[0],ty:p[1],big,n:l.n},u)}
  if(l.t>=LP_N*H+LP_BACK){u.leap=null;FX.on('leapend',u)}}}
-function rush(u){const len=LENS(S.stage),Q=P(),p=at(Q,len);u.hold=99;u.rush={d:len,v:RUSH_V,pz:0,x:p[0],y:p[1],f:-1,hit:new Set(),a:power(u)/TY[u.t].cd*UL[11].k*2.5*stat(u.t).p*.55};FX.on('rush',u)}
-function rushStep(dt){const Q=P();for(const u of S.units){const r=u.rush;if(!r)continue;r.ph=((r.ph||0)+dt/RUSH_STEP)%1;const land=r.ph<r.pp;r.pp=r.ph;if(land)FX.on('stomp',u);if(r.pz>0){r.pz-=dt;continue}const d0=r.d;r.d-=r.v*dt*(r.ph<.62?1.55:.12);const p=at(Q,Math.max(0,r.d)),dx=p[0]-r.x;if(Math.abs(dx)>.2)r.f=dx<0?-1:1;r.x=p[0];r.y=p[1];
- for(const e of B.es){if(e.dead||r.hit.has(e))continue;if(e.d<=d0+18&&e.d>=r.d-18){r.hit.add(e);strike(e,r.a,11);e.kb=(e.kb||0)+(e.k=='b'?18:RUSH_KB);e.sq=.25;r.pz=.1;e.ice=Math.max(e.ice||0,.6);e.ik=.15;FX.on('rushhit',e,u)}}
- if(r.d<=0){u.rush=null;u.hold=0;FX.on('rushend',u)}}}
+const RUSH_D=240/* 한 번에 달리는 거리 (6칸) */,RUSH_J=.45/* 뛰어 들어가고 나오는 시간 */,RUSH_L=.18/* 내려찍고 달리기까지 */;
+function rush(u){/* 멧돼지 돌진: 대지 강타 자세로 길에 뛰어내려, 정해진 거리만 거꾸로 달린 뒤 뛰어서 돌아온다. 적이 가장 많이 걸리는 자리를 고른다 */const L=B.es.filter(e=>!e.dead&&e.d>=PR(e).on*KU-10);let bst=null,bn=-1;
+ for(const e of L){const st=e.d+30+EN[e.k].v*(RUSH_J+RUSH_L)*(PR(e).SPD||1);let n=0;for(const o of L)if((o.rt||0)==(e.rt||0)&&o.d<=e.d+18&&o.d>=st-RUSH_D)n+=o.k=='b'?3:1;if(n>bn||n==bn&&e.d>bst.d){bn=n;bst=e}}
+ const Rt=PR(bst),d=bst?Math.min(LR(bst)-ST_GAP*KU,bst.d+30+EN[bst.k].v*(RUSH_J+RUSH_L)*(Rt.SPD||1)):LR(null)-ST_GAP*KU,p=at(Rt,d),e0=Math.max(0,d-RUSH_D);u.hold=99;
+ u.rush={in:0,jv:0,R:Rt,rt:bst&&bst.rt||0,d,end:e0,v:RUSH_V,pz:0,x:u.x,y:u.y,ax:u.x,ay:u.y,bx:p[0],by:p[1],f:p[0]>=u.x?1:-1,hit:new Set(),a:power(u)/TY[u.t].cd*UL[11].k*2.5*stat(u.t).p*.55};FX.on('rush',u)}
+function rushStep(dt){for(const u of S.units){const r=u.rush;if(!r)continue;
+ if(r.in!=null||r.out!=null){/* 뛰어 들어가기·돌아오기 */const o=r.out!=null,t=o?(r.out+=dt):(r.in+=dt),v=Math.min(1,t/RUSH_J);r.jv=v;r.x=r.ax+(r.bx-r.ax)*v;r.y=r.ay+(r.by-r.ay)*v;if(v>=1){if(o){u.rush=null;u.hold=0;FX.on('rushend',u);continue}if(!r.ld){r.ld=1;FX.on('rushland',u)}if(t>=RUSH_J+RUSH_L){r.in=null;const q=at(r.R,Math.max(0,r.d-6));r.f=q[0]<r.x-.1?-1:q[0]>r.x+.1?1:r.f}}continue}
+ r.ph=((r.ph||0)+dt/RUSH_STEP)%1;const land=r.ph<r.pp;r.pp=r.ph;if(land)FX.on('stomp',u);if(r.pz>0){r.pz-=dt;continue}const d0=r.d;r.d-=r.v*dt*(r.ph<.62?1.55:.12);const p=at(r.R,Math.max(0,r.d)),dx=p[0]-r.x;if(Math.abs(dx)>.2)r.f=dx<0?-1:1;r.x=p[0];r.y=p[1];
+ for(const e of B.es){if(e.dead||r.hit.has(e)||(e.rt||0)!=r.rt&&Math.hypot(e.x-r.x,e.y-r.y)>40)continue;if(e.d<=d0+18&&e.d>=r.d-18){r.hit.add(e);strike(e,r.a,11);e.kb=(e.kb||0)+(e.k=='b'?18:RUSH_KB);e.sq=.25;r.pz=.1;e.ice=Math.max(e.ice||0,.6);e.ik=.15;FX.on('rushhit',e,u)}}
+ if(r.d<=r.end){/* 정해진 거리를 다 달렸으면 뛰어서 제자리로 */r.out=0;r.jv=0;r.ax=r.x;r.ay=r.y;r.bx=u.x;r.by=u.y;r.f=u.x>=r.x?1:-1;FX.on('rushout',u)}}}
 function storm(u){/* 용 벼락: 천뢰처럼 1.5초 준비(하늘 어두워짐·천천히 떠오름·여의주에 기 모음·터짐) 뒤에 3초 동안 벼락 */const n=Math.round(STORM_T/STORM_GAP),W=1.5;u.hold=W+STORM_T;u.an=0;FX.on('crup',u,{W,L:STORM_T,blue:1})/* 벼락은 파란 기 */;later(W,()=>{FX.on('crburst',u,{blue:1});(B.storm||(B.storm=[])).push({u,t:STORM_T,tk:0,a:power(u)/TY[u.t].cd*UL[4].k*2.5*stat(u.t).p*1.5/n});FX.on('storm',u)})}
 function gswStep(dt){/* 땅에 박힌 검(난검 작은 검·천검 큰 검): 시간이 지나면 사라짐 */if(!B.gsw)return;for(const g of B.gsw)g.t-=dt;B.gsw=B.gsw.filter(g=>g.t>0)}
 function gswPop(g,A){/* 파검: 땅에 박힌 검이 깨지며 터짐. 작은 검은 둘레 작게, 천검 큰 검은 넓고 세게. 길 막기도 끝난다 */if(!(g.t>0))return;g.t=0;g.ref.gone=1;if(g.zr){g.zr.t=0;for(const e of g.zr.fz||[])if(!e.dead&&e.frz>.05){e.frz=.05;e.stn=Math.min(e.stn,.05)}}const R=(g.big?52:20)*KU,D=A*(g.big?9:1.6);FX.on('gspop',null,{x:g.x,y:g.y,big:g.big});for(const e of foes(g.x,g.y,R)){strike(e,D,7,g.u);if(!e.dead&&e.k!='b'&&g.big){e.kb=(e.kb||0)+12*KU;e.sq=.3}}}
@@ -484,7 +490,7 @@ const ULV=[
  [{f:'clones',n:'분신술',d:'분신 여섯이 적을 두들긴다'},{f:'gen',n:'하늘 기둥',d:'산만 한 여의봉이 내리꽂힌다'}],
  [{f:'fireRoad',n:'용암',d:'길에 용암을 뿜는다'},{f:'gen',n:'불부채',d:'불바람이 휩쓴다'},{f:'dawn',n:'새벽 울음',d:'모든 아군 공격 속도 +35% (6초)'}],
  [{f:'snipe',n:'저격',d:'가장 센 적을 저격한다'},{f:'gen',n:'난사',d:'한곳에 총알을 퍼붓는다'},{f:'mark',n:'약점 포착',d:'가장 센 적이 받는 피해 +80% (8초)'}],
- [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'길 끝부터 거꾸로 달리며 밀친다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 돼지 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 8초 동안 적이 지나가지 못하고 돼지를 때린다. 돼지 체력이 다하면 일찍 돌아간다 (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
+ [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'적이 몰린 길로 뛰어내려 여섯 칸을 거꾸로 달리며 들이받아 밀친 뒤 제자리로 돌아온다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 돼지 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 8초 동안 적이 지나가지 못하고 돼지를 때린다. 돼지 체력이 다하면 일찍 돌아간다 (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
 // 버프와 저주 필살기
 function qi(u){const R=rng(u)*1.6*ulSz(u.t),L=placed().filter(a=>Math.hypot(a.x-u.x,a.y-u.y)<R);for(const a of L){a.ba=8;a.bav=.3}u.hold=.5;FX.on('buff',u,{L,c:'#ffd070',n:'공격 UP'})}
 function dawn(u){const L=placed();for(const a of L){a.bs=6;a.bsv=.35}u.hold=.5;FX.on('buff',u,{L,c:'#ff9a50',n:'속도 UP',cry:1})}
