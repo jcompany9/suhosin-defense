@@ -1191,3 +1191,4 @@ T  나무   R  바위   S  산신령
 - 소 돌기 그림 `5_w` 지금 쓰는 판 = `python3 art/ox_spin2.py`: 어깨에서 일자로 뻗은 두 팔·자루·가로 망치를 그려 붙임(HAND/HEAD = 팔·망치 길이, SY = 팔 높이). 앞 판은 art/ox_spin.py. 돌린 뒤 art/pack.py
 - 소 돌기 팔: 그려 넣은 막대 팔 대신 사용자 그림의 쭉 뻗은 팔(ox_spin_src s·sw)을 떼어 붙임(ARM/FORE/DIAG), 앞·뒤는 ox_spin_src3 원래 팔 그대로
 - 소 망치 돌리기: 도는 동안 길을 따라 앞뒤로 떠돌고(HSP.wk), 몸이 망치 반대로 쏠리며 흔들림, 끝에 멈칫(HSP.wd) 후 크게 한 바퀴(HSP.fin·fr·fz·fp, FX oxbig/oxbighit, 그리기 big)
+- 소 망치 돌리기: 마지막 큰 바퀴 뺌. 4.9초 돌며 빨라졌다(HSP.up) 끝 1.4초(HSP.dn) 동안 천천히 멈춤
