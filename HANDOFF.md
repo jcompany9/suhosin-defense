@@ -1243,3 +1243,4 @@ T  나무   R  바위   S  산신령
 - **그림 묶음 사고 고침**: 12/24 쥐 그림 때 `art/pack.py`로 묶음을 다시 만들면서 ① 양(마검사) 그림이 옛 지팡이 양으로 덮였고 ② 맹수용 빨간 호랑이 판(hub/atlas_tred.png)이 옛 칸 자리 그대로라 맹수 때 그림이 깨졌음
   - 양: 커밋 7e9a0ff에서 꺼내 art/frames에 넣음(art/sheep_restore.py). 빨간 호랑이: 원본 art/frames_red, 이제 pack.py가 빨간 판도 늘 같이 만듦
   - 그림을 바꿀 땐 sp_atlas.png를 직접 고치지 말고 꼭 art/frames에 넣고 pack.py. 양 프로필(hub/pf/7.png)은 아직 옛 양 → 새 그림 필요
+- 소 지진: 망치를 소 바로 앞(HMQ.fw 44, dn 7칸)에 내려침. `quakeGo(u,o)`가 그 자리에서 두 갈래로 갈라져 가까운 길에 닿은 뒤 길 앞뒤로 퍼짐. 한쪽 길이 QK_B 190, 노린 적까지는 QK_MX 320까지 더 뻗음

@@ -379,8 +379,8 @@ function cleaveGo(u,o){const e=o.e,rt=PR(e);let ds=e.tw?nearD(rt,o.x,o.y):e.d;fo
  const f={rt,ds,d1,L0,x0:u.x+u.f*14*KU,y0:u.y+3,qx:q[0],qy:q[1],t:0,m:(L0+ds-d1)/CLV.sp+CLV.t,a:dA(u)*CLV.a,hit:new Set(),tk:0,pts,u};(B.clv||(B.clv=[])).push(f);FX.on('cleave',u,f)}
 function clvStep(dt){for(const e of B.es)if(e.clv>0)e.clv-=dt;if(!B.clv)return;for(const f of B.clv){f.t+=dt;f.tk-=dt;const front=f.ds-(f.t*CLV.sp-f.L0)/* 지금 갈라진 끝 */,tk=f.tk<=0;if(tk)f.tk=.5;for(const e of[...B.es]){if(e.dead||e.tw||e.inv>0||PR(e)!==f.rt||e.d>f.ds+8||e.d<f.d1-6||e.d<front)continue;const bs=e.k=='b'&&!e.mini;if(!f.hit.has(e)&&f.t<(f.L0+f.ds-f.d1)/CLV.sp+.15){f.hit.add(e);strike(e,f.a,1,f.u);if(e.dead)continue;e.up=bs?.2:.45;stunE(e,bs?.2:.55);e.sq=.3;FX.on('clvhit',e);continue}
    e.clv=.2;if(!(e.stn>0)){const k=bs?.75:CLV.sl;e.ik=e.ice>.2&&e.ik<k&&e.ik>0?e.ik:k;e.ice=Math.max(e.ice||0,.15)}if(tk)strike(e,f.a*CLV.tk,1,f.u)}}B.clv=B.clv.filter(f=>f.t<f.m);if(!B.clv.length)B.clv=null}
-const HMQ={hit:1.05,end:1.55,r:48,a:.7}/* 지진: 큰 쇠망치 한 방 */,MOL={h:[.62,1.12,1.74]/* 내려치는 때 */,dl:[.34,.34,.46]/* 망치가 나타나 내려치기까지 */,a:[.8,.8,1.5],end:2.1,t:3,bt:1.4/* 박혀 있는 시간 (보스) */,pop:.66/* 튀어 오르는 시간 */,pa:.5};
-function quake(u){/* 지진: 큰 쇠망치를 불러내 한 방에 내려친다. 그 자리에서 땅이 뒤집혀 길을 따라 퍼진다 */const e=oxSpot(u,2.4)||foes(u.x,u.y,1e9).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(!e)return 0;u.ox={k:'q',t:0,e,x:e.x,y:e.y,m:HMQ.end};u.f=e.x<u.x?-1:1;u.hold=HMQ.end+.05;u.an=u.ad=.01;FX.on('oxup',u,{k:'q'});return 1}
+const HMQ={fw:44,dn:7/* 소 앞 몇 칸을 치나 */,hit:1.05,end:1.55,r:48,a:.7}/* 지진: 큰 쇠망치 한 방 */,MOL={h:[.62,1.12,1.74]/* 내려치는 때 */,dl:[.34,.34,.46]/* 망치가 나타나 내려치기까지 */,a:[.8,.8,1.5],end:2.1,t:3,bt:1.4/* 박혀 있는 시간 (보스) */,pop:.66/* 튀어 오르는 시간 */,pa:.5};
+function quake(u){/* 지진: 큰 쇠망치를 불러내 소 바로 앞을 내려친다. 거기서 땅이 양쪽으로 갈라져 길을 따라 퍼진다 */const e=oxSpot(u,2.4)||foes(u.x,u.y,1e9).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(!e)return 0;u.f=e.x<u.x?-1:1;u.ox={k:'q',t:0,e,x:u.x+u.f*HMQ.fw*KU,y:u.y+HMQ.dn*KU,m:HMQ.end};u.hold=HMQ.end+.05;u.an=u.ad=.01;FX.on('oxup',u,{k:'q'});return 1}
 const moleAim=u=>strongOf(u,rng(u)*2.4);
 function mole(u){/* 두더지 잡기: 체력이 가장 많은 적 하나를 망치로 세 번 내려쳐, 칠 때마다 한 단씩 땅에 박는다. 한동안 박혀 있다가 튀어 오른다 */const e=moleAim(u);if(!e)return 0;u.ox={k:'m',t:0,n:0,w:0,e,x:e.x,y:e.y,m:MOL.end};u.f=e.x<u.x?-1:1;u.hold=MOL.end+.05;u.an=u.ad=.01;mkHold(e,MOL.h[0]+.1);FX.on('oxup',u,{k:'m'});return 1}
 function moleStep(u,o){const ok=e=>!e.dead&&!e.tw;
@@ -401,9 +401,9 @@ function oxStep(dt){for(const u of S.units)if(u.fg>0&&(u.fg-=dt)<=0){u.fg=0;FX.o
   if(o.k=='c'){if(!o.hit&&o.t>=CLV.hit){o.hit=1;cleaveGo(u,o)}if(o.t>=o.m)u.ox=null;continue}
   if(o.k=='f'){forgeStep(u,o);if(o.t>=o.m)u.ox=null;continue}
   if(o.k=='m'){moleStep(u,o);if(o.t>=o.m)u.ox=null;continue}
-  if(o.k!='w'){const C=o.k=='s'?HMS:o.k=='q'?HMQ:HMG,lk=C.hit-(o.k=='s'?.36:.3);if(o.t<lk&&!e.dead&&!e.tw){o.x=e.x;o.y=e.y}/* 떨어지기 시작할 때 자리가 정해진다 */
+  if(o.k!='w'){const C=o.k=='s'?HMS:o.k=='q'?HMQ:HMG,lk=C.hit-(o.k=='s'?.36:.3);if(o.k!='q'&&o.t<lk&&!e.dead&&!e.tw){o.x=e.x;o.y=e.y}/* 떨어지기 시작할 때 자리가 정해진다 */
     if(t0<lk&&o.t>=lk)FX.on('hamgo',u,{k:o.k,x:o.x,y:o.y});
-    if(!o.hit&&o.t>=C.hit){o.hit=1;const A=dA(u)*C.a,L=foes(o.x,o.y,C.r*KU*ulSz(1));FX.on('hamhit',{x:o.x,y:o.y,t:1,f:u.f},{k:o.k,n:L.length});for(const x of L){const bs=x.k=='b'&&!x.mini;strike(x,A,1,u);if(o.k=='g')oxHon(x,bs?3:.5);if(x.dead||o.k=='q')continue;if(o.k=='s'){const w=bs?HMS.bt:HMS.t;x.flt=x.fltM=w;stunE(x,w)}else{stunE(x,bs?.2:.5);x.sq=.4}}if(o.k=='q'){u.ux=o.x;u.uy=o.y;quakeGo(u)}}
+    if(!o.hit&&o.t>=C.hit){o.hit=1;const A=dA(u)*C.a,L=foes(o.x,o.y,C.r*KU*ulSz(1));FX.on('hamhit',{x:o.x,y:o.y,t:1,f:u.f},{k:o.k,n:L.length});for(const x of L){const bs=x.k=='b'&&!x.mini;strike(x,A,1,u);if(o.k=='g')oxHon(x,bs?3:.5);if(x.dead||o.k=='q')continue;if(o.k=='s'){const w=bs?HMS.bt:HMS.t;x.flt=x.fltM=w;stunE(x,w)}else{stunE(x,bs?.2:.5);x.sq=.4}}if(o.k=='q')quakeGo(u,o)}
     if(o.t>=o.m)u.ox=null;continue}
   const t=o.t-HSP.rd;if(t<0)continue;if(t<HSP.in){if(!e.dead&&!e.tw){o.tx=e.x;o.ty=e.y}const v=t/HSP.in,q=v*v*(3-2*v);o.x=o.x0+(o.tx-o.x0)*q;o.y=o.y0+(o.ty-o.y0)*q;o.h=Math.sin(Math.PI*v)*56;continue}
   const a=t-HSP.in;if(!o.ld){o.ld=1;o.h=0;o.x=o.tx;o.y=o.ty;o.rt=PR(e);o.d0=e.tw?nearD(o.rt,o.x,o.y):e.d;FX.on('oxland',u,{x:o.x,y:o.y})}
@@ -474,9 +474,10 @@ function stormStep(dt){if(!B.storm||!B.storm.length)return;for(const s of B.stor
 function fireRoad(u){const Q=P();let e0=null,m=1e9;for(const e of B.es){if(e.dead||e.inv>0)continue;const d=Math.hypot(e.x-u.ux,e.y-u.uy);if(d<m){m=d;e0=e}}const d=e0?e0.d:0,d0=Math.max(0,d-FIRE_B),d1=d+FIRE_F,pts=[];for(let q=d0;q<=d1;q+=7){const p=at(Q,q);pts.push([p[0],p[1]])}
  const f={d0,d1,dc:d,ic:Math.round((d-d0)/7),sp:.035,t:FIRE_T,m:FIRE_T,a:power(u)/TY[u.t].cd*2.4*2.5*stat(u.t).p*.16,tk:0,pts};(B.fire||(B.fire=[])).push(f);FX.on('fireroad',f)}
 // 소 지진: 내리찍은 자리에서 길을 따라 앞뒤로 금이 달려간다. 지나가며 치고, 끝에 여진이 한 번 더
-const QK_KB=55,QK_KF=28,QK_B=150,QK_F=230,QK_SP=.042,QK_T=3,QK_AF=2.05;
-function quakeGo(u){const Q=P();let e0=null,m=1e9;for(const e of B.es){if(e.dead||e.inv>0)continue;const d=Math.hypot(e.x-u.ux,e.y-u.uy);if(d<m){m=d;e0=e}}if(!e0)return;const z=ulSz(u.t),d=e0.d,d0=Math.max(0,d-QK_B*z),d1=d+QK_F*z,pts=[];for(let q=d0;q<=d1;q+=7){const p=at(Q,q);pts.push([p[0],p[1]])}
- const f={d0,d1,dc:d,ic:Math.round((d-d0)/7),sp:QK_SP,t:0,m:QK_T,af:0,a0:QK_AF,hit:new Set(),a:power(u)/TY[u.t].cd*UL[1].k*2.5*stat(u.t).p,pts};(B.qk||(B.qk=[])).push(f);FX.on('quake',f)}
+const QK_KB=55,QK_KF=28,QK_B=190/* 한쪽으로 뻗는 길이 */,QK_MX=320/* 노린 적까지는 여기까지 더 뻗는다 */,QK_SP=.042,QK_T=3,QK_AF=2.05;
+function quakeGo(u,o){/* 친 자리(소 앞)에서 두 갈래로 갈라져, 가까운 길에 닿으면 길 앞뒤로 달려간다 */const e=o.e,rt=e&&!e.dead?PR(e):P(),z=ulSz(u.t),d=nearD(rt,o.x,o.y),q0=at(rt,d),gp=Math.max(12,Math.min(90,Math.hypot(q0[0]-o.x,q0[1]-o.y)))*KU/* 길까지 거리만큼 벌어지며 닿는다 */,rch=QK_B*z*KU,ed=e&&!e.dead?e.d-d:0,LN=LR(e||{})||1e9;
+ const d0=Math.max(0,d-Math.max(rch,Math.min(QK_MX*KU,-ed+20))),d1=Math.min(LN,d+Math.max(rch,Math.min(QK_MX*KU,ed+20))),arm=s=>{const A=[],D=s<0?d-d0:d1-d,g=Math.min(gp,D),p=at(rt,d+s*g),L=Math.hypot(p[0]-o.x,p[1]-o.y),n=Math.max(1,Math.round(L/7));for(let i=1;i<=n;i++)A.push([o.x+(p[0]-o.x)*i/n,o.y+(p[1]-o.y)*i/n]);for(let q=g+7;q<=D;q+=7){const t=at(rt,d+s*q);A.push([t[0],t[1]])}return A},bk=arm(-1),pts=[...bk.reverse(),[o.x,o.y],...arm(1)];
+ const f={d0,d1,dc:d,ic:bk.length,sp:QK_SP,t:0,m:QK_T,af:0,a0:QK_AF,hit:new Set(),a:power(u)/TY[u.t].cd*UL[1].k*2.5*stat(u.t).p,pts};(B.qk||(B.qk=[])).push(f);FX.on('quake',f)}
 function quakeStep(dt){if(!B.qk||!B.qk.length)return;for(const f of B.qk){f.t+=dt;const lit=f.t/f.sp*7;
  for(const e of B.es){if(e.dead||f.hit.has(e)||e.d<f.d0||e.d>f.d1||Math.abs(e.d-f.dc)>lit)continue;f.hit.add(e);strike(e,f.a*.55,1);e.sq=.35;stunE(e,e.k=='b'?.4:1.1);/* 솟구친 땅에 떠올랐다 넘어지고, 뒤에 있던 적은 뒤로 밀린다 */const b=e.k=='b';e.up=b?.25:.45;if(e.d<f.dc)e.kb=(e.kb||0)+(b?10:QK_KB);else e.kb=(e.kb||0)+(b?4:14)}
  if(!f.af&&f.t>=QK_AF){f.af=1;for(const e of B.es)if(!e.dead&&e.d>=f.d0&&e.d<=f.d1){strike(e,f.a*.35,1);e.sq=.3}FX.on('quake2',f)}}
@@ -506,7 +507,7 @@ const inCross=(u,e,R)=>Math.abs(e.y-u.y)<FK_BAND&&Math.abs(e.x-u.x)<=R;
 /* 밀치기는 모두 긴 쿨 스킬: 필살기와 따로 돌고, 조건이 맞을 때만 저절로 나간다 (물리 계열 = 밀치기 담당) */
 const nearN=(u,R)=>{let n=0;for(const e of B.es)if(!e.dead&&e.d>=PR(e).on*KU-10&&Math.hypot(e.x-u.x,e.y-u.y)<=R)n+=e.k=='b'?3:e.k=='s'?2:1;return n};
 const BIGS={
- 1:{f:'quake',n:'지진',d:'큰 쇠망치를 불러내 한 방에 내려친다. 땅이 뒤집히며 길을 따라 퍼져, 적을 뒤로 밀어내고 넘어뜨린다',cd:28,need:u=>nearN(u,rng(u))>=2},
+ 1:{f:'quake',n:'지진',d:'큰 쇠망치로 바로 앞을 내려친다. 땅이 양쪽으로 갈라지며 길을 따라 퍼져, 적을 뒤로 밀어내고 넘어뜨린다',cd:28,need:u=>nearN(u,rng(u))>=2},
  2:{f:'roar',n:'포효',d:'범위 내 여러 적을 밀치고 15% - 50% 확률로 기절시킨다.'/* 졸개 50%·강한 적 35%·보스 15% (RO_ST) */,cd:26,need:u=>nearN(u,rng(u)*1.25)>=2},
  3:{f:'tornado',n:'회오리',d:'적이 몰린 길 위에 회오리가 5초 동안 서서 왔다 갔다 떠돈다. 둘레 졸개를 빨아들여 붙잡고, 도는 동안 계속 피해를 주며 바람 표식을 쌓는다. 사라질 때 사방으로 내던지며 남은 표식을 돌풍으로 터뜨리고, 땅에 떨어진 적은 두 번 더 아파한다. 보스는 느려지기만 한다',cd:22,need:u=>nearN(u,rng(u))>=3},
  5:{f:'cobra',n:'그림자 뱀',d:'체력이 가장 많은 적 발밑에서 그림자 뱀이 솟아 온몸을 휘감는다. 7초 동안 느리게 하면서 꽉꽉 조이고, 그 적이 쓰러지면 다음 적으로 옮겨 간다',cd:24,need:u=>!!cobAim(u.x,u.y,rng(u)*1.5)},
