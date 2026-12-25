@@ -1215,3 +1215,5 @@ T  나무   R  바위   S  산신령
   - 봉황 그림 hub/phoenix.png(104×92 여섯 칸) ← art/phoenix.py
 - **봉황 바꿈**(위 '길 훑기'는 없앰): 사용자 그림(art/phoenix_src.gif → hub/phoenix.png 106×92 아홉 칸). 적이 몰린 곳 위에 2×2 도트가 서서히 모여 나타남(PHA 미리 만든 12단계) → 고개 젖힘 → 불 뿜기(5번 맞음) → 도트로 흩어짐. 시간은 CKB(in/ch/fr/fd/out). 그림 46줄 위는 요괴 앞, 아래(불바다)는 요괴 뒤에 그림(phxDraw low)
 - 봉황 다시: 땅에서 PHH=58칸 띄워 하늘에서 퍼덕임(art/phoenix_fly_src.gif → hub/phoenix.png 116×92 아홉 칸), 불줄기는 `breath`가 부리(PHB)에서 땅까지 직접 그림, 불바다는 앞 그림에서 뗀 hub/phx_pool.png(요괴 뒤). 자르는 건 art/phoenix_cut.py
+- 봉황 불줄기(`breath`)를 사용자 그림의 불처럼: 매끈한 나팔 모양, 빨간 테두리+노란 몸통+하얀 심. 불바다 둘레 작은 불꽃 고리는 뺌
+- 화상 표시: 몸 둘레 불꽃(burnS) 대신 출혈처럼 불색 도트가 올라옴(겹친 수마다 4·7·10개). e.burn>0이면 모두 표시

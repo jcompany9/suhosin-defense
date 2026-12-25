@@ -8,6 +8,6 @@ for k,i in enumerate((4,5,6)):
     im.seek(i);f=im.convert('RGBA')
     for y in range(132):
         for x in range(132):
-            if y<68 or(y<88 and 43<x<89):f.putpixel((x,y),(0,0,0,0))   # 몸통·꼬리 빼고 불바다만
+            if y<(68 if i==4 else 77) or(y<88 and 43<x<89):f.putpixel((x,y),(0,0,0,0))   # 몸통·꼬리 빼고 불바다만
     s.paste(f.crop((12,68,118,114)),(k*106,0))
 s.save('hub/phx_pool.png')
