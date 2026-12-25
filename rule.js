@@ -261,7 +261,7 @@ function fzPick(u,not,o){o=o||u;const R=rng(u)*1.6;let b=null,m=-1;for(const e o
 function frenzy(u){/* 난도 베기: 센 적 하나(보스·체력 많은 적)의 왼쪽 ↔ 오른쪽을 빛처럼 오가며 열 번 벤다 */const b=fzPick(u);if(!b)return;u.hold=99;u.fz={e:b,i:0,t:0,n:10,seg:.075,a:RATA(u)*.4,P:[b.x,b.y]};FX.on('bounce',u)}
 function killer(u){/* 살수 (호랑이 맹수처럼): 7초 동안 쥐가 살수가 된다. 공격 속도 +60%, 치명타 +40%, 상처가 깊어진다 */u.kill=7;FX.on('killer',u)}
 /* ───── 돼지 필살기: 쌍도끼 찍기 · 쇠사슬 · 철벽 ───── */
-const PIGA=u=>power(u)/TY[u.t].cd*UL[11].k*2.5*stat(u.t).p/* 돼지 필살기 한 방 기준 */,IWD=80/* 철벽: 수호물에서 이만큼 앞 (2칸) */,IW_T=8,IWB=.3/* 철벽에 튕기는 시간 */,RG_CD=12/* 분노: 이만큼 지나면 */,RG_T=6/* 이만큼 분노 */,TH_W=.2/* 던지는 자세로 뒤로 빼는 시간 */;let RGON=0/* 돼지가 지금 분노했나 */;
+const PIGA=u=>power(u)/TY[u.t].cd*UL[11].k*2.5*stat(u.t).p/* 돼지 필살기 한 방 기준 */,IWD=80/* 철벽: 수호물에서 이만큼 앞 (2칸) */,IW_T=8,IW_RG=.5/* 분노일 때 철벽 체력 더하기 */,IWB=.3/* 철벽에 튕기는 시간 */,RG_CD=12/* 분노: 이만큼 지나면 */,RG_T=6/* 이만큼 분노 */,TH_W=.2/* 던지는 자세로 뒤로 빼는 시간 */;let RGON=0/* 돼지가 지금 분노했나 */;
 function axes(u){/* 쌍도끼 찍기: 앞쪽 적을 두 번 내려찍기 (두 번째는 더 아프고 밀침) */const R=rng(u)*1.1,a=PIGA(u),L=()=>B.es.filter(e=>!e.dead&&onP(e)&&Math.hypot(e.x-u.x,e.y-u.y)<R+EN[e.k].r*.5);if(!L().length)return;u.hold=.9;u.f=u.ux<u.x?-1:1;
  for(const e of L())strike(e,a*.6,11,u);FX.on('axes',u,{n:1});later(.38,()=>{for(const e of L()){strike(e,a*.95,11,u);e.kb=(e.kb||0)+(e.k=='b'?8:34)}FX.on('axes',u,{n:2})})}
 function chainp(u){/* 쇠사슬: 사거리 안 적 최대 5마리를 돼지와 가장 가까운 길 위로 끌어온다 */const R=rng(u)*1.4,C=B.es.filter(e=>!e.dead&&!e.tw&&onP(e)&&Math.hypot(e.x-u.x,e.y-u.y)<=R).sort((a,b)=>(b.k=='b')-(a.k=='b')||Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,5);if(!C.length)return;u.hold=.6+TH_W;u.f=C[0].x<u.x?-1:1;
@@ -278,7 +278,7 @@ function rageOn(u,t){/* 돼지 분노 시작 (이미 분노 중이면 시간만 
 function pigStep(dt){axeStep(dt);
  RGON=0;for(const u of S.units){if(u.t!=11||!u.on)continue;/* 패시브 분노: 일정 시간마다 저절로 */if(u.rg>0){u.rg-=dt;u.bs=.2;u.bsv=.4;RGON=1}else{u.rg=0;if(u.rgc==null)u.rgc=5;if((u.rgc-=dt)<=0)rageOn(u,RG_T)}}
  if(B.chs){for(const c of B.chs)c.t+=dt;B.chs=B.chs.filter(c=>c.t<c.m);if(!B.chs.length)B.chs=null}
- const w=B.iw;if(w){const e0=w.m-w.t,r0=w.t;w.t-=dt;const el=w.m-w.t;if(e0<w.g&&el>=w.g)FX.on('iwin',w.u);w.up=el>=w.g+w.j&&w.t>w.b+w.s/* 길에 서 있는 동안만 막는다 */;/* 철벽 중엔 공격하지 않고 막기만 한다 */
+ const w=B.iw;if(w){const e0=w.m-w.t,r0=w.t;w.t-=dt;if(w.u.rg>0&&!w.rb&&w.hp>0){/* 분노: 체력 +50% (버티는 도중 분노해도 그만큼 채워지고, 분노가 끝나도 줄지 않는다) */w.rb=1;const p=Math.round(w.mx*IW_RG);w.mx+=p;w.hp+=p}const el=w.m-w.t;if(e0<w.g&&el>=w.g)FX.on('iwin',w.u);w.up=el>=w.g+w.j&&w.t>w.b+w.s/* 길에 서 있는 동안만 막는다 */;/* 철벽 중엔 공격하지 않고 막기만 한다 */
   if(w.hp<=0)w.t=Math.min(w.t,w.b+w.s-.01)/* 체력이 다하면 바로 자리로 뛰어 돌아간다 */;if(r0>w.s&&w.t<=w.s)FX.on('iwout',w);if(w.t<=0){w.u.hold=0;B.iw=null}}}
 function ratStep(dt){for(const u of S.units)if(u.kill>0){u.kill-=dt;u.bs=.2;u.bsv=Math.max(u.bsv||0,.6);if(u.kill<=0)u.kill=0}
 
@@ -490,7 +490,7 @@ const ULV=[
  [{f:'clones',n:'분신술',d:'분신 여섯이 적을 두들긴다'},{f:'gen',n:'하늘 기둥',d:'산만 한 여의봉이 내리꽂힌다'}],
  [{f:'fireRoad',n:'용암',d:'길에 용암을 뿜는다'},{f:'gen',n:'불부채',d:'불바람이 휩쓴다'},{f:'dawn',n:'새벽 울음',d:'모든 아군 공격 속도 +35% (6초)'}],
  [{f:'snipe',n:'저격',d:'가장 센 적을 저격한다'},{f:'gen',n:'난사',d:'한곳에 총알을 퍼붓는다'},{f:'mark',n:'약점 포착',d:'가장 센 적이 받는 피해 +80% (8초)'}],
- [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'적이 몰린 길로 뛰어내려 여섯 칸을 거꾸로 달리며 들이받아 밀친 뒤 제자리로 돌아온다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 돼지 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 8초 동안 적이 지나가지 못하고 돼지를 때린다. 돼지 체력이 다하면 일찍 돌아간다 (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
+ [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'적이 몰린 길로 뛰어내려 여섯 칸을 거꾸로 달리며 들이받아 밀친 뒤 제자리로 돌아온다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 돼지 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 8초 동안 적이 지나가지 못하고 돼지를 때린다. 돼지 체력이 다하면 일찍 돌아간다. 분노하면 체력 +50% (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
 // 버프와 저주 필살기
 function qi(u){const R=rng(u)*1.6*ulSz(u.t),L=placed().filter(a=>Math.hypot(a.x-u.x,a.y-u.y)<R);for(const a of L){a.ba=8;a.bav=.3}u.hold=.5;FX.on('buff',u,{L,c:'#ffd070',n:'공격 UP'})}
 function dawn(u){const L=placed();for(const a of L){a.bs=6;a.bsv=.35}u.hold=.5;FX.on('buff',u,{L,c:'#ff9a50',n:'속도 UP',cry:1})}
