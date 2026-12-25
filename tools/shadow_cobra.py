@@ -1,4 +1,4 @@
-# 그림자 뱀 머리 (옆모습 코브라) 도트 만들기 → hub/shcobra.png  (3칸: 노려봄, 입 벌림, 내리꽂아 묾)  한 칸 80×80, 목 아래 끝 = (44,70)
+# 그림자 뱀 머리 (옆모습 코브라) 도트 만들기 → hub/shcobra.png  (2칸: 노려봄, 입 벌림)  한 칸 80×80, 목 아래 끝 = (44,70)
 import math,random,numpy as np
 from PIL import Image,ImageDraw
 W=80;BX,BY=44,70
@@ -44,7 +44,7 @@ def frame(op,ang,seed,BX=BX):
         for xx in range((yy//3%2)*2,W,4):
             if (A[yy,xx]==body).all() and rnd.random()<.75:A[yy,xx]=hx(C['mid'])
     return Image.fromarray(A)
-S=Image.new('RGBA',(W*3,W))
-for i,(o,a) in enumerate(((0,0),(1,0),(1,-62))):S.paste(frame(o,a,i+3,(44,44,76)[i]),(i*W,0))
+S=Image.new('RGBA',(W*2,W))
+for i,(o,a) in enumerate(((0,0),(1,0))):S.paste(frame(o,a,i+3,(44,44,76)[i]),(i*W,0))
 S.save('hub/shcobra.png')
 v=Image.new('RGB',(W*3,W),'#4a7a48');v.paste(S,(0,0),S);v.resize((W*3*7,W*7),0).save('/tmp/z.png')
