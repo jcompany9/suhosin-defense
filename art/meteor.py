@@ -1,42 +1,38 @@
-"""메테오 바위 그림(hub/meteor.png 48×48): 울퉁불퉁한 바위 + 달아오른 금 + 구덩이. 왼쪽 아래로 떨어지므로 그쪽이 가장 뜨겁다"""
+"""메테오: 떨어지는 그림(meteor_fall_src.gif) → hub/meteor.png 72×72 아홉 칸 / 깨지는 그림(meteor_hit_src.gif) → hub/meteor_hit.png 100×92 여덟 칸(1~8번).
+   깨지는 그림 뒤쪽에 남는 빨간 동그라미는 지우고 연기와 조각만 남긴다. 크기는 그대로"""
 from PIL import Image
-import math,random
-random.seed(5);S=48;c=(24,24);im=Image.new('RGBA',(S,S))
-A=[random.uniform(-1.6,1.6) for _ in range(12)]
-def rad(an):
-    k=an/(2*math.pi)*12;i=int(k)%12;f=k-int(k);return 19+A[i]*(1-f)+A[(i+1)%12]*f
-def inside(x,y):
-    dx,dy=x-c[0],y-c[1];return math.hypot(dx,dy)<=rad(math.atan2(dy,dx)%(2*math.pi))
-R=[(44,28,34),(70,44,46),(100,64,58),(134,90,72),(172,122,92)];H=[(255,250,214),(255,214,96),(255,146,44),(226,74,24),(140,30,20)]
-pits=[(30,15,5),(19,13,3),(35,26,4),(24,25,4),(28,35,3),(14,22,3)]
-for y in range(S):
-    for x in range(S):
-        if not inside(x,y):continue
-        dx,dy=x-c[0],y-c[1];l=(dx-dy)/27                       # 오른쪽 위가 밝음
-        v=2+l*1.5;q=R[max(0,min(4,int(round(v))))]
-        for px,py,r in pits:
-            d=math.hypot(x-px,y-py)
-            if d<=r:q=R[0] if (x-px)-(y-py)>0 else R[1]
-            elif d<=r+1.1 and (x-px)-(y-py)<0:q=R[4]
-        h=(-dx+dy)/27                                            # 앞쪽(왼쪽 아래) 열기
-        e=rad(math.atan2(dy,dx)%(2*math.pi))-math.hypot(dx,dy)
-        g=h*7-e*.9
-        if g>4.6:q=H[0]
-        elif g>3.2:q=H[1]
-        elif g>1.7:q=H[2]
-        elif g>.3:q=H[3]
-        im.putpixel((x,y),q+(255,))
-# 달아오른 금
-for sx,sy,a,n in((10,32,-.75,24),(18,40,-1.1,22),(8,22,-.25,16),(25,28,-.2,11)):
-    x,y=sx,sy
-    for i in range(n):
-        a+=random.uniform(-.5,.5);x+=math.cos(a);y+=math.sin(a);X,Y=int(x),int(y)
-        if inside(X,Y):
-            im.putpixel((X,Y),(H[1] if i<n*.35 else H[2] if i<n*.7 else H[3])+(255,))
-            if inside(X,Y+1) and i<n*.5:im.putpixel((X,Y+1),H[3]+(255,))
-o=im.copy()
-for y in range(S):
-    for x in range(S):
-        if im.getpixel((x,y))[3]==0 and any(0<=x+a<S and 0<=y+b<S and im.getpixel((x+a,y+b))[3] for a,b in((1,0),(-1,0),(0,1),(0,-1))):
-            o.putpixel((x,y),((120,24,16) if (y-24)-(x-24)>6 else (12,8,12))+(255,))
-o.crop(o.getbbox()).save('hub/meteor.png');print(o.getbbox())
+import math
+im=Image.open('art/meteor_fall_src.gif');s=Image.new('RGBA',(72*9,72))
+for i in range(9):im.seek(i);s.paste(im.convert('RGBA'),(i*72,0))
+s.save('hub/meteor.png')
+im=Image.open('art/meteor_hit_src.gif');s=Image.new('RGBA',(100*8,92))
+for k in range(1,9):
+    im.seek(k);f=im.convert('RGBA')
+    if k>=4:
+        cx,cy=47.5,82.5
+        for y in range(128):
+            for x in range(128):
+                r,g,b,a=f.getpixel((x,y))
+                if not a:continue
+                d=math.hypot(x-cx,y-cy);fire=r>150 and r-b>70 and r-g>28          # 불색
+                # 동그라미 테두리: 불색이고 원 둘레 근처. 5번부터는 원 위쪽 왕관 불꽃도 지운다
+                if fire and (d<19 if k==4 else d<27) and not(k==4 and y<70):f.putpixel((x,y),(0,0,0,0))
+                elif k>=5 and d<18.5 and r>90 and r-g>50 and r-b>50:f.putpixel((x,y),(0,0,0,0))
+    if k==4:                                                     # 남은 노란 점선 테두리
+        for y in range(128):
+            for x in range(128):
+                r,g,b,a=f.getpixel((x,y))
+                if a and r>180 and g>120 and 10.5<math.hypot(x-cx,y-cy)<20.5:f.putpixel((x,y),(0,0,0,0))
+    if k>=5:                                                     # 불꽃을 지워 너덜해진 연기 밑동을 같은 색 둥근 연기로 메움
+        for y in range(58,95):
+            for x in range(20,84):
+                if math.hypot(x-cx,y-cy)<27 and f.getpixel((x,y))[3] and not(y>86):f.putpixel((x,y),(0,0,0,0))
+        for px,py,R in((52,75,7),(62,72,8),(56,66,9),(66,62,9)):
+            for y in range(128):
+                for x in range(128):
+                    d=math.hypot(x-px,y-py)
+                    if d>R+1:continue
+                    lt=(x-px)+(y-py)
+                    f.putpixel((x,y),(22,12,14,255) if d>R-.2 else (44,28,30,255) if lt>R*.75 else (86,58,54,255) if lt<-R*.85 else (68,45,43,255))
+    s.paste(f.crop((14,18,114,110)),((k-1)*100,0))
+s.save('hub/meteor_hit.png')
