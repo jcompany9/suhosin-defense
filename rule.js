@@ -344,7 +344,7 @@ function moleStep(u,o){const ok=e=>!e.dead&&!e.tw;
  if(o.n<3&&o.t>=MOL.h[o.n]){const i=o.n++,e=o.e;if(!ok(e))return;FX.on('molhit',e,{i});strike(e,dA(u)*MOL.a[i],1,u);if(e.dead)return;const b=e.k=='b'&&!e.mini,last=i==2,t=last?(b?MOL.bt:MOL.t):.9;e.burP=e.bur>0?e.burL:0;e.burL=Math.min(3,e.burP+1);e.burS=0;e.bur=t;e.burU=u;stunE(e,t+.05)}}
 function burStep(dt){for(const e of B.es){if(e.bur>0){e.bur-=dt;e.burS=(e.burS||0)+dt;if(e.tw){e.bur=0;continue}if(e.bur<=0){/* 뽕! 튀어 오른다 */e.popT=MOL.pop;stunE(e,MOL.pop+.35);e.popD=e.burL;e.burL=0;FX.on('molpop',e)}}
   if(e.popT>0){e.popT-=dt;if(e.popT<=0&&!e.tw){FX.on('tland',e);if(e.popD>=3)strike(e,dA(e.burU)*MOL.pa,1,e.burU)}}}}
-const FRG={h:[.5,.92,1.4],end:1.8,fly:.32/* 쇳불이 날아가는 시간 */,v:.5/* 공격력 +50% */,t:10/* 이만큼 유지 */};
+const FRG={h:[.62,1.2,1.88],end:2.3,fly:.32/* 쇳불이 날아가는 시간 */,v:.5/* 공격력 +50% */,t:10/* 이만큼 유지 */};
 function smith(u){/* 대장간: 모루를 세 번 두드려, 둘레에서 공격력이 가장 높은 지신의 무기를 달군다. 둘레에 없으면 자리에 있는 지신 중에서, 혼자면 자기 무기 */const all=placed().filter(a=>a!=u),L=all.filter(a=>oxNear(u,a)),pw=a=>power(a)/TY[a.t].cd/(a.fg>0?1+FRG.v:1),best=(L.length?L:all).sort((a,b)=>pw(b)-pw(a))[0]||u;
  u.ox={k:'f',t:0,n:0,a:best,m:FRG.end};u.f=best.x<u.x?-1:1;u.hold=FRG.end+.05;u.an=u.ad=.01;FX.on('oxup',u,{k:'f'});return 1}
 function forgeStep(u,o){while(o.n<3&&o.t>=FRG.h[o.n]){const i=o.n++;FX.on('anvhit',u,{i,a:o.a});if(i==2){const a=o.a;later(FRG.fly,()=>{if(!a.on)return;a.fg=FRG.t;FX.on('fgon',a)})}}}
