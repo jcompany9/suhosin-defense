@@ -384,7 +384,7 @@ function mkDraw(u){/* 원숭이 스킬: 점프 → 준비 자세 → 스킬 → 
  else if(j.k=='u'){key=W+'_u';i=a<C.hit?1:q<.05?2:q<.12?3:q<.2?4:q<.32?5:q<.44?6:7;if(q>0)oh=Math.sin(Math.PI*Math.pow(Math.min(1,q/(C.end-C.hit)),.75))*44;if(q>=0&&q<.03)wt=.5}
  else if(j.k=='v'){key=W+'_v';i=a<.07?4:a<C.hit?5:q<.22?6:q<.32?7:8;if(q>=0&&q<.03)wt=.35}
  else if(j.k=='k'){i=a<C.hit?2:q<.12?3:q<.2?4:q<.26?5:6;ox=a<C.hit?-4+a/C.hit*4:3;oh=a<C.hit?Math.sin(Math.PI*a/C.hit)*10:0;if(q>=0&&q<.03)wt=.5}
- else if(j.k=='c'){key=W+'_k';i=0;G.globalAlpha=.3+Math.sin(T*10)*.12;disc(X,Z,16,6,'#ffd870');G.globalAlpha=1}
+ else if(j.k=='c'){/* 분신술: 준비 자세 그대로 서서 */key=W+'_r';i=0;G.globalAlpha=.3+Math.sin(T*10)*.12;disc(X,Z,16,6,'#ffd870');G.globalAlpha=1}
  else if(j.k=='f'){const r=act(u);key=spk(u)+'_1';i=r[1];ox=r[2]}
  G.globalAlpha=.4;disc(X,Z,h>4?7:10,h>4?3:4,'#0a0c12');G.globalAlpha=1;put(key,i,f,X+ox*f,Z-h-oh,'#ffffff',wt);
  if(j.k=='v'&&a>=0&&a<C.hit&&!j.e.dead){/* 노리는 급소: 붉은 점이 한곳으로 조여든다 */const x=j.e.x/K,y=j.e.y/K-fo(j.e)[1]*1.1,r=Math.round(3+(1-a/C.hit)*14);px(x-1,y-1,3,3,'#ff2a2a');for(const[p,b]of[[1,0],[-1,0],[0,1],[0,-1]])px(Math.round(x+p*r)-(p?2:0),Math.round(y+b*r)-(b?2:0),p?5:1,b?5:1,'#ff4a3a')}}
