@@ -615,6 +615,9 @@ function snkStep(dt){
   if(!w.e.dead){if(w.mv>0){w.mv-=dt;const q=1-Math.max(0,w.mv)/.45;w.x=w.ox+(w.e.x-w.ox)*q;w.y=w.oy+(w.e.y-w.oy)*q}else{w.x=w.e.x;w.y=w.e.y;slowE(w.e,.25,COB.slow);w.e.coi=.12;if(w.t>.3&&(w.bt-=dt)<=0){w.bt=COB.bt;w.bT=1;strike(w.e,w.a,-1);w.e.sq=.3;FX.on('cobsq',w.e)}}}
   if(w.t<=0){FX.on('cobout',w);w.po=.05}}}
 const ULF={swamp,coil,ptrap,cobra,axeb,axes,chainp,iwall,dstorm,smokeb,shade,frenzy,killer,wguard,wtrap,yeonsa,pierce,shower,thbless,thunder,thund,chainl,thcloud,ldragon,cheonroe,pageom,swdance,whirl,mangeom,cheon,ogeom,skDrain,skHunt,gcut,xcut,pit,gallop,tornado,flykick,rally,gale,moon,glare,taunt,qi,dawn,bless,curse,mark,bounce,quake,roar,rain,storm,plague,iai,clones,swing,fireRoad,snipe,leap,rush};
+/* 뱀 시전: 먼저 독이 온몸을 휘감아 오르고(SNG초), 그다음 칼을 휘둘러 스킬이 나간다. 그새 적이 사라졌으면 쿨을 돌려준다 */
+const SNG=.45;for(const[f,c]of[['swamp','g'],['plague','p'],['coil','g'],['ptrap','y'],['cobra','d']]){const fn=ULF[f];ULF[f]=u=>{if(u.t!=5)return fn(u);if(u.sng>0||!B.es.some(onP)||f=='cobra'&&B.cob)return 0;const B0=B;u.sng=1;u.hold=SNG+.1;FX.on('sngather',u,c);later(SNG,()=>{u.sng=0;if(B!==B0||!u.on)return;if(!fn(u)){if(f=='cobra')u.bc=Math.min(u.bc||0,1);else u.uc=Math.min(u.uc||0,1)}});return 1}}
+
 /* ───── 스킬 두루마리: 스킬마다 정해진 두루마리를 주워서 배우고, 겹치면 레벨이 오른다 (지금은 호랑이만) ─────
    base: 처음부터 가진 기본 스킬. pool: 스테이지 번호 % 3 마다 떨어지는 두루마리 둘. SKLV: 레벨이 오르는 장 수 (1·3·6·10장). 레벨마다 재사용 -10% */
 /* 제작: rc[스킬]=[두루마리 조각, 출혈석]. 조각은 공용 재료(S.scr2), 출혈석(S.bst)은 피 흘리는 적을 잡을 때만 가끔 나온다 */
