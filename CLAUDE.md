@@ -26,7 +26,7 @@
 - `rule.js` 규칙 (적, 지신, 스킬, 웨이브, 저장). `plan.js` 길·자리·타일 맵 (`CHAPTERS`, `tileMap`, `setTW`)
 - `map.js` 맵 그림 그리기. `main_body.js` 화면 그리기·카메라·미니맵. `ui.js` 터치·버튼·소리
 - `head.js` / `head.html` 시작 부분과 화면 틀. `data.js` + `sp_atlas.png` 캐릭터 그림 묶음 (atlas)
-- `build.sh` 순서: head.js, map.js, sfx_part.js, main_body.js, ui.js, yard.js 를 이어 붙인 뒤 esbuild
+- `build.sh` 순서: head.js, map.js, sfx_part.js, main_body.js, ui.js, yard.js, wide.js 를 이어 붙인 뒤 esbuild
 
 ## 맵
 - 타일 하나는 설계상 300×360칸. 실제 너비 TW는 화면 비율 따라 300~370칸 (`setTW`, `Q.retile`)

@@ -1,7 +1,7 @@
 // 게임 만들기 (윈도우·맥·리눅스 모두): 소스를 합쳐 dist/index.html 한 장으로
 import {readFileSync as rd,writeFileSync as wr,mkdirSync,rmSync,existsSync,cpSync} from 'fs';
 import {build} from 'esbuild';
-const src=['head.js','map.js','sfx_part.js','main_body.js','ui.js','yard.js'].map(f=>rd(f,'utf8')).join('\n');
+const src=['head.js','map.js','sfx_part.js','main_body.js','ui.js','yard.js','wide.js'].map(f=>rd(f,'utf8')).join('\n');
 wr('main.js',src);
 await build({entryPoints:['main.js'],bundle:true,minify:true,loader:{'.png':'dataurl','.mp3':'dataurl'},outfile:'o.js',logLevel:'warning'});
 const js=rd('o.js','utf8').replace(/<\/script/g,'<\\/script');
