@@ -70,7 +70,8 @@ setInterval(ydSync,500);
 
 /* 전체 화면: 휴대폰 주소창을 없애 화면을 다 쓴다. 처음 한 번 누를 때 저절로 켜고, 마당 버튼·메뉴로 켜고 끈다 */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function fsOn(quiet){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){if(!quiet)toast('이 화면에선 전체 화면이 안 돼요',1800);return}
+const INAPP=/SuhosinApp/.test(navigator.userAgent)/* 앱은 스스로 화면을 꽉 채운다 */;if(INAPP)document.documentElement.classList.add('inapp');
+function fsOn(quiet){if(INAPP)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){if(!quiet)toast('이 화면에선 전체 화면이 안 돼요',1800);return}
   try{const p=f.call(d,{navigationUI:'hide'});p&&p.then(()=>{try{screen.orientation.lock(WD?'landscape':'portrait').catch(()=>{})}catch{}}).catch(()=>{if(!quiet)toast('이 화면에선 전체 화면이 안 돼요',1800)})}catch{if(!quiet)toast('이 화면에선 전체 화면이 안 돼요',1800)}}
 function fsToggle(){if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else fsOn()}
 let fsTried=0;addEventListener('pointerdown',e=>{if(fsTried||fsEl()||e.target.closest?.('[data-yd=fs],[data-a=fullscr]'))return;fsTried=1;if(matchMedia('(pointer:coarse)').matches)fsOn(1)},{capture:true});
