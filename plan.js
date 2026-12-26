@@ -120,10 +120,9 @@ export function tileMap(pi,spec){if(C[pi])return pi;const gy0=Math.min(...spec.m
  // 실제 너비로 옆으로 펼친다
  const k=TW/300,RW=rs.map(p=>p.map(([x,y])=>[x*k,y]));addMap(pi,RW,seats.map(([x,y,t,w])=>[x*k,y,t,w]),cols*TW,rows*TH,{spec,L0:RD.map(r=>r.LEN),G:{cols,rows,cells:spec.map(s=>[s[1],s[2]]),st:[sgx,sgy],TW,TH,deco:spec.flatMap(([n,gx,gy])=>TL[n].deco.map(([x,z,ch])=>[(x+gx*300)*k,z+gy*TH,ch]))}});return pi}
 
-/* ───── 가로 시험판 맵 (?wide): 한 화면에 다 보이는 판 하나. 512×288 (32칸짜리 타일 16×9), 길은 모서리가 둥글고 자리는 손으로 고른 열 곳 ───── */
-export const WID0=900,WW=512,WH=288;
-/* 아래 길·자리는 tools/tilemap.py 의 MAP 과 같아야 한다 (그림이 거기서 나온다). 자리 끝의 'high' = 바위 위: 사거리 +20% */
-const WPT=[[-200,192],[64,192],[64,96],[192,96],[192,256],[416,256],[416,160],[320,160],[320,96],[448,96]];
-const WSEAT=[[24,152],[24,236],[128,162],[256,60,'high'],[256,176],[308,226],[372,206],[372,134],[470,172],[470,240]];
+/* ───── 가로 맵 (?wide): 한 화면에 다 보이는 판. 길·자리·크기는 maps_wide.json 한 곳에만 적고, 그림(tools/tilemap.py)도 같은 파일을 읽는다 ───── */
+import MWIDE from './maps_wide.json' with {type:'json'};
+export const WID0=900;
 function rounded(P,r){/* 꺾이는 곳을 둥글게: 모서리마다 짧은 점 여섯 개로 휜다 */const O=[P[0]];for(let i=1;i<P.length-1;i++){const[a,b,c]=[P[i-1],P[i],P[i+1]],u=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l,(q[1]-p[1])/l]},A=u(b,a),B=u(b,c),s=[b[0]+A[0]*r,b[1]+A[1]*r],e=[b[0]+B[0]*r,b[1]+B[1]*r];for(let k=0;k<=6;k++){const t=k/6,m=1-t;O.push([m*m*s[0]+2*m*t*b[0]+t*t*e[0],m*m*s[1]+2*m*t*b[1]+t*t*e[1]])}}O.push(P[P.length-1]);return O}
-export function wideMap(){if(!C[WID0])addMap(WID0,[rounded(WPT,16)],WSEAT.map(([x,z,k])=>[x,z,k||'',0]),WW,WH,{on:124,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:WW,TH:WH}});return WID0}
+export function wideMap(st){/* 1-st 판 (만든 데까지만: 1~6) */const n=Math.max(1,Math.min(6,st)),id=WID0+n;if(!C[id]){const q=MWIDE['1-'+n],W=q.size[0]*32,H=q.size[1]*32,P=q.road.map(([x,y])=>[x*32,y*32]);P[P.length-1]=q.end;
+  addMap(id,[rounded(P,16)],q.seats.map(([x,z,k])=>[x,z,k||'',0]),W,H,{on:180,L0:q.L0?[q.L0+256]:null,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:W,TH:H}})}return id}

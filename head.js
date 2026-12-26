@@ -19,4 +19,4 @@ const cv=document.createElement('canvas');let G=cv.getContext('2d',{alpha:false}
 let T=0,shake=0,stop=0,SNAP3=1,QK=0/* 큰 지진 흔들림(칸 수): 천둥 같은 큰 한 방용, 1초에 14칸씩 잦아든다 */; // SNAP3: 공격을 세 장으로
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const FIRE=['#fff4c0','#ffc04a','#ff7a1e','#c8321c'],hx=c=>typeof c=='number'?'#'+c.toString(16).padStart(6,'0'):c;
-const WD=!!globalThis.WIDE/* 가로 시험판 (주소 뒤에 ?wide) */;let WREADY=0/* 가로 시험판: 싸움 전 자리 고르는 중 */;
+const WD=!!globalThis.WIDE/* 가로 시험판 (주소 뒤에 ?wide) */;let WREADY=0/* 가로: 싸움 전 자리 고르는 중 */;const WT6=WD&&/[?&]wide6/.test(location.search)/* 1-6 여섯 지신 시험 (?wide6) */;

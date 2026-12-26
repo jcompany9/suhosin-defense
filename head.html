@@ -529,7 +529,7 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 #tut .xt p{margin:0}#tut.tap .tb::after{content:'▼';display:inline-block;margin-left:8px;font-size:12px;color:#c8a060;animation:tutb 1s ease-in-out infinite}@keyframes tutb{50%{opacity:.35;transform:translateY(3px)}}.lkb{opacity:.55}.lkb .lki{width:18px;height:auto;image-rendering:pixelated;vertical-align:middle}#story .pv{display:block;width:200px;height:auto;margin:0 0 -6px 6px;image-rendering:auto;filter:drop-shadow(0 2px 0 #000)}#story .pv[hidden]{display:none}#story .pv.pop{animation:pvp .18s ease-out}@keyframes pvp{from{transform:translateY(8px);opacity:.4}}#story .sf[hidden]{display:none}#story .st{flex:1;min-width:0;display:block;text-align:left}#story .st b,#story .st p{display:block;text-align:left;width:auto;float:none;position:static}#story b{display:block;color:#ffd870;font-size:15px;margin-bottom:4px}#story p{margin:0;font-size:15px;line-height:1.45;min-height:3em}#story .sn{position:absolute;right:10px;bottom:4px;font-style:normal;color:#ffd870;font-size:12px;animation:snb .8s infinite}@keyframes snb{50%{opacity:.2}}
 /* ═════ 가로 시험판 ═════ */
 html.wide #w{max-width:none}
-html.wide #autob,html.wide #labb,html.wide #tst,html.wide #hgw,html.wide #hgn,html.wide #chal,html.wide #yard{display:none!important}
+html.wide #autob,html.wide #labb,html.wide #tst,html.wide #hgw,html.wide #hgn,html.wide #chal{display:none!important}
 html.wide #hud{padding:0;inset:0;display:block}
 html.wide #hud .mid{position:absolute;left:calc(66px + env(safe-area-inset-left));top:42px;min-width:0;width:150px;text-align:left;padding-bottom:6px}
 html.wide #hud .mid #stg{text-align:left;font-size:15px}
@@ -551,8 +551,8 @@ html.wide #bossbar{top:8px}
 #wpt img{width:42px;height:42px;object-fit:cover;image-rendering:pixelated;display:block;margin-top:-4px}
 #wpt s{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:#0b0605;text-decoration:none}#wpt s i{display:block;height:100%;width:0;background:#5a9ad8}#wpt .rd s i{background:#ffd070}
 #wpt .on{box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #ffd070}
-#wgo,#wre{border:0;border-image:var(--go) 12 12 14 12 fill/8px 8px 10px 8px stretch;background:none;color:#fff4dc;font:18px G11B,G11;text-shadow:1px 0 #5a1408,-1px 0 #5a1408,0 1px #5a1408,0 -1px #5a1408;padding:9px 34px 13px;image-rendering:pixelated;min-height:48px}
-#wgo{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));padding:9px 20px 13px 32px}html.wide #sheet details,html.wide #sheet [data-a=yard],html.wide #sheet [data-a=hub]{display:none}#wgo:active,#wre:active{transform:translateY(2px)}
+#wgo,#wre,#why{border:0;border-image:var(--go) 12 12 14 12 fill/8px 8px 10px 8px stretch;background:none;color:#fff4dc;font:18px G11B,G11;text-shadow:1px 0 #5a1408,-1px 0 #5a1408,0 1px #5a1408,0 -1px #5a1408;padding:9px 34px 13px;image-rendering:pixelated;min-height:48px}
+#wgo{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));padding:9px 20px 13px 32px}body.cin #wui{display:none!important}#wend p{display:flex;gap:12px;margin:0}#why[hidden]{display:none}#wre:active,#why:active,#wgo:active{transform:translateY(2px)}
 html.wide #dtab [data-v=i]{display:none!important}html.wide #ver{right:auto;left:calc(66px + env(safe-area-inset-left))}
 html.wide #pn.idle.dz #bench.ir .ib .fh{width:56px;height:56px;object-fit:cover;filter:brightness(.62) saturate(.75)}html.wide #pn.idle.dz #bench.ir .ib.on .fh{filter:none}
 #wend{position:absolute;inset:0;background:#0509089c;display:flex;align-items:center;justify-content:center;z-index:40}#wend>div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}#wend b{font:40px G11B,G11;color:#ffe08a;text-shadow:0 3px 0 #3a1a08,0 0 2px #000}#wend.no b{color:#ff9a86}#wend i{font:16px G11B,G11;font-style:normal;color:#f4e6c8}
