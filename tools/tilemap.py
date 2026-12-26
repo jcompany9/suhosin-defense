@@ -9,7 +9,7 @@ W, H, M = 16, 9, 2
 MAP = dict(
     road=[(-3, 6), (2, 6), (2, 3), (6, 3), (6, 8), (12, 8), (12, 5), (9, 5), (9, 3), (14, 3)],
     water=[(-1, -1), (-1, 2), (-1, 10)],
-    seats=[(26, 152), (26, 250), (128, 162), (240, 62), (240, 178), (288, 286), (342, 206), (342, 134), (440, 172), (440, 240)],
+    seats=[(26, 152), (26, 250), (128, 162), (240, 62), (240, 178), (288, 210), (342, 206), (342, 134), (440, 172), (440, 240)],
     end=(448, 96))
 
 
@@ -50,7 +50,7 @@ def build(m, seed=5):
         return not any(abs(a - x) < (w + c) * .36 and abs(b - y) < 20 for _, a, b, c in O)
     im.alpha_composite(S['bridge'], (-2 * T + ox, 6 * T - 27))
     im.alpha_composite(S['hill'], (240 - 48 + ox, 62 - 26))
-    for a, b in m['seats']: im.alpha_composite(S['seat'], (a - 22 + ox, b - 11))
+    # 자리는 맵에 그리지 않는다: 지신을 옮길 때만 게임이 칸으로 보여 준다
     O.append(('bigtree', 128, 284, 104))
     for _ in range(60):
         for _ in range(5): x, y = 128 + int(r.gauss(0, 30)), 268 + int(r.gauss(0, 9))
@@ -72,8 +72,10 @@ if __name__ == '__main__':
     im.save('/tmp/map_empty.png')
     st = Image.open('hub/sg_statue.png').convert('RGBA'); ex, ey = MAP['end']
     L = [(ey + 24, st, ex - 47, ey + 24 - 91)]
+    sd = Image.new('RGBA', im.size); sp = sd.load()
     for k, i in {'1_0': 3, '4_0': 7, '10_0': 2, '7_0': 6, '0_0': 1, '11_0': 4}.items():
-        f, dx, dy = J[k][0]; g = Image.open(f'art/frames/{f}' if os.path.exists(f'art/frames/{f}') else f'art/frames/{k}/0.png').convert('RGBA'); a, b = MAP['seats'][i]; L.append((b, g, round(a + dx), round(b + dy)))
+        f, dx, dy = J[k][0]; g = Image.open(f'art/frames/{f}' if os.path.exists(f'art/frames/{f}') else f'art/frames/{k}/0.png').convert('RGBA'); a, b = MAP['seats'][i]; tiles.shadow(sp, *im.size, a + ox, b, 14, 5); L.append((b, g, round(a + dx), round(b + dy)))
+    im = Image.alpha_composite(im, sd)
     for _, g, x, y in sorted(L, key=lambda q: q[0]):
         q = Image.new('RGBA', im.size); q.paste(g, (x + ox, y)); im = Image.alpha_composite(im, q)
     im.resize((im.width * 2, im.height * 2), 0).save('/tmp/map_tiles.png')
