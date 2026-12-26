@@ -246,23 +246,69 @@ def bridge():
 
 
 def hill():
-    """바위 언덕: 가로 3칸. 위는 풀, 아래는 돌벽"""
-    W, H = 96, 64; im = Image.new('RGBA', (W, H)); px = im.load(); r = random.Random(17)
-    shadow(px, W, H, 48, 53, 46, 9)
-    n = pnoise(51, 8, 96, 64); g = np.tile(grass(3), (2, 3, 1))
-    edge = lambda x: 25 + math.sqrt(max(0, 1 - ((x - 47.5) / 46) ** 2)) * 13 + (n[10, x] - .5) * 5
-    for x in range(2, 94):
-        t = 25 - math.sqrt(max(0, 1 - ((x - 47.5) / 46) ** 2)) * 21 + (n[40, x] - .5) * 4; b = edge(x)
-        for y in range(int(t), int(b)): px[x, y] = tuple(min(255, int(v * 1.22 + 6)) for v in g[y, x]) + (255,)  # 높은 곳은 햇빛을 더 받는다
-        px[x, int(t)] = GR[4] + (255,); px[x, max(int(t), int(b) - 1)] = GR[4] + (255,); px[x, max(int(t), int(b) - 2)] = GR[3] + (255,)
-        for k in range(17):  # 돌벽: 울퉁불퉁한 돌을 줄마다 어긋나게
-            y = int(b) + k; row = k // 6; sx = (x + row * 7 + (row * row * 3)) % 14
-            c = ST[0] if k % 6 == 5 or sx == 0 else ST[4] if k % 6 == 0 else ST[3] if sx < 5 else ST[2]
-            if k > 12 and c != ST[0]: c = ST[1]
-            if k < 2: c = ST[0]
-            if y < H: px[x, y] = c + (255,)
-        if r.random() < .3:
-            for k in range(r.randrange(2, 7)): px[x, int(b) + k] = GR[2 if k else 3] + (255,)
+    """큰 바위: 아래가 넓고 위가 평평하다. 밑동은 풀과 잔돌에 묻혀 땅에 박힌 느낌"""
+    W, H = 104, 72; im = Image.new('RGBA', (W, H)); px = im.load(); r = random.Random(23)
+    cx = 51.5; rag = [r.uniform(0, math.tau) for _ in range(6)]
+    wob = lambda a, k: 1 + k * (math.sin(a * 3 + rag[0]) * .5 + math.sin(a * 5 + rag[1]) * .35 + math.sin(a * 9 + rag[2]) * .25)
+    def inside(x, y, cy, rx, ry, k):
+        a = math.atan2((y - cy) / ry, (x - cx) / rx)
+        return math.hypot((x - cx) / rx, (y - cy) / ry) <= wob(a, k)
+    top = lambda x, y: inside(x, y, 21, 36, 13.5, .08)
+    # 몸통: 윗면을 아래로 내리면서 조금씩 넓힌 모양을 겹친다
+    body = {}
+    for k in range(27):
+        q = k / 26
+        for y in range(H):
+            for x in range(W):
+                if (x, y) not in body and inside(x, y, 21 + k, 36 + 7 * q ** .7, 13.5 + 1.5 * q, .08): body[x, y] = q
+    # 바위 면: 몇 개의 큰 면으로 나누고 왼쪽 면은 밝게, 오른쪽 면은 어둡게
+    F = [(3, 40, 3), (15, 50, 4), (24, 38, 3), (36, 55, 2), (45, 42, 3), (58, 54, 2), (68, 42, 2), (80, 52, 1), (90, 40, 1), (99, 48, 0), (30, 62, 1), (74, 62, 1)]
+    def facet(x, y):
+        L = sorted((math.hypot(x - a, (y - b) * .75), i) for i, (a, b, _) in enumerate(F)); return L[0][1], L[1][0] - L[0][0]
+    n = pnoise(61, 4, 104, 72); n2 = pnoise(62, 8, 104, 72)
+    for (x, y), q in body.items():
+        if top(x, y): continue
+        i, gap = facet(x + (n2[y, x] - .5) * 7, y + (n[y, x] - .5) * 5); c = F[i][2]
+        if gap < .8: c = 0
+        elif gap < 2.2 and facet(x + 2, y)[0] == i: c = min(5, c + 1)  # 면 모서리에 빛
+        elif n[y, x] > .74: c = min(5, c + 1)
+        elif n[y, x] < .20: c = max(0, c - 1)
+        if q > .86: c = max(0, c - 1)  # 밑동은 그늘
+        px[x, y] = ST[c] + (255,)
+    C = [(30, 14, 46, 24), (46, 24, 43, 33), (62, 11, 70, 21), (70, 21, 84, 24)]  # 윗면 금
+    for y in range(H):
+        for x in range(W):
+            if not top(x, y): continue
+            c = 4 if n2[y, x] > .36 else 3
+            if n[y, x] > .80: c = 5
+            if not top(x, y + 1): c = 5          # 앞 모서리는 가장 밝다
+            elif not top(x, y - 1): c = 2
+            elif not top(x + 1, y): c = 3
+            px[x, y] = ST[c] + (255,)
+    for a, b, c, d in C:
+        m = max(abs(c - a), abs(d - b))
+        for k in range(m):
+            x = round(a + (c - a) * k / m + math.sin(k * 1.1) * 1.1); y = round(b + (d - b) * k / m)
+            if top(x, y) and top(x, y + 2): px[x, y] = ST[2] + (255,); px[x, y + 1] = ST[5] + (255,)
+    for _ in range(9):  # 이끼
+        x, y = r.randrange(16, 88), r.randrange(10, 32)
+        for _ in range(8):
+            u, v = x + r.randrange(-3, 4), y + r.randrange(-1, 2)
+            if top(u, v) and top(u, v + 1): px[u, v] = GR[r.choice((3, 4))] + (255,)
+    # 땅에 닿는 곳: 바짝 붙은 그늘 → 잔돌 → 밑동을 덮는 풀
+    low = {}
+    for x, y in body: low[x] = max(low.get(x, 0), y)
+    for x, y in low.items():
+        for k in range(1, 4 if x < 60 else 5):
+            if y + k < H and not px[x, y + k][3]: px[x, y + k] = (14, 28, 20, 130 - k * 22)
+    for x0, s0 in ((13, 5), (20, 3), (86, 5), (92, 3), (66, 3)):
+        y0 = low.get(x0, 50) + 1; ball(px, W, H, x0, y0, s0, s0 * .75, ST, r, 0, .05)
+    for x in range(4, 100):
+        if x not in low or r.random() > .62: continue
+        h = r.randrange(3, 8)
+        for k in range(h):
+            y = low[x] + 2 - k
+            if 0 <= y < H: px[x, y] = GR[1 if k == 0 else 2 if k < h * .5 else 3 if k < h - 1 else 4] + (255,)
     return im
 
 
