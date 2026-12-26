@@ -3,7 +3,7 @@
   "appName": "수호신 디펜스",
   "webDir": "dist",
   "server": {
-    "url": "https://suhosin-defense.vercel.app",
+    "url": "https://suhosin-defense.vercel.app/?wide",
     "androidScheme": "https"
   },
   "android": {

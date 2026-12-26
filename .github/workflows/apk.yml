@@ -1,5 +1,5 @@
 # GitHub에 올릴 때마다 테스트용 안드로이드 앱(APK)을 만들어 Releases의 "apk"에 올린다.
-# 앱은 https://suhosin-defense.vercel.app 를 불러오므로, 게임 내용은 앱을 다시 설치하지 않아도 바뀐다.
+# 앱은 가로판 https://suhosin-defense.vercel.app/?wide 를 불러오므로, 게임 내용은 앱을 다시 설치하지 않아도 바뀐다.
 name: APK
 on:
   push:
@@ -24,10 +24,10 @@ jobs:
           npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap add android
           npx cap sync android
-      - name: 앱 설정 (세로 고정, 화면 켜 둠, 아이콘 이름)
+      - name: 앱 설정 (가로 고정, 화면 켜 둠, 아이콘 이름)
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<activity#<activity android:screenOrientation="portrait"#' $M
+          sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
           cp app/MainActivity.java android/app/src/main/java/kr/jcompany/suhosin/MainActivity.java
       - name: "APK 만들기 (같은 서명 열쇠로 위에 덮어 설치 가능)"
         run: |
