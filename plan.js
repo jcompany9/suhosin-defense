@@ -124,6 +124,6 @@ export function tileMap(pi,spec){if(C[pi])return pi;const gy0=Math.min(...spec.m
 export const WID0=900,WW=512,WH=288;
 /* 아래 길·자리는 tools/tilemap.py 의 MAP 과 같아야 한다 (그림이 거기서 나온다). 자리 끝의 'high' = 바위 위: 사거리 +20% */
 const WPT=[[-200,192],[64,192],[64,96],[192,96],[192,256],[416,256],[416,160],[320,160],[320,96],[448,96]];
-const WSEAT=[[24,152],[24,250],[128,162],[256,60,'high'],[256,176],[308,226],[372,206],[372,134],[470,172],[470,240]];
+const WSEAT=[[24,152],[24,236],[128,162],[256,60,'high'],[256,176],[308,226],[372,206],[372,134],[470,172],[470,240]];
 function rounded(P,r){/* 꺾이는 곳을 둥글게: 모서리마다 짧은 점 여섯 개로 휜다 */const O=[P[0]];for(let i=1;i<P.length-1;i++){const[a,b,c]=[P[i-1],P[i],P[i+1]],u=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l,(q[1]-p[1])/l]},A=u(b,a),B=u(b,c),s=[b[0]+A[0]*r,b[1]+A[1]*r],e=[b[0]+B[0]*r,b[1]+B[1]*r];for(let k=0;k<=6;k++){const t=k/6,m=1-t;O.push([m*m*s[0]+2*m*t*b[0]+t*t*e[0],m*m*s[1]+2*m*t*b[1]+t*t*e[1]])}}O.push(P[P.length-1]);return O}
 export function wideMap(){if(!C[WID0])addMap(WID0,[rounded(WPT,16)],WSEAT.map(([x,z,k])=>[x,z,k||'',0]),WW,WH,{on:124,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:WW,TH:WH}});return WID0}
