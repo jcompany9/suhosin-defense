@@ -1,39 +1,13 @@
 /* ═════ 가로 시험판 (주소 뒤에 ?wide): 1-6 한 판만. 맵 그림, 왼쪽 지신 줄, 시작·결과 ═════ */
-/* 맵 한 장: 둥근 흙길, 개울과 다리, 바위 언덕, 큰 벚나무. 옆 여백(MW)까지 숲을 진짜로 그린다 */
-function buildWide(){const PL=Q.P(),W=520,X0=-MW,TWD=W+MW*2,HT=B0+300+260,c=mk(TWD,HT),g=c.getContext('2d'),P=PAL[0],TAU=Math.PI*2;
- let sd=4711;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,ri=(a,b)=>a+Math.floor(r()*(b-a));g.translate(MW,B0);
- const R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),w,h)};
- /* 도트 타원: 부드러운 테두리 없이 한 줄씩 */const E=(x,y,a,b,f)=>{g.fillStyle=f;x=Math.round(x);y=Math.round(y);for(let j=-Math.floor(b);j<=b;j++){const w=Math.round(a*Math.sqrt(Math.max(0,1-(j/b)**2)));if(w>0)g.fillRect(x-w,y+j,w*2,1)}};
- const hs=(a,b)=>{let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967295},vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),fx=x-a,fy=y-b,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),p=hs(a,b),q=hs(a+1,b),s=hs(a,b+1),t=hs(a+1,b+1);return p+(q-p)*sx+(s-p)*sy+(p-q-s+t)*sx*sy};
- const YT=-120,YB=460;
- /* 어디가 길이고 물인지: 굵은 선을 그려 읽는다 */const mask=(draw)=>{const m=mk(TWD,HT),q=m.getContext('2d');q.translate(MW,B0);q.lineJoin=q.lineCap='round';q.strokeStyle='#fff';draw(q);const D=q.getImageData(0,0,TWD,HT).data;return(x,y)=>{x+=MW;y+=B0;return x<0||y<0||x>=TWD||y>=HT?0:D[(y*TWD+x)*4+3]>120}};
- const PT=PL.R[0].PT,rd=w=>mask(q=>{q.lineWidth=w;q.beginPath();PT.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.stroke()});const road=rd(33),edge=rd(38),near=rd(58);
- const ST=[[-8,YT],[-26,-30],[-44,60],[-30,130],[-34,196],[-52,262],[-30,340],[-44,YB]],st=w=>mask(q=>{q.lineWidth=w;q.beginPath();q.moveTo(ST[0][0],ST[0][1]);for(let i=1;i<ST.length-1;i++){const a=ST[i],b=ST[i+1];q.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}q.lineTo(ST[ST.length-1][0],ST[ST.length-1][1]);q.stroke()});const wat=st(24),bank=st(32);
- /* 풀밭: 넓은 명암 얼룩 + 풀잎 */for(let y=YT;y<YB;y++)for(let x=X0;x<W+MW;x++){const v=vn(x/46,y/30)*.65+vn(x/15,y/11)*.35,k=v+(hs(x,y)-.5)*.12;R(x,y,1,1,k<.36?P.g[0]:k<.62?P.g[1]:k<.8?'#4b7c47':P.g[2])}
- for(let i=0;i<9000;i++){const x=ri(X0,W+MW),y=ri(YT,YB),f=P.g[ri(2,4)];if(near(x,y)&&r()<.5)continue;R(x,y-3,1,3,f);R(x-1,y-2,1,2,f);R(x+1,y-2,1,1,f)}
- /* 개울: 모래 둑, 물결 */for(let y=YT;y<YB;y++)for(let x=-90;x<40;x++){if(wat(x,y)){const up=!wat(x,y-3),v=vn(x/7,y/4+3);R(x,y,1,1,up?'#2f6076':v>.72?'#8fd0dc':v>.45?'#4f98b0':'#427f9c')}else if(bank(x,y))R(x,y,1,1,!bank(x,y-1)?P.g[3]:hs(x,y)<.2?'#a08a60':'#86724e')}
- for(let i=0;i<26;i++){const x=ri(-62,-14),y=ri(YT,YB);if(bank(x,y)&&!wat(x,y)){E(x,y,4,3,'#6f756e');E(x-1,y-1,3,2,'#9aa098')}}
- /* 흙길 */const DC=['#6e4a28','#7c5630','#8a6238','#9a7044'];for(let y=YT;y<YB;y++)for(let x=X0;x<W;x++){if(road(x,y)){const v=vn(x/9,y/9)*.65+vn(x/3,y/3)*.35;let f=DC[Math.min(3,Math.max(0,(v*4.4-.6)|0))];if(!road(x,y-3))f='#573a20';else if(!road(x,y+2)||!road(x-2,y)||!road(x+2,y))f='#634224';const h=hs(x,y);if(h<.012)f='#b09878';else if(h<.02)f='#4e3420';R(x,y,1,1,f)}else if(edge(x,y))R(x,y,1,1,road(x,y+4)?P.g[3]:'#2f5230')}
- for(let y=YT;y<YB;y+=2)for(let x=X0;x<W;x+=2)if(!road(x,y)&&road(x,y+3)&&r()<.4){const f=P.g[ri(2,4)];R(x,y+1,1,3,f)}
- /* 나무다리: 길이 개울을 건너는 곳 */{const x0=-54,x1=-13,y0=178,y1=214;R(x0,y1,x1-x0,5,'#1c384690');for(let x=x0;x<x1;x+=5){const f=['#8a5c34','#7c5230','#966a3e'][ri(0,3)];R(x,y0,5,y1-y0,f);R(x+4,y0,1,y1-y0,'#4a2e1a');R(x,y0+ri(6,28),3,1,'#5e3c22')}for(const y of[y0-2,y1-1]){R(x0-2,y,x1-x0+4,4,'#a87848');R(x0-2,y+3,x1-x0+4,1,'#4a2e1a')}for(const x of[x0-3,x1-1])for(const y of[y0-9,y1-7]){R(x,y,4,12,'#6a4226');R(x,y,4,2,'#b88a58')}}
- /* 바위 언덕: 언덕 자리(238,62) */{const hx=238,hy=60;E(hx,hy+17,34,8,'#00000048');for(let y=0;y<14;y++){const w=33-y*.25;for(let x=-w|0;x<=w;x++){const yy=hy+Math.sqrt(Math.max(0,1-(x/34)**2))*13+y-1,v=vn((hx+x)/5,y/4);R(hx+x,yy,1,1,y>11?'#4c4f48':v>.62?'#a0a498':v>.38?'#858a80':'#6b7068')}}E(hx,hy,34,14,P.g[0]);E(hx,hy-1,33,13,P.g[2]);for(let i=0;i<60;i++){const a=r()*TAU,d=Math.sqrt(r());R(hx+Math.cos(a)*d*30,hy-1+Math.sin(a)*d*11,1,2,P.g[ri(1,4)])}}
- /* 자리마다 닳은 돌 발판 */for(const[x,z]of PL.spots){E(x,z+1,19,8,'#00000040');E(x,z-1,18,7,'#666c66');E(x,z-2,17,6,'#8b9188');E(x-2,z-3,12,3,'#a0a69c');R(x-12,z-2,9,1,'#666c66');R(x+2,z-5,1,6,'#666c66');R(x+4,z,9,1,'#666c66');for(let i=0;i<7;i++)R(x+ri(-16,16),z+ri(-3,4),2,1,P.g[ri(1,4)])}
- /* 소품: 나무가 길·자리·동상을 가리지 않게 */const EN=PT[PT.length-1],hit=(x,y,w,h)=>{for(let j=0;j<=h;j+=6)for(let i=-w;i<=w;i+=6)if(edge(x+i|0,y-j|0)||wat(x+i|0,y-j|0))return 1;return PL.spots.some(s=>x+w>s[0]-24&&x-w<s[0]+24&&y>s[1]-48&&y-h<s[1]+10)||(x+w>EN[0]-38&&x-w<EN[0]+38&&y>EN[1]-80&&y-h<EN[1]+34)||(x>60&&x<186&&y>150&&y<340)};
- const bush=(x,y,s)=>{E(x,y+2,10*s,3,'#00000040');for(const[k,dy,n]of[[0,0,7],[2,-2,6],[3,-4,3]])for(let i=0;i<n;i++)E(x+(r()-.5)*12*s,y-4*s+dy+(r()-.5)*4,ri(3,6)*s,ri(3,5)*s,P.g[k])};
- const rock=(x,y,s)=>{E(x,y+2,8*s+2,3,'#00000040');E(x,y-2,7*s,5*s,P.s[2]);E(x-1,y-3,6*s,4*s,P.s[1]);E(x-2,y-5,4*s,2,P.s[3]);if(r()<.6)R(x+1,y-6,2,1,P.g[2])};
- const flo=(x,y)=>{for(let i=0;i<7;i++){const a=x+(r()-.5)*14,b=y+(r()-.5)*7,f=r()<.3?'#f4e27a':P.l[ri(1,3)];R(a,b-2,1,2,P.g[3]);R(a-1,b-3,3,1,f);R(a,b-4,1,3,f);R(a,b-3,1,1,'#fff4c8')}};
- const tree=(x,y,s,gr)=>{const C=gr?['#1f4a34','#2f6b45','#4d8f55']:P.l;E(x,y,20*s,5*s,'#00000044');const w=Math.round(6*s);R(x-w/2,y-30*s,w,30*s,'#3e2a2c');R(x-w/2,y-30*s,Math.max(2,w/3|0),30*s,'#5c4040');if(s>1.6){R(x-w/2-4,y-3,w+8,3,'#3e2a2c');for(let i=0;i<16*s;i++){R(x-i,y-26*s-i*.6,3,3,'#3e2a2c');R(x+i,y-24*s-i*.7,3,3,'#3e2a2c')}}for(const[k,o,n]of[[0,5,14*s],[1,0,13*s],[2,-5,8*s]])for(let i=0;i<n;i++){const a=r()*TAU,d=r()*19*s,q=ri(5,10)*(k==2?.65:1);E(x+Math.cos(a)*d-(k==2?3:0),y-42*s+Math.sin(a)*d*.72+o,q,q*.8|0,C[k])}for(let i=0;i<26*s;i++)R(x+(r()-.5)*44*s,y-42*s+(r()-.5)*30*s,2,1,C[ri(1,3)])};
- for(let i=0;i<150;i++){const x=ri(X0,W+MW),y=ri(0,310),k=r();if(hit(x,y,9,10))continue;if(k<.35)bush(x,y,.7+r()*.5);else if(k<.55)rock(x,y,.6+r()*.6);else flo(x,y)}
- /* 큰 벚나무 (이 맵의 얼굴): 아래 꽃잎이 깔린다 */for(let i=0;i<260;i++){const a=r()*TAU,d=Math.sqrt(r());const x=124+Math.cos(a)*d*62,y=288+Math.sin(a)*d*26;if(!edge(x|0,y|0))R(x,y,2,1,P.l[ri(1,3)])}
- const L=[[124,292,2,0]];for(let i=0;i<2600&&L.length<120;i++){const x=ri(X0+10,W+MW-10),y=ri(-70,420),s=.85+r()*.4,out=x<-60||x>500;if(!out&&y>70&&y<310&&r()<.8)continue/* 판 안쪽은 드물게 */;if(hit(x,y,17*s,62*s))continue;if(L.some(t=>Math.hypot(t[0]-x,(t[1]-y)*1.4)<(out?25:33)))continue;L.push([x,y,s,r()<(out?.5:.15)])}
- L.sort((a,b)=>a[1]-b[1]);for(const t of L)tree(...t);
- /* 수호물 옆 돌탑 */for(const x of[EN[0]-30,EN[0]+34]){const y=EN[1]+44;if(edge(x|0,y|0))continue;let w=7;E(x,y+1,8,3,'#00000044');for(let k=0;k<5;k++){E(x+(k%2?1:-1)*(k>0),y-2-k*4,w,2.6,P.s[k%2?2:1]);E(x+(k%2?1:-1)*(k>0)-1,y-3-k*4,w-2,1.4,P.s[3]);w-=1.1}}
- return c}
+/* 맵 그림: tools/tilemap.py 가 타일로 깔아 둔 한 장 (여백: 양옆 224, 위아래 128) */
+import W16_PNG from './hub/wide_1_6.png';
+const W16=new Image();W16.onload=()=>{if(running)setMap()};W16.src=W16_PNG;
+function buildWide(){const c=mk(512+MW*2,B0+288+260),g=c.getContext('2d');g.fillStyle='#24492f';g.fillRect(0,0,c.width,c.height);if(W16.complete&&W16.width)g.drawImage(W16,MW-224,B0-128);return c}
 
 /* ───── 판 준비: 지신 여섯, 레벨은 늘 같게 (자리와 조합만 겨루게) ───── */
 const WLV=13,WSET={3:0,2:1,6:2,1:3,9:4,10:5}/* 처음 앉는 자리 [지신:자리] */;
 function wideInit(){const S=Q.S,m=S.m;m.mode='idle';m.map=0;m.maps[0].st=6;m.maps[0].farm=0;m.got=[...Array(12).keys()];const old=m.us;if(!old||!m.pick||m.pick.length<2){m.pick=Object.keys(WSET).map(Number);m.us={...WSET}}S.lv=Array(12).fill(WLV);m.xp=Array(12).fill(0);S.gold=0;S.tut=0;S.lab=null;m.unl={spd:1};S.spd=1;const f=STF();for(const k in DEVF)for(const x of DEVF[k])f[x]=1;f.c1t=f.c15r=f.c1r=1;Q.setWHP(WHPV)}
-let WHPV=globalThis.WHPT||9;
+let WHPV=globalThis.WHPT||10;
 function wideSeat(){/* 기억한 자리에 그대로 앉힌다 (자동 자리 정하기가 섞어 놓지 않게) */const us=Q.S.m.us||{},L=Q.placed(),bz=new Set();for(const u of L){const s=us[u.t];if(s!=null&&Q.seats()[s]&&!bz.has(s)){bz.add(s);u._w=s}else u._w=-1}for(const u of L){if(u._w<0){u._w=Q.seats().findIndex((_,i)=>!bz.has(i));bz.add(u._w)}Q.sit(u,u._w);delete u._w}}
 function wideGo(){wideSeat();const t=$('title');t&&t.remove();running=1;WREADY=1;wideUI();hud(1)}
 function wideKeep(){/* 앉은 자리 기억 */const S=Q.S;S.m.us={};for(const u of Q.placed())S.m.us[u.t]=u.s}
