@@ -545,7 +545,7 @@ html.wide #pn.idle.dz #bench.ir{height:calc(100vh - 66px);height:calc(100dvh - 6
 html.wide #sheet.indrw{height:calc(100vh - 66px);height:calc(100dvh - 66px)}
 html.wide #sheet:not(.indrw){max-width:480px;margin:0 auto;top:10px;max-height:calc(100% - 20px)}
 html.wide #bossbar{top:44px}
-/* 쓸기 시험: 대장 막대는 내 체력 막대 바로 옆 위쪽에 작게 */html.swp #bossbar{top:4px;left:auto;right:58px;width:200px;transform:none}
+/* 쓸기 시험: 대장 막대는 내 체력 막대 바로 아래에 작게 */html.swp #bossbar{top:38px;left:calc(12px + env(safe-area-inset-left));width:160px;transform:none}
 #wui{display:none}html.wide #wui{display:block}
 #wpt{position:absolute;left:calc(8px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
 #wpt button{all:unset;position:relative;width:46px;height:min(52px,calc((100vh - 40px)/6));box-sizing:border-box;background:#1a140c;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #6a4224;overflow:hidden;cursor:pointer;color:#c8a060;font:22px G11B,G11;display:flex;align-items:center;justify-content:center}
