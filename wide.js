@@ -20,10 +20,10 @@ function ydPaintW(){/* 마당 바탕: 타일로 깐 풀밭 한 장 */const el=$(
 const WLV=13,WAT={3:[32,164],2:[32,228],6:[128,132],1:[32,100],9:[128,68],10:[256,164]}/* ?wide6 처음 앉는 곳 (일부러 입구 쪽에 몰아 둠) */,GRIDV=4/* 자리 칸이 바뀌면 올린다: 예전 자리 번호는 버린다 */;
 function nearCell(x,z){let b=0,m=1e9;Q.seats().forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-z);if(d<m){m=d;b=i}});return b}
 function wideInit(){const S=Q.S,m=S.m;if(m.gv!=GRIDV){m.gv=GRIDV;m.us=null}if(!WT6){/* 이야기대로: 기록 그대로 이어서 */m.mode='idle';m.map=0;const q=m.maps[0];q.st=Math.max(1,Math.min(WEND,q.st));q.farm=0;m.unl={spd:1};S.lab=null;Q.setWHP(1);return}m.mode='idle';m.map=0;m.maps[0].st=6;m.maps[0].farm=0;m.got=[...Array(12).keys()];const old=m.us;if(!old||!m.pick||m.pick.length<2){m.pick=Object.keys(WAT).map(Number);m.us={};for(const t in WAT)m.us[t]=nearCell(...WAT[t])}S.lv=Array(12).fill(WLV);m.xp=Array(12).fill(0);S.gold=0;S.tut=0;S.lab=null;m.unl={spd:1};S.spd=1;const f=STF();for(const k in DEVF)for(const x of DEVF[k])f[x]=1;f.c1t=f.c15r=f.c1r=1;Q.setWHP(WHPV)}
-let WHPV=globalThis.WHPT||10;
+let WHPV=globalThis.WHPT||12;
 function wideSeat(){/* 기억한 자리에 그대로 앉힌다 (자동 자리 정하기가 섞어 놓지 않게) */const m=Q.S.m,st=Q.MS().st;if(!WT6&&st>=5&&m.usm!=st){/* 새 판: 앞 판의 자리 번호는 뜻이 없다. 1-5는 무난한 자리에, 1-6부터는 입구에 세워 두고 직접 고르게 */m.usm=st;m.us={};Q.placed().forEach((u,i)=>{m.us[u.t]=nearCell(...(st==5?[[160,132],[288,164]]:[[32,164],[32,228]])[i%2])})}const us=m.us||{},L=Q.placed(),bz=new Set();for(const u of L){const s=us[u.t];if(s!=null&&Q.seats()[s]&&!bz.has(s)){bz.add(s);u._w=s}else u._w=-1}for(const u of L){if(u._w<0){u._w=Q.seats().findIndex((_,i)=>!bz.has(i));bz.add(u._w)}Q.sit(u,u._w);delete u._w}}
 function wideGo(){wideUI();if(WT6){const t=$('title');t&&t.remove();running=1;wideSetup()}else A2.play()}
-function wideSetup(){/* 판에 들어섬: 1-6부터는 자리를 먼저 고르고 시작을 누른다. 1-1~1-5는 이야기가 이끈다 */wideSeat();WREADY=WT6||Q.MS().st>=6?1:0;$('wend').hidden=true;if(!WT6)Q.setWHP(Q.MS().st==5?.88:1)/* 1-5는 살짝 약하게 */;hud(1)}
+function wideSetup(){/* 판에 들어섬: 1-6부터는 자리를 먼저 고르고 시작을 누른다. 1-1~1-5는 이야기가 이끈다 */wideSeat();WREADY=WT6||Q.MS().st>=6?1:0;$('wend').hidden=true;if(!WT6)Q.setWHP(({5:1.3,6:1.25})[Q.MS().st]||1)/* 회오리가 일찍 열린 만큼 1-5부터 적을 튼튼하게 */;hud(1)}
 function wideKeep(){/* 앉은 자리 기억 */const S=Q.S;S.m.us={};for(const u of Q.placed())S.m.us[u.t]=u.s}
 function wideStart(){if(!Q.placed().length){sfx('fail');return}wideKeep();WREADY=0;DRW=0;if(DIN)close();drwApply();fsel=null;tipK='';sfx('great');save();hud(1)}
 function wideEnd(w){wideKeep();sfx(w?'win':'lose');fsel=null;const B=Q.B,st=Q.MS().st,en=B.en/B.enm,wv=Math.min(Q.WVN(),B.h+1),more=w&&!WT6&&st<WEND,gd=Q.ROADM()?'길목':'수호물';
@@ -54,14 +54,16 @@ async function cut12W(u){/* 1-2: 어둠 속에서 도깨비불만 비추고, 길
 async function cut13W(u){/* 1-3: 맵은 완전히 까맣게, 도깨비불과 토끼만 보인다. 도깨비불이 이미 지나가는 중에 밝아짐 → 토끼가 화면 가운데로 떨어져 착지 → 연사로 정리 → 도트로 흩어져 사라짐 → 맵이 밝아지고 수호물 곁에 나타남 */const f=STF();f.c13w=1;f.c1a=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);DKM=1;Pp=[];blk(1);hideU(u);camOff();
  const PT=Q.P().PT,end=PT[PT.length-1],s1=nearCell(end[0]-8,end[1]+76),rn=(a,b)=>a+Math.random()*(b-a),cx=Math.round(VW/2-ox),cz=Math.round(VH/2-oy+18),N=14;
  const W=wispLine(N,(e,k)=>{e.x=cx-190+k*17+rn(-7,7);e.zz=cz+(k%2?1:-1)*rn(26,64)+(k%2?6:-6);e.y=e.zz;e.sp=rn(.75,1.15);e.ph=rn(0,6)});
- const iv=setInterval(()=>{for(const e of W)if(!e.dead){e.x+=e.sp;e.y=e.zz+Math.sin(performance.now()/300+e.ph)*2}},33);
+ const iv=setInterval(()=>{for(const e of W)if(!e.dead){if(e.stop==null||e.x<e.stop)e.x+=e.sp;e.y=e.zz+Math.sin(performance.now()/300+e.ph)*2}},33);
  await wait(350);blk(0,CUTSKIP?1:800);await wait(1300);
  if(!CUTSKIP){/* 떨어져 착지 */const H=cz+oy+20,D=420,t0=performance.now();sfx('swd');while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/D);RSIT={x:cx,z:cz,dir:1,h:H*(1-v*v)};if(v>=1)break;await wait(16)}
   if(!CUTSKIP){sfx('thud');shake=Math.max(shake||0,.35);burst(cx,2,cz,22,130,['#cfd8e8','#8a94a8','#ffffff'],{g:120,t:.45});await wait(450)}}
  RSIT=null;if(!CUTSKIP){CUTH=-1;u.hidT=0;u.x=cx;u.y=cz;u.f=1;await wait(250);Q.FX.on('yeonsa',u,{W:.55,n:36,gap:.035});await wait(550);
   for(let s=0;s<60&&!CUTSKIP;s++){const L=W.filter(e=>!e.dead);if(!L.length)break;const e=L.reduce((a,b)=>Math.hypot(a.x-cx,a.y-cz)<Math.hypot(b.x-cx,b.y-cz)?a:b);Q.FX.on('yshot',u,{x:e.x,y:e.y,fl:.1});e.hits=(e.hits||0)+1;await wait(35);if(e.hits>=2){e.dead=1;Q.FX.on('kill',e)}}
-  await wait(900);
-  if(!CUTSKIP){/* 도트로 흩어진다 */dotAway(cx,cz,()=>hideU(u));sfx('up');await wait(1700)}}
+  await wait(500);await say('c13a');
+  if(!CUTSKIP){/* 왼쪽에서 훨씬 큰 무리가 밀려온다: 토끼 둘레는 비워 둔다 */u.f=-1;sfx('fire');const H=wispLine(34,(e,k)=>{e.x=cx-VW/2-20-(k%9)*26-rn(0,40);e.zz=cz-VH*.42+(k*37%100)/100*VH*.8+rn(-6,6);e.y=e.zz;e.sp=rn(3.2,4.6);e.ph=rn(0,6);e.stop=cx-56-(k%7)*rn(16,24)});W.push(...H);await wait(900);shake=Math.max(shake||0,.3)}
+  await say('c13b');await wait(150);
+  if(!CUTSKIP){/* 도트로 흩어진다 */dotAway(cx,cz,()=>hideU(u));sfx('up');await wait(1100);for(const e of W){e.stop=null;e.sp=rn(9,13)}/* 토끼가 사라지자 그대로 밀고 지나간다 */sfx('fire');await wait(1100)}}
  clearInterval(iv);for(const e of W)e.dead=1;if(Q.B)Q.B.es=Q.B.es.filter(e=>!W.includes(e))/* 연출용이라 뒤처리 없이 뺀다 */;RSIT=null;DOTS=null;hideU(u);blk(0,1);
  if(!CUTSKIP){const t0=performance.now();while(!CUTSKIP&&DKM>0){DKM=1-Math.min(1,(performance.now()-t0)/900);await wait(16)}}DKM=0;
  CUTH=-1;showU(u,s1);await wait(300);Q.FX.on('sgglow',{});await wait(500);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
@@ -83,3 +85,24 @@ async function tigerHunt(tg,tx,ty,L){/* 1-4 끝: 호랑이는 안 보이는 채�
  const im=document.createElement('img');im.src=TIGER_PNG;im.style.cssText='position:fixed;z-index:57;image-rendering:pixelated;pointer-events:none;transform-origin:50% 90%';document.body.appendChild(im);const t0=performance.now(),D=700;
  while(!CUTSKIP){const p=scr(tx,0,ty),q=scr(tx+K,0,ty),sc=p&&q?Math.abs(q[0]-p[0]):1,v=Math.min(1,(performance.now()-t0)/D);if(p){im.style.left=p[0]-innerWidth*.7*(1-v)+'px';im.style.top=p[1]-innerHeight*.45*(4*v*(1-v))-(1-v)*innerHeight*.15+'px';im.style.transform=`translate(-50%,-90%) scale(${sc})`}if(v>=1)break;await wait(16)}
  tg.x=tx;tg.y=ty;tg.f=1;shake=Math.max(shake||0,.5);burst(tx,6,ty,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');await wait(450);im.remove();tg.hidT=0;await wait(350)}
+
+/* 가로판 대사: 화면에 보이는 걸 설명하지 않는다. 한 줄씩 짧게 (토끼 = 욱하는 농부, 호랑이 = 뻔뻔한 이웃) */
+if(WD)Object.assign(STL,{c11a:[['토끼','잘 컸다, 내 새끼들.','h']],c11b:[['토끼','……','o'],['토끼','어떻게 키웠는데!','a']],c11c:[['토끼','너네 다 이리 와.','a']],
+ c12a:[['토끼','어디까지 도망가나 보자.','a'],['토끼','잠깐, 저 위는 수호물인데?','o']],
+ c13a:[['토끼','후, 끝.','z']],c13b:[['토끼','끊임없이 몰려오는데?!','o']],
+ c14a:[['토끼','뭐...뭐야?!','o']],c14L:[['토끼','당근도 못 지키고…','w'],['토끼','이것도 못 지키나.','w']],
+ c14t:[['호랑이','여긴 도깨비냐?!'],['토끼','무슨 소리야?!','o']],c14u:[['호랑이','일단 저놈들부터 막자고.']]});
+async function cut11W(u){/* 1-1: 제목 → 당근밭을 돌보는 토끼 → 도깨비불 떼가 밭을 태우며 지나감 → 맨 앞줄만 살아남음 → 욱해서 활을 들고 자리에 섬 → 바로 시작 */const S=Q.S,f=STF();f.c1o=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);blk(1);hideU(u);camOff();
+ const X=stX(),Z=sty(),rn=(a,b)=>a+Math.random()*(b-a);FBX=-1e9;RSIT={x:X,z:Z-19,dir:0};const fp=scr(X,0,Z-8);camTo(fp,1.8,0);
+ await chTitle('제1장','춘화산');blk(0,CUTSKIP?1:600);await wait(900);await say('c11a');await wait(250);
+ if(!CUTSKIP){/* 왼쪽에서 날아와 밭 위를 지나 오른쪽 산으로 */const W=wispLine(11,(e,k)=>{e.x=X-150-k*17-rn(0,10);e.zz=Z-34+(k*5%11)*5.4;e.y=e.zz;e.sp=rn(4.4,5)});RSIT.dir=2;sfx('fire');let front=-1e9,snd=0;
+  const iv=setInterval(()=>{for(const e of W)if(!e.dead){e.x+=e.sp;e.y=e.zz+Math.sin(e.x/16)*3;front=Math.max(front,e.x)}const x0=X-50,x1=X+50;if(front>x0){const p=FBX;FBX=Math.min(x1+10,Math.max(FBX,front-14));if(p<x1){for(let i=0;i<3;i++)burst(Math.min(x1,FBX)-rn(0,16),4,Z-30+rn(0,26),4,46,['#ffb040','#ff6a2a','#9ae0ff','#3a80ff'],{g:-60,t:.55});if(++snd%5==0)sfx('fire');shake=Math.max(shake||0,.12)}if(front>X&&RSIT)RSIT.dir=6}},33);
+  await wait(2700);clearInterval(iv);for(const e of W)e.dead=1;if(Q.B)Q.B.es=Q.B.es.filter(e=>!W.includes(e));
+  for(let i=0;i<5;i++)burst(X+rn(-40,40),4,Z-28+rn(0,22),3,16,['#6a6a72','#3a3a42','#8a8a92'],{g:-26,t:1});await wait(700)}
+ FBX=null;await say('c11b');
+ let s0=0,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-320,z-164)/* 밭이 안 닿는 오른쪽 자리: 밭이 맞으면 옮기는 걸 배운다 */;if(d<m){m=d;s0=i}}
+ camTo(null,1,CUTSKIP?0:.7);const R0=Q.P().R[0],on=R0.on*Q.KU,LEN=R0.LEN*Q.KU;for(let k=0;k<9;k++){Q.spawn('f');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)continue;e.d=k<3?LEN*(.74+k*.035):on+10+(k-3)*(LEN*.36/6)/* 셋은 벌써 밭 가까이 */;const p=Q.at(Q.PR(e),e.d);e.x=p[0];e.y=p[1]}/* 또 몰려온다 */
+ await wait(500);RSIT=null;showU(u,s0);u.f=-1;await wait(250);await say('c11c');camOff();blk(0,1);skipBtn(0);CUTSKIP=0;CUT=0;f.lv0=S.lv[3];f.s0=s0;STY=0;
+ tutRun([{t:'지신을 클릭합니다.',on:()=>{fsel=null},at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
+  {t:'원 안에 들어온 적을 공격합니다.',on:()=>{fsel=u},off:()=>{fsel=null},at:()=>wpt(u.x,u.y,0),r:()=>{const a=wpt(u.x,u.y,0),b=wpt(u.x+Q.rng(u),u.y,0);return a&&b?Math.abs(b[0]-a[0]):60},tap:1}],()=>{f.t11a=1})}
+async function moreCome(){/* 1-4 끝: 화면이 물러나면 길 왼쪽에서 새 무리가 온다 → "일단 저놈들부터" */if(!CUTSKIP){camTo(null,1,.8);const R0=Q.P().R[0],KU=Q.KU,on=R0.on*KU,W=wispLine(10,(e,k)=>{e.d=on-(k*17)*KU;e.ox=(Math.random()-.5)*8*KU;e.oy=(Math.random()-.5)*14*KU});const mv=()=>{for(const e of W){e.d+=1.5*KU;const p=Q.at(Q.PR(e),Math.max(0,e.d));e.x=p[0]+e.ox-Math.max(0,-e.d);e.y=p[1]+e.oy}};mv();const iv=setInterval(mv,33);sfx('fire');await wait(1000);await say('c14u');setTimeout(()=>clearInterval(iv),1100)}}
