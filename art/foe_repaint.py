@@ -3,6 +3,7 @@ import json,colorsys,sys
 from PIL import Image
 from collections import Counter
 import os;R=os.path.dirname(os.path.abspath(__file__))+'/';J=json.load(open(R+'frames.json'))['FR']
+MIX=.42 # 다시 칠한 색을 얼마나 섞나 (1이면 형광펜처럼 과했다)
 def lum(c):return .3*c[0]+.59*c[1]+.11*c[2]
 def fam(c):
     h,s,v=colorsys.rgb_to_hsv(*[x/255 for x in c]);h*=360
@@ -41,7 +42,7 @@ def fix(m,RG):
         elif dr<=3 and ul>4 and (x+y)%2:sh=-.2
         elif ul<=2 and dr>3:sh=.2
         elif ul==3 and dr>5 and (x+y)%2==0:sh=.14
-        q[x,y]=(*ramp(RAMP[f],.08+t*.84+sh),255)
+        r=ramp(RAMP[f],.08+t*.84+sh);q[x,y]=(*[round(c[i]*(1-MIX)+r[i]*MIX) for i in range(3)],255)
     return o
 def rng(L):
     D={}
