@@ -1054,7 +1054,7 @@ function tLeap(u){const R=lr(rng(u)*1.4);let b=strongOf(u,R);if(!b)return 0;cons
  mvGo(u,[hop(),...xs(),again,{hm:1,to:()=>[u.x,u.y],dur:.26,hop:20}]);return 1}
 function tHunt(u){/* 피의 사냥: 호랑이 지신이 시전 자세, 지신 위로 발톱 든 정면 호랑이 + 울부짖음(1.6초). 그동안 요괴마다 발톱 표시 → 울부짖음이 끝나면 가까운 놈부터 파바바박. 맞고 체력 30% 이하가 된 졸개는 즉사 (보스는 제외) */
  const R=B.cutH?1e9:lr(rng(u)*1.5),WK=e=>e.k!='b'&&!e.mini&&e.hp<e.mx*.3/* 체력 30% 미만 졸개만 노린다 */,L=foes(u.x,u.y,R).filter(WK);if(!L.length)return 0;const A=power(u)*2.4,H={k:0},T_RO=1.6;
- u.tc={t:0};u.hold=T_RO+.4;(B.tfx=B.tfx||[]).push({x:u.x,y:u.y-6,t:0,m:T_RO,e:{dead:1},own:1});FX.on('huntsnd',{x:u.x,y:u.y});FX.on('nsk',{x:u.x,y:u.y-30,c:['#ffffff','#ffd070','#ff6a3a'],s:'',n:14,v:90});
+ u.tc={t:0};u.hold=T_RO+.4;if(!(WD&&B.cutH))/* 가로판 호랑이 등장 장면: 머리 위 발톱 든 호랑이는 안 띄운다 */(B.tfx=B.tfx||[]).push({x:u.x,y:u.y-6,t:0,m:T_RO,e:{dead:1},own:1});FX.on('huntsnd',{x:u.x,y:u.y});FX.on('nsk',{x:u.x,y:u.y-30,c:['#ffffff','#ffd070','#ff6a3a'],s:'',n:14,v:90});
  let list=null;later(.45,()=>{list=foes(u.x,u.y,R).filter(WK).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));list.forEach((e,i)=>{e.cmk=T_RO-.45+.3+i*.05;e.cmt=-i*.04/* 하나씩 차례로 붙는다 */})});
  later(T_RO,()=>{if(!list)return;const n=list.length;list.forEach((e,i)=>later(i*.05,()=>{if(e.cmk>0||!e.dead)(B.sealx=B.sealx||[]).push({x:e.x,y:e.y,t:.3,m:.3})/* 도장이 갈라진다 */;e.cmk=0;if(e.dead)return;const last=i==n-1;strike(e,A*(last?1.3:1),2,u);(B.rake=B.rake||[]).push({x:e.x,y:e.y-12,s:1,t:.4,m:.4,big:1})/* 한 방향 세 줄 (머리 위 표식과 같은 모양) */;e.sq=.45;e.fh=1;if(e.k!='b')e.kb=(e.kb||0)+(last?12:6)*KU;
    FX.on('nsk',{x:e.x,y:e.y-12,c:['#ffffff','#ff2a2a','#b01010','#ffd070'],s:'sword',n:last?20:12,v:last?170:120,sh:last?.4:.12});

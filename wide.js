@@ -99,18 +99,24 @@ async function cut14W(u){/* 화면 1-3: 맵을 넓게 보여 줌 → 왼쪽에�
  SSR=null;WVIEW=0;size();camOff();blk(0,1);await wait(300);await say('c14a');
  if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.strawIn(d,x,y,1,100);P.push(fly(e,900));await wait(260)}await Promise.all(P)}
  await wait(500);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
-async function tigerHunt(tg,tx,ty,L){/* 1-4 끝: 호랑이는 안 보이는 채로 인게임과 똑같은 피의 사냥이 먼저 터진다 → 적이 다 쓰러진 뒤 호랑이가 날아와 착지 */
- const hx=tg.x,hy=tg.y;tg.x=tx;tg.y=ty;const go=Q.cutHunt(tg,L);tg.x=hx;tg.y=hy/* 큰 호랑이만 착지할 자리에 뜨고 지신은 아직 화면 밖 */;
- if(go){let last=performance.now(),end=.45;while(!CUTSKIP){const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;const on=Q.cutStep(dt);if(on)end=.45;else if((end-=dt)<=0)break/* 할퀸 자국이 사라질 때까지 */;await wait(16)}}
- for(const e of L)if(!e.dead){e.dead=1;e.gone=1}tg.tc=null;tg.hold=0;if(Q.B){Q.B.nq=[];Q.B.tfx=[];Q.B.rake=[];Q.B.cutH=0}
- const im=document.createElement('img');im.src=TIGER_PNG;im.style.cssText='position:fixed;z-index:57;image-rendering:pixelated;pointer-events:none;transform-origin:50% 90%';document.body.appendChild(im);const t0=performance.now(),D=700;
- while(!CUTSKIP){const p=scr(tx,0,ty),q=scr(tx+K,0,ty),sc=p&&q?Math.abs(q[0]-p[0]):1,v=Math.min(1,(performance.now()-t0)/D);if(p){im.style.left=p[0]-innerWidth*.7*(1-v)+'px';im.style.top=p[1]-innerHeight*.45*(4*v*(1-v))-(1-v)*innerHeight*.15+'px';im.style.transform=`translate(-50%,-90%) scale(${sc})`}if(v>=1)break;await wait(16)}
- tg.x=tx;tg.y=ty;tg.f=1;shake=Math.max(shake||0,.5);burst(tx,6,ty,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');await wait(450);im.remove();tg.hidT=0;await wait(350)}
+async function huntIn(rb){/* 화면 1-3 끝: 싸우던 그대로 멈춤 → 토끼 "이제 막을 수 없어…" → 호랑이가 뛰어내려 맵의 모든 적에게 피의 사냥 → 대사 → 새 무리 → 다음 판. 까만 화면·확대·쓰러진 토끼는 없다 */
+ const f=STF(),B=Q.B;f.c14L=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
+ const fall=Promise.all(B.es.filter(e=>!e.dead&&e.tw).map(async e=>{/* 날아오던 짚단은 마저 떨어진다 */const w=e.tw,q0=w.q||0,t0=performance.now();while(!CUTSKIP&&e.tw){const v=Math.min(1,q0+(performance.now()-t0)/1000/w.T);w.q=v;e.x=w.x0+(w.x1-w.x0)*v;e.y=w.y0+(w.y1-w.y0)*v;if(v>=1)break;await wait(16)}if(e.tw)Q.twLand(e)}));
+ await say('c14L');await fall;
+ const tg=Q.storyJoin(2);if(tg){/* 토끼 가까운 빈 자리에 */const T=Q.seats(),used=Q.placed().filter(u=>u!=tg).map(u=>u.s);let b=-1,m=1e9;T.forEach(([x,z],i)=>{if(used.includes(i))return;const d=Math.hypot(x-rb.x,z-rb.y);if(d>=60*Q.KU&&d<m){m=d;b=i}});if(b>=0)Q.sit(tg,b);const tx=tg.x,ty=tg.y;
+  if(!CUTSKIP){tg.hidT=1e9;tg.x=tg.y=-9e5;roarSnd();const im=document.createElement('img');im.src=TIGER_PNG;im.style.cssText='position:fixed;z-index:57;image-rendering:pixelated;pointer-events:none;transform-origin:50% 90%';document.body.appendChild(im);const t0=performance.now(),D=600;
+   while(!CUTSKIP){const p=scr(tx,0,ty),q=scr(tx+K,0,ty),sc=p&&q?Math.abs(q[0]-p[0]):1,v=Math.min(1,(performance.now()-t0)/D);if(p){im.style.left=p[0]-innerWidth*.7*(1-v)+'px';im.style.top=p[1]-innerHeight*.45*(4*v*(1-v))-(1-v)*innerHeight*.15+'px';im.style.transform=`translate(-50%,-90%) scale(${sc})`}if(v>=1)break;await wait(16)}
+   im.remove();tg.x=tx;tg.y=ty;tg.hidT=0;shake=Math.max(shake||0,.5);burst(tx/K,6,ty/K,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');await wait(CUTSKIP?0:250)}
+  const L=B.es.filter(e=>!e.dead);if(!CUTSKIP&&L.length&&Q.cutHunt(tg,L)){let last=performance.now(),end=.45;while(!CUTSKIP){const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;if(Q.cutStep(dt))end=.45;else if((end-=dt)<=0)break/* 할퀸 자국이 사라질 때까지 */;await wait(16)}}
+  tg.tc=null;tg.hold=0}
+ for(const e of B.es)if(!e.dead){e.dead=1;e.gone=1}B.nq=[];B.tfx=[];B.rake=[];B.cutH=0;
+ await wait(CUTSKIP?0:300);await say('c14t');if(tg)await moreCome();
+ blk(1);await wait(CUTSKIP?0:300);f.c1t=1;f.c15r=1;const m=Q.MS();m.st=5;m.farm=0;Q.setB(null);setMap();Q.idleUnits();wideSetup()/* 다음 판 자리·적 체력 */;hud(1);await wait(300);blk(0,400);skipBtn(0);CUTSKIP=0;CUT=0;STY=0;toast('1-'+wno(5),1200)}
 
 /* 가로판 대사: 화면에 보이는 걸 설명하지 않는다. 한 줄씩 짧게 (토끼 = 욱하는 농부, 호랑이 = 뻔뻔한 이웃) */
 if(WD)Object.assign(STL,{c12a:[['토끼','어디까지 도망가나 보자.','a'],['토끼','잠깐, 저 위는 수호물인데?','o']],
  c13a:[['토끼','후, 끝.','z']],c13b:[['토끼','끊임없이 몰려오는데?!','o']],
- c14a:[['토끼','뭐...뭐야?!','o']],c14L:[['토끼','당근도 못 지키고…','w'],['토끼','이것도 못 지키나.','w']],
+ c14a:[['토끼','뭐...뭐야?!','o']],c14L:[['토끼','이제 막을 수 없어…','w']],
  c14t:[['호랑이','여긴 도깨비냐?!'],['토끼','무슨 소리야?!','o']],c14u:[['호랑이','일단 저놈들부터 막자고.']]
  /* 대본(일곱 장의 진실) 대사는 2026-12-28에 모두 뺐다. 다시 넣을 땐 열쇠를 w+안쪽 판 번호+때 (a 첫머리, h숫자 웨이브, b 보스 등장, z 이긴 뒤)로 적으면 wideTalks가 띄운다 */});
 async function moreCome(){/* 1-4 끝: 화면이 물러나면 길 왼쪽에서 새 무리가 온다 → "일단 저놈들부터" */if(!CUTSKIP){camTo(null,1,.8);const R0=Q.P().R[0],KU=Q.KU,on=R0.on*KU,W=wispLine(10,(e,k)=>{e.d=on-(k*17)*KU;e.ox=(Math.random()-.5)*8*KU;e.oy=(Math.random()-.5)*14*KU});const mv=()=>{for(const e of W){e.d+=1.5*KU;const p=Q.at(Q.PR(e),Math.max(0,e.d));e.x=p[0]+e.ox-Math.max(0,-e.d);e.y=p[1]+e.oy}};mv();const iv=setInterval(mv,33);sfx('fire');await wait(1000);await say('c14u');setTimeout(()=>clearInterval(iv),1100)}}
