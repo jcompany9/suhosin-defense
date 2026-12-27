@@ -43,11 +43,12 @@ def cells(m):
 
 def build(m, seed=5):
     global S; S = S or tiles.main(); r = random.Random(seed); W, H = m['size']; st = m.get('statue')
-    im = Image.new('RGBA', ((W + 2 * M) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
-    R, Q = nodes(m['road']), nodes(m['water']) if m.get('water') else set()
+    M = m.get('left', globals()['M'])  # 왼쪽 여백 (칸). 1-4는 연출에서 넓게 보여 주려고 더 넓다
+    im = Image.new('RGBA', ((W + M + globals()['M']) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
+    R, Q = nodes(m.get('pre', []) + m['road'][1:] if m.get('pre') else m['road']), nodes(m['water']) if m.get('water') else set()
     mk = lambda N, x, y: sum(1 << k for k, (a, b) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))) if (x + a, y + b) in N)
     for y in range(-V, H + V):
-        for x in range(-M, W + M):
+        for x in range(-M, W + globals()['M']):
             d, w = mk(R, x, y), mk(Q, x, y); at = (x * T + ox, y * T + oy)
             im.paste(S[f'grass{r.choice((0, 1, 2, 3))}'], at)
             if w: im.paste(S[f'water{w:02d}'], at)
@@ -61,10 +62,12 @@ def build(m, seed=5):
     # 길·물·자리·수호물에 겹치지 않게 물건을 놓는다
     def near(x, y, N, d): return any(abs(a * T - x) < d and abs(b * T - y) < d for a, b in N)
     ex, ey = m['end']; O = []
+    PR = nodes(m['pre']) if m.get('pre') else set()
     def ok(x, y, w, h):
         for j in range(0, h, 12):
             for i in range(-w // 2, w // 2 + 1, 12):
                 if near(x + i, y - j, R, 23) or near(x + i, y - j, Q, 26): return False
+                if PR and x < -2 * T and near(x + i, y - j, PR, 62): return False  # 연출에서만 보이는 왼쪽 길 둘레는 풀밭으로 비운다
         if any(x + w / 2 > a - 17 and x - w / 2 < a + 17 and y > b - 30 and y - h < b + 5 for a, b, *_ in m['seats']): return False
         if any(x + w / 2 > a - c and x - w / 2 < a + c and y > b - d and y - h < b + d for a, b, c, d in m.get('keep', [])): return False
         if st and x + w / 2 > ex - 44 and x - w / 2 < ex + 44 and y > ey - 80 and y - h < ey + 40: return False
@@ -78,8 +81,8 @@ def build(m, seed=5):
             for _ in range(5): x, y = a + int(r.gauss(0, 30)), b - 14 + int(r.gauss(0, 9))
             if not near(x, y, R, 22): im.putpixel((x + ox, y + oy), tiles.PK[r.choice((3, 4))] + (255,)); im.putpixel((x + ox + 1, y + oy), tiles.PK[2] + (255,))
     for x, y in m.get('bush', []): O.append((r.choice(('bush0', 'bush1', 'rock0', 'rock0')), x, y + 8, 30))
-    for _ in range(9000):
-        x, y = r.randrange(-M * T, (W + M) * T), r.randrange(-V * T, (H + V) * T + 40)
+    for _ in range(9000 + (M - 7) * 500):
+        x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
         n = r.choice(('tree0', 'tree1', 'tree2', 'tree0', 'tree1', 'tree3'))
         w, h = S[n].size
         if ok(x, y, int(w * .8), int(h * .92)): O.append((n, x, y, w))
