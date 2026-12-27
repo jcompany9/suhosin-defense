@@ -30,7 +30,7 @@ const NEAR_UP=1.25,HIGH_UP=1.2; // 붉은 자리(길 옆): 근거리 공격 +25%
 const slotKind=u=>u.on&&seats()[u.s]?seats()[u.s][3]:'';
 const rng=u=>(1+upv(u.t,'rng'))*(slotKind(u)=='high'?HIGH_UP:1)*Math.round(TY[u.t].rng*(1+CLS[TY[u.t].c].rup*u.g)*(1+atv(u.t,'far')/100));
 const EN={
- n:{name:['처녀귀신','달걀귀신','꼬마 도깨비','꼬마 도깨비','빗자루 도깨비','북 치는 도깨비'],tag:'일반',hp:1,v:44,def:0,g:6,r:13},
+ n:{name:['처녀귀신','달걀귀신','꼬마 도깨비','꼬마 도깨비','빗자루 도깨비','북 치는 도깨비','짚단 도깨비'],tag:'일반',hp:1,v:44,def:0,g:6,r:13},
  f:{name:['여우 요괴','도깨비불','여우 요괴','도깨비불','외다리 도깨비'],tag:'속도형',hp:.7,v:80,def:0,g:7,r:12},
  a:{name:['돌 요괴','솥뚜껑 도깨비','솥뚜껑 도깨비'],tag:'방어형',hp:1.3,v:36,def:.4,g:9,r:14},
  s:{name:['두억시니','뿔도깨비','뿔도깨비'],tag:'강력한 몬스터',hp:3,v:32,def:.2,g:14,r:17},
@@ -109,14 +109,15 @@ const waveOf=(s,h)=>{const id=S.m.mode!='boss';if(!id){const d=Math.min(eff(s),4
 const SWV=['nnnnnff','nnnnnnfff','SS..nnnnnff','pp..nnnDnnnff','nnnnBnnff','nnn','HHH.T.nnnnnnff','SS.nnDnnnnfB.pp','T.nnnnBnnnff.HH.T','SSnnnnDnnnnfff.W.HH.Bpp'];
 function swSpawn(c){if(c=='T'){/* 수호물 가까운 길에 떨어진다. 떨어질 곳을 미리 보여 준다 */const R0=P().R[0],d=(.58+Math.random()*.24)*R0.LEN*KU,p=at(R0,d),T=2.6;FX.on('swmark',{x:p[0],y:p[1],T});return throwIn('g',d,-90,40,T,150)}
  if(c=='D'){spawn('n');const e=B.es[B.es.length-1];e.v=5;e.jx=e.jy=0;e.hp*=3.2;e.mx=e.hp;return e}
- const K={S:['a',2,2.2],B:['n',4,2.6],H:['f',4,1.7],W:['m',7,1]}[c];if(K){spawn(K[0]);const e=B.es[B.es.length-1];e.v=K[1];e.hp*=K[2];e.mx=e.hp;e.sw=c;e.swt=c=='B'?2:c=='W'?3:1.5;e.tn='';return e}return spawn(c)}
+ const K={S:['a',2,2.2],B:['n',4,2.6],H:['f',4,1.7],W:['m',7,1]}[c];if(K){spawn(K[0]);const e=B.es[B.es.length-1];e.v=K[1];e.hp*=K[2];e.mx=e.hp;e.sw=c;e.swt=c=='B'?2:c=='W'?3:1.5;e.tn='';return e}
+ const e=spawn(c),q=B.es[B.es.length-1];if(c=='n')q.v=6/* 졸개는 짚단 도깨비 (사용자 그림) */;return e}
 function swFoeStep(dt){/* 적마다 하는 짓 */const R0=P().R[0];for(const e of B.es){if(!e.sw||e.dead||e.tw||e.air>0)continue;
   if(e.hopL>0){e.hopL-=dt;if(!(e.stn>0)&&!e.atS)e.d=Math.min(e.d+230*KU*dt,LR(e)-1)}
   if(e.brm){const m=e.brm;m.t-=dt;if(e.stn>0||e.twV&&e.twI){e.brm=null;m.off=1;continue}if(m.t<=0){e.brm=null;m.off=1;const u=m.u,hit=u.on&&u.s==m.s;FX.on('brhit',{x:m.x,y:m.y,hit});if(hit){u.st=2.6;u.sk0='stun';u.an=u.w8=u.ul=0}}}
   if((e.swt-=dt)>0||e.stn>0)continue;
   if(e.sw=='H'){e.swt=2.4;e.hopL=.4;FX.on('swhop',e)}
   else if(e.sw=='B'){let b=null,d0=100*KU;for(const u of placed()){const d=Math.hypot(u.x-e.x,u.y-e.y);if(d<d0&&!(u.st>0)){d0=d;b=u}}if(!b){e.swt=.4;continue}e.swt=5.5;e.brm={u:b,s:b.s,x:b.x,y:b.y,t:1.5,T:1.5};FX.on('brmark',e.brm)}
-  else if(e.sw=='W'){e.swt=6;if(B.es.filter(x=>!x.dead).length<26){const d=(.5+Math.random()*.35)*R0.LEN*KU,p=at(R0,d);FX.on('swmark',{x:p[0],y:p[1],T:1.6});throwIn('n',d,e.x,e.y-30,1.6,110)}}}}
+  else if(e.sw=='W'){e.swt=6;if(B.es.filter(x=>!x.dead).length<26){const d=(.5+Math.random()*.35)*R0.LEN*KU,p=at(R0,d);FX.on('swmark',{x:p[0],y:p[1],T:1.6});throwIn('n',d,e.x,e.y-30,1.6,110).v=6}}}}
 function swFront(e,u){/* 솥뚜껑: 앞(가는 쪽)에서 오는 공격인가 */const a=at(PR(e),e.d),b=at(PR(e),Math.min(e.d+10,LR(e)-1));return (u.x-e.x)*(b[0]-a[0])+(u.y-e.y)*(b[1]-a[1])>0}
 const SWN=4/* 이만큼 모아 쓸면 쿨이 준다 */,SWM=n=>.6+.6*n/* 회오리에 n마리 모아 베면 이 배수로 아프다 (많이 모을수록 훨씬 세다) */,SWL=.6/* 안 모으고 베면 약하다 */,SWB=6/* 다섯 넘게 쓸면 둘 다 쿨이 이만큼(초) 줄어든다 */;
 const swOn=t=>S.units.find(u=>u.on&&u.t==t),swTor=()=>(B.tor||[]).filter(o=>o.t>0&&!o.mini),swIn=o=>B.es.filter(e=>!e.dead&&e.twI==o.id).length;
