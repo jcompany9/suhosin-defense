@@ -12,8 +12,8 @@ def ground(a):# 발 디딘 자리: 맨 아래 12줄에서 왼발·오른발 바�
     yb=lambda c:max(np.where(m[:,x])[0][-1] for x in range(c[0],c[1]+1) if m[:,x].any())
     return (x0+x1)/2,(yb((x0,mid))+yb((mid+1,x1)))/2
 G=[ground(a) for a in A];CUT=[0,8,16,25,34,43];AN=[]
-for k in range(5):# 동작마다 기준점 하나 (장마다 바꾸면 덜덜 떨린다). 서 있기 기준을 발 구르기·포효·지팡이에도 쓴다
-    q=G[CUT[k]:CUT[k+1]] if k<2 else G[8:16];AN+=[(int(round(np.median([g[0] for g in q]))),int(round(np.median([g[1] for g in q]))))]*(CUT[k+1]-CUT[k])
+for k in range(5):# 모든 동작이 서 있기 기준점 하나를 쓴다 (걷기도 같은 방향 그림이라 몸 자리가 같다. 장마다 바꾸면 덜덜 떨린다)
+    q=G[8:16];AN+=[(int(round(np.median([g[0] for g in q]))),int(round(np.median([g[1] for g in q]))))]*(CUT[k+1]-CUT[k])
 for f in os.listdir(OUT):os.remove(OUT+f)
 L=[]
 for i,a in enumerate(A):
