@@ -1,4 +1,4 @@
-import {plan,tileMap,CHAPTERS,setTW,TW,wideMap} from './plan.js';
+import {plan,tileMap,CHAPTERS,setTW,TW,wideMap,wideHop} from './plan.js';
 /*LOGIC*/
 let L;const WD=!!globalThis.WIDE/* 가로 시험판 */;let WHP=1;const setWHP=v=>WHP=v/* 가로 시험판 적 체력 배수 */;
 // ───── 기획서에 나온 확정값 ─────
@@ -117,9 +117,16 @@ function swBurst(e){/* 항아리가 깨지며 안에 있던 도깨비불이 쏟�
 const EGG={dt:.1,go:1.15,fly:.75,R:250,T:3,cd:6.5}/* 계란 던지기: 그림 한 장, 손을 떠나는 때, 나는 시간, 닿는 거리, 실명 시간, 다시 던지기까지 (초) */,BEAT={f:[0,1,2,3,0,1,2,3,4,4,4],dt:.12,go:.96,R:120,sp:1.7,T:3.5,cd:5}/* 북 치기: 그림 순서, 한 장 시간, 북소리가 퍼지는 때, 닿는 거리, 빨라지는 배수, 이어지는 시간(초), 다시 치기까지 */,SLAM={up:1.5,land:2,end:2.5,R:104,at:1.2/* 수호물 앞에서 칠 때 기절 시간 */,aw:1.3/* 그때 원이 뜨는 시간 */}/* 두억시니 내려찍기: 주먹 들기 끝, 쿵, 끝(초), 닿는 거리 */,PUNCH=2.2/* 덩치가 수호물을 치는 간격(초) */,KICK={hit:.62,end:1.25,f:[[0,0],[.12,1],[.36,2],[.6,3],[.7,4],[.86,5],[1,6],[1.12,7]]}/* 발차기: 언제 맞고 언제 끝나나, 몇 초에 몇 번 그림 */;
 function slamHit(e,T){/* 두억시니가 내려찍음: 원 안 지신은 모두 기절. 계란이 붙어 있으면 계란은 떨어진다 */let n=0;for(const u of placed())if(Math.hypot(u.x-e.x,(u.y-e.y)*1.25)<=SLAM.R*KU){u.bld=0;u.st=Math.max(u.st>0?u.st:0,T);u.sk0='stun';u.an=u.w8=u.ul=0;n++}return n}
 const swAimed=u=>B.es.some(e=>!e.dead&&(e.brm&&e.brm.u==u||e.eg&&e.eg.m.u==u))||(B.egg||[]).some(m=>m.u==u);/* 빗자루나 계란이 이미 노리는 지신: 둘이 겹쳐 노리지 않는다 */
+const HOPX={aw:.75/* 웅크리는 시간: 이때 원이 뜬다 */,fly:.7/* 날아가는 시간 */,zone:26/* 뜨는 곳 둘레 (칸) */};let HOPC=null;
+function hopSpots(){/* 지금 맵의 넘는 곳을 길 위 거리로 바꿔 둔다 */const st=MS().st,key=st+':'+P().R[0].LEN;if(HOPC&&HOPC.key==key)return HOPC.L;const R0=P().R[0],L=[],near=(x,y)=>{let b=0,m=1e9;for(let d=R0.on*KU;d<R0.LEN*KU;d+=3*KU){const p=at(R0,d),v=Math.hypot(p[0]-x*KU,p[1]-y*KU);if(v<m){m=v;b=d}}return b};
+ if(WD&&S.m.map==0)for(const[x0,y0,x1,y1]of wideHop(st)){const d1=near(x0,y0),d2=near(x1,y1);if(d2>d1)L.push({d1,d2,p:at(R0,d2)})}HOPC={key,L};return L}
 function swFoeStep(dt){/* 적마다 하는 짓 */const R0=P().R[0];for(const u of S.units)if(u.bld>0)u.bld-=dt;
  if(B.egg&&B.egg.length){for(const m of B.egg){m.f+=dt;m.q=Math.min(1,(EGG.go+m.f)/(EGG.go+EGG.fly));if(m.f>=EGG.fly){m.off=1;const hit=m.u.on&&m.u.s==m.s&&!(m.u.st>0)/* 기절한 지신엔 안 묻는다 */;if(hit)m.u.bld=EGG.T;FX.on('egghit',{x:m.x,y:m.y,hit,u:m.u})}}B.egg=B.egg.filter(m=>!m.off)}
  for(const e of B.es){if(!e.sw||e.dead||e.tw||e.air>0)continue;
+  if(e.sw=='H'&&e.sc){/* 외다리 가로지르기: 웅크려 힘을 모았다가 길을 건너뛴다. 웅크린 동안 기절시키면 못 뛴다. 날아가는 동안은 안 맞는다 */const c=e.sc;c.t+=dt;e.spm=.001;
+   if(!c.go){if(e.stn>0){e.sc=null;e.hp1=0;e.spm=1;continue}if(e.d<c.d0-18*KU){/* 밀려났으면 다시 와서 뛴다 */e.sc=null;e.scU&=~(1<<c.i);e.hp1=0;e.spm=1;continue}e.hp1=.25;if(c.t>=HOPX.aw){c.go=1;c.t=0;const p=at(PR(e),c.d2);c.j0=[e.jx||0,e.jy||0];c.o=[e.x-p[0]-c.j0[0],e.y-p[1]-c.j0[1]];e.d=c.d2;e.jx=c.j0[0]+c.o[0];e.jy=c.j0[1]+c.o[1];FX.on('swhop',e)}continue}
+   e.d=c.d2/* 공중에선 밀리지 않는다 */;const q=Math.min(1,c.t/HOPX.fly);e.jx=c.j0[0]+c.o[0]*(1-q);e.jy=c.j0[1]+c.o[1]*(1-q);e.hp1=.3+.69*q;e.inv=Math.max(e.inv||0,.08);if(q>=1){e.sc=null;e.hp1=0;e.hpn=0;FX.on('swhop',e);FX.on('hopland',e)}continue}
+  if(e.sw=='H'&&!e.atS&&!(e.stn>0)&&e.hp1!=null&&e.hp1<.3){/* 넘는 곳에 닿았나 (한 곳은 한 번만) */const HS=hopSpots();for(let i=0;i<HS.length;i++){const h=HS[i];if(e.d>=h.d1&&e.d<h.d1+HOPX.zone*KU&&!((e.scU||0)>>i&1)){e.scU=(e.scU||0)|1<<i;e.sc={t:0,d2:h.d2,i,d0:e.d};FX.on('swmark',{x:h.p[0],y:h.p[1],T:HOPX.aw+HOPX.fly,e});break}}if(e.sc)continue}
   if(e.sw=='H'){/* 외다리: 땅에 있을 땐 멈추고, 뛰어 있는 동안만 나아간다. 세 번째마다 크게 뛴다. hp: 한 번 뛰기의 진행 (0~1) */if(e.atS||e.stn>0){e.hp1=0;e.spm=1;continue}if(e.hp1==null){e.hp1=Math.random()*.2;e.hpn=0}const big=e.hpn%3==2;e.hp1+=dt/(big?1:.72);if(e.hp1>=1){e.hp1-=1;e.hpn++;FX.on('swhop',e)}const air=e.hp1>.3;e.spm=air?(big?2.6:1.35):.001;continue}
   if(e.kk){const k=e.kk;k.t+=dt;e.spm=.001;if(e.stn>0&&!k.go){for(const q of k.V)q.kkd=0;e.kk=null;e.spm=1;continue}
    if(!k.go){for(const q of k.V)if(!q.dead)q.stn=Math.max(q.stn||0,.2);if(k.t>=KICK.hit){k.go=1;const V=k.V.filter(q=>!q.dead&&!q.tw);FX.on('kick',e,{n:V.length,f:k.fx});V.forEach((q,i)=>{const d=Math.min(LR(e)-120*KU,Math.max(e.d+90*KU,(.45+Math.random()*.38)*R0.LEN*KU)),p=at(R0,d);q.stn=0;q.kkd=0;q.jx=(Math.random()-.5)*14;q.jy=(Math.random()-.5)*14;FX.on('swmark',{x:p[0],y:p[1],T:1.25+i*.12});twSet(q,d,e.x+k.fx*(30+i*9)*KU,e.y-6*KU,1.25+i*.12,120+i*18)})}}
