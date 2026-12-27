@@ -531,11 +531,11 @@ header.skh h2 .lvt{font:13px G11B,G11;color:#ffd070;margin-left:6px}
 html.wide #w{max-width:none}
 html.wide #autob,html.wide #labb,html.wide #tst,html.wide #hgw,html.wide #hgn,html.wide #chal{display:none!important}
 html.wide #hud{padding:0;inset:0;display:block}
-html.wide #hud .mid{position:absolute;left:calc(66px + env(safe-area-inset-left));top:42px;min-width:0;width:150px;text-align:left;padding-bottom:6px}
-html.wide #hud .mid #stg{text-align:left;font-size:15px}
+html.wide #hud .mid{position:absolute;left:50%;transform:translateX(-50%);top:8px;min-width:0;width:170px;text-align:center;padding-bottom:6px}
+html.wide #hud .mid #stg{text-align:center;font-size:15px}
 html.wide #hud>div:last-child{position:absolute;right:calc(10px + env(safe-area-inset-right));top:10px;width:40px;min-width:0}
 html.wide #setb{right:0;top:0}html.wide #pzb{right:0;top:48px}html.wide #hud.px #spdb{right:0;top:96px}
-html.wide #hbar{position:fixed;left:calc(62px + env(safe-area-inset-left));top:6px;right:auto;bottom:auto;width:170px}
+html.wide #hbar{position:fixed;left:calc(8px + env(safe-area-inset-left));top:6px;right:auto;bottom:auto;width:170px}
 html.wide #pn.idle{left:auto;right:0;top:auto;bottom:0;width:auto;padding:0 calc(8px + env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 0}
 html.wide #pn.idle:not(.dopen) #dtab{flex:0 0 auto}
 html.wide #pn.idle:not(.dopen) #dtab .dop{font-size:0;min-width:64px;min-height:42px;padding:0 10px}
@@ -544,7 +544,7 @@ html.wide #pn.idle.dopen{top:0;width:min(340px,54vw);padding:8px calc(8px + env(
 html.wide #pn.idle.dz #bench.ir{height:calc(100vh - 66px);height:calc(100dvh - 66px);grid-auto-rows:78px;align-content:start}
 html.wide #sheet.indrw{height:calc(100vh - 66px);height:calc(100dvh - 66px)}
 html.wide #sheet:not(.indrw){max-width:480px;margin:0 auto;top:10px;max-height:calc(100% - 20px)}
-html.wide #bossbar{top:8px}
+html.wide #bossbar{top:44px}
 #wui{display:none}html.wide #wui{display:block}
 #wpt{position:absolute;left:calc(8px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
 #wpt button{all:unset;position:relative;width:46px;height:min(52px,calc((100vh - 40px)/6));box-sizing:border-box;background:#1a140c;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #6a4224;overflow:hidden;cursor:pointer;color:#c8a060;font:22px G11B,G11;display:flex;align-items:center;justify-content:center}

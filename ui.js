@@ -490,8 +490,8 @@ let sghpW=1;function sgHpTick(dt){const pn=$('pn');if(!pn)return;let e=$('sghp')
 function hbar(){/* 정보창 바로 위 한 줄: 왼쪽 체력, 오른쪽 수호물 경험치 */let h=$('hbar');if(!h){h=document.createElement('div');h.id='hbar';$('pn').prepend(h)}return h}
 
 /* 맵의 지신을 잡으면 작은 지도 위에 ✕ (여기 놓으면 내리기) */
-function overX(x,y){const e=$('dropx');if(!e||e.hidden)return 0;const r=e.getBoundingClientRect();return Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2))<46}
-function dropXTick(){let e=$('dropx');if(!e){e=document.createElement('div');e.id='dropx';e.innerHTML='<b>✕</b>';e.hidden=true;document.body.appendChild(e)}const on=!!(dg&&dg.u&&dg.mv&&!dg.bench&&!B_()&&Q.placed().includes(dg.u));if(e.hidden==on)e.hidden=!on;if(!on)return;if(WD){e.style.cssText='left:auto;margin:0;right:26px;top:auto;bottom:26px'/* 가로: 자리를 안 가리게 오른쪽 아래 단추 위에 */;}else{const r=$('pn').getBoundingClientRect();e.style.top=Math.round(r.top-96)+'px'};e.classList.toggle('hot',dg.cx!=null&&overX(dg.cx,dg.cy))}
+function overX(x,y){const e=$('dropx');if(!e||e.hidden)return 0;const r=e.getBoundingClientRect();const d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(WD&&ghost&&ghost.seat!=null){/* 가로: 바로 옆 자리가 손가락에 더 가까우면 자리가 먼저 */const q=Q.seats()[ghost.seat],p=q&&scr(q[0],0,q[1]);if(p&&Math.hypot(x-p[0],y-p[1])<d)return 0}return d<(WD?40:46)}
+function dropXTick(){let e=$('dropx');if(!e){e=document.createElement('div');e.id='dropx';e.innerHTML='<b>✕</b>';e.hidden=true;document.body.appendChild(e)}const on=!!(dg&&dg.u&&dg.mv&&!dg.bench&&!B_()&&Q.placed().includes(dg.u));if(e.hidden==on)e.hidden=!on;if(!on)return;if(WD){e.style.cssText='width:50px;height:50px;margin:0 0 0 -25px;top:auto;bottom:calc(6px + env(safe-area-inset-bottom))'/* 가로: 화면 가운데 맨 아래 */;}else{const r=$('pn').getBoundingClientRect();e.style.top=Math.round(r.top-96)+'px'};e.classList.toggle('hot',dg.cx!=null&&overX(dg.cx,dg.cy))}
 if(window.__g)window.__g.scrU=u=>scr(wx(u),20,wz(u));
 if(window.__g)window.__g.openMM=()=>{MMBIG=1};
 
