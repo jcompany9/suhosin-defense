@@ -7,7 +7,7 @@ OUT='art/frames/52_0/';os.makedirs(OUT,exist_ok=True)
 rd=lambda n:[np.array(f.convert('RGBA')) for f in ImageSequence.Iterator(Image.open(f'art/src_foe/elder_{n}.gif'))]
 A=rd('walk')+rd('idle')+rd('stomp')+rd('roar')+rd('slam')
 for a in A:a[...,3]=np.where(a[...,3]>120,255,0);a[a[...,3]==0]=0
-foot=max(np.where(a[...,3].any(1))[0][-1] for a in A[8:16]);cx=int(np.mean([np.where(a[foot-2:foot+1,:,3].any(0))[0].mean() for a in A[8:16]]))
+foot=max(np.where(a[...,3].any(1))[0][-1] for a in A[8:16]);cx=A[0].shape[1]//2 # 가로 기준은 그림 한가운데 (뒤집어도 제자리)
 for f in os.listdir(OUT):os.remove(OUT+f)
 L=[]
 for i,a in enumerate(A):
