@@ -138,7 +138,7 @@ const ZUP=.1; // 초월 1번에 오르는 공격력
 const seats=()=>P().spots;
 // 화면이 바뀌어 맵 너비가 달라지면: 적은 같은 비율 지점으로, 지신은 같은 번호 자리로 옮긴다
 function retile(w){const o=P().R.map(r=>r.LEN);if(!setTW(w))return 0;const n=P().R;if(B)for(const e of B.es){const i=e.rt||0;if(o[i]&&n[i])e.d*=n[i].LEN/o[i]}if(S)for(const u of S.units)if(u.on&&u.s!=null&&seats()[u.s])sit(u,u.s);return 1}
-const sit=(u,i)=>{const q=seats()[i];u.on=1;u.s=i;u.x=q[0]*KU;u.y=q[1]*KU};
+const sit=(u,i)=>{const q=seats()[i],X=q[0]*KU,Y=q[1]*KU,j=u.jp;if(j&&j.st){/* 제자리에서 쓰는 스킬 도중에 옮기면 몸도 같이 간다 */const a=X-j.x0,b=Y-j.y0;for(const k of['x0','x','tx'])j[k]+=a;for(const k of['y0','y','ty'])j[k]+=b}u.on=1;u.s=i;u.x=X;u.y=Y};
 function seat(){ // 같은 것은 하나만 싸우고, 나머지는 목록에서 합성을 기다린다
  if(S.m.mode=='boss'){for(const u of S.units)if(u.on&&!(u.s<MAXP))u.on=0;return} // 보스전: 자리는 손으로 정한다
  const Z=seats(),have={},top={},all=[];for(const u of [...S.units].sort((a,b)=>(b.god!=null)-(a.god!=null)||!!b.sm-!!a.sm||b.g-a.g||b.on-a.on)){const k=u.god!=null?500+u.god:u.sm?600+u.id:u.t*9+u.g;if(have[k]){u.on=0;continue}have[k]=1;all.push([u,u.g+(top[u.t]?0:100)]);top[u.t]=1}
@@ -316,7 +316,7 @@ function mkStep(dt){for(const e of B.es)if(e.mkh>0)e.mkh-=dt;for(const u of S.un
      if(j.k=='u'){const L=[e,...foes(e.x,e.y,UCT.r*KU).filter(x=>x!=e&&x.k!='b').slice(0,Math.round(UCT.n*ulSz(u.t)))];FX.on('uphit',e,{f:j.f});L.forEach((x,i)=>{strike(x,i?A*.5:A,8,u);if(!x.dead&&!x.tw)skyThrow(x)})}
      else if(j.k=='v'){FX.on('vthit',e,{f:j.f});strike(e,A,8,u);if(!e.dead){stunE(e,e.k=='b'&&!e.mini?C.bs:C.s);e.sq=.35}}
      else if(j.k=='k')fkHit(u,{e,a:dA(u)*.25/* 피해는 약하게: 죽이기보다 밀어내는 기술 */,P:FK.push*ulSz(u.t)})}}
-   if(a>=C.end){if(!j.bk){j.bk=1;j.x1=j.x;j.y1=j.y;FX.on('mkback',u)}const v=Math.min(1,(a-C.end)/MKJ.bk),q=v*v*(3-2*v);j.x=j.x1+(j.x0-j.x1)*q;j.y=j.y1+(j.y0-j.y1)*q;j.h=Math.sin(Math.PI*v)*44}}
+   if(a>=C.end){if(!j.bk){j.bk=1;j.x1=j.x;j.y1=j.y;FX.on('mkback',u)}const v=Math.min(1,(a-C.end)/MKJ.bk),q=v*v*(3-2*v);j.x=j.x1+(u.x-j.x1)*q;j.y=j.y1+(u.y-j.y1)*q;/* 지금 자리로 돌아온다 */j.h=Math.sin(Math.PI*v)*44}}
   if(j.k=='c'&&j.go&&B.cl&&B.cl.some(c=>c.u==u))C.end=Math.max(C.end,j.t-MKP+.05)/* 분신이 다 사라질 때까지 준비 자세 유지 */;
   const te=j.st?MKP+C.end:mkTot(C);u.hold=Math.max(0,te-j.t+.05);if(j.t>=te){u.jp=null;u.f=j.f}}}
 function flurStep(u,j,dt,a){/* 연타: 주먹을 마구 날린다. 과녁이 쓰러지면 다음 적 앞으로 폴짝 옮겨 가 이어서 때린다. 마지막은 센 스트레이트 */
@@ -479,7 +479,7 @@ function roarStep(dt){for(const u of S.units){const r=u.roar;if(!r)continue;r.t+
   r.n++;FX.on('roarw',{x:u.x,y:u.y,R:r.R,n:r.n,st})}
  if(r.t>=RO_T){u.roar=null;u.cd=Math.max(u.cd||0,.5)/* 끝나면 기본 자세로 돌아가 잠깐 쉬었다가 공격 */}}}
 function leap(u){const pts=lpPts(u);u.hold=LP_N*(LP_UP+LP_STAY)+LP_BACK;u.leap={P:[[u.x,u.y],...pts],t:0,n:0,a:power(u)/TY[u.t].cd*UL[11].k*2.5*stat(u.t).p*.45};FX.on('leap',u)}
-function leapStep(dt){for(const u of S.units){const l=u.leap;if(!l)continue;l.t+=dt;const H=LP_UP+LP_STAY;
+function leapStep(dt){for(const u of S.units){const l=u.leap;if(!l)continue;if(l.n>0)l.P[0]=[u.x,u.y]/* 돌아올 땐 지금 자리로 */;l.t+=dt;const H=LP_UP+LP_STAY;
  while(l.n<LP_N&&l.t>=l.n*H+LP_UP){const p=l.P[l.n+1],big=l.n==LP_N-1,R2=LP_R*(big?1.25:1);for(const e of B.es){if(e.dead)continue;const d=Math.hypot(e.x-p[0],e.y-p[1]);if(d<R2+EN[e.k].r*.5){strike(e,l.a*(big?1.5:1)*(d<R2*.5?1.3:1),11);e.kb=(e.kb||0)+(e.k=='b'?12:Math.round((big?75:50)*(1-d/(R2*1.6))));e.sq=.3;e.ice=Math.max(e.ice||0,.4);e.ik=.2}}l.n++;FX.on('leapland',{tx:p[0],ty:p[1],big,n:l.n},u)}
  if(l.t>=LP_N*H+LP_BACK){u.leap=null;FX.on('leapend',u)}}}
 const RUSH_D=240/* 한 번에 달리는 거리 (6칸) */,RUSH_J=.45/* 뛰어 들어가고 나오는 시간 */,RUSH_L=.18/* 내려찍고 달리기까지 */;
@@ -488,7 +488,7 @@ function rush(u){/* 멧돼지 돌진: 대지 강타 자세로 길에 뛰어내�
  const Rt=PR(bst),d=bst?Math.min(LR(bst)-ST_GAP*KU,bst.d+30+EN[bst.k].v*(RUSH_J+RUSH_L)*(Rt.SPD||1)):LR(null)-ST_GAP*KU,p=at(Rt,d),e0=Math.max(0,d-RUSH_D);u.hold=99;
  u.rush={in:0,jv:0,R:Rt,rt:bst&&bst.rt||0,d,end:e0,v:RUSH_V,pz:0,x:u.x,y:u.y,ax:u.x,ay:u.y,bx:p[0],by:p[1],f:p[0]>=u.x?1:-1,hit:new Set(),a:power(u)/TY[u.t].cd*UL[11].k*2.5*stat(u.t).p*.55};FX.on('rush',u)}
 function rushStep(dt){for(const u of S.units){const r=u.rush;if(!r)continue;
- if(r.in!=null||r.out!=null){/* 뛰어 들어가기·돌아오기 */const o=r.out!=null,t=o?(r.out+=dt):(r.in+=dt),v=Math.min(1,t/RUSH_J);r.jv=v;r.x=r.ax+(r.bx-r.ax)*v;r.y=r.ay+(r.by-r.ay)*v;if(v>=1){if(o){u.rush=null;u.hold=0;FX.on('rushend',u);continue}if(!r.ld){r.ld=1;FX.on('rushland',u)}if(t>=RUSH_J+RUSH_L){r.in=null;const q=at(r.R,Math.max(0,r.d-6));r.f=q[0]<r.x-.1?-1:q[0]>r.x+.1?1:r.f}}continue}
+ if(r.in!=null||r.out!=null){/* 뛰어 들어가기·돌아오기 */const o=r.out!=null;if(o){r.bx=u.x;r.by=u.y}const t=o?(r.out+=dt):(r.in+=dt),v=Math.min(1,t/RUSH_J);r.jv=v;r.x=r.ax+(r.bx-r.ax)*v;r.y=r.ay+(r.by-r.ay)*v;if(v>=1){if(o){u.rush=null;u.hold=0;FX.on('rushend',u);continue}if(!r.ld){r.ld=1;FX.on('rushland',u)}if(t>=RUSH_J+RUSH_L){r.in=null;const q=at(r.R,Math.max(0,r.d-6));r.f=q[0]<r.x-.1?-1:q[0]>r.x+.1?1:r.f}}continue}
  r.ph=((r.ph||0)+dt/RUSH_STEP)%1;const land=r.ph<r.pp;r.pp=r.ph;if(land)FX.on('stomp',u);if(r.pz>0){r.pz-=dt;continue}const d0=r.d;r.d-=r.v*dt*(r.ph<.62?1.55:.12);const p=at(r.R,Math.max(0,r.d)),dx=p[0]-r.x;if(Math.abs(dx)>.2)r.f=dx<0?-1:1;r.x=p[0];r.y=p[1];
  for(const e of B.es){if(e.dead||r.hit.has(e)||(e.rt||0)!=r.rt&&Math.hypot(e.x-r.x,e.y-r.y)>40)continue;if(e.d<=d0+18&&e.d>=r.d-18){r.hit.add(e);strike(e,r.a,11);e.kb=(e.kb||0)+(e.k=='b'?18:RUSH_KB);e.sq=.25;r.pz=.1;e.ice=Math.max(e.ice||0,.6);e.ik=.15;FX.on('rushhit',e,u)}}
  if(r.d<=r.end){/* 정해진 거리를 다 달렸으면 뛰어서 제자리로 */r.out=0;r.jv=0;r.ax=r.x;r.ay=r.y;r.bx=u.x;r.by=u.y;r.f=u.x>=r.x?1:-1;FX.on('rushout',u)}}}
@@ -931,14 +931,14 @@ function nskStep(dt){if(!B)return;mvStep(dt);huntStep(dt);if(B.nq&&B.nq.length){
 const claw=(e,big)=>(B.claw=B.claw||[]).push({x:e.x,y:e.y-10,a:Math.random()*.6-.3+(Math.random()<.5?0:Math.PI),t:.35,m:.35,big});
 function mvGo(u,legs,end){u.mv={x:u.x,y:u.y,h:0,legs,i:-1,t:0,end};mvNext(u)}
 function mvNext(u){const m=u.mv;m.i++;const L=m.legs[m.i];if(!L){m.done=1;return}m.t=0;m.sx=m.x;m.sy=m.y;const p=L.to?L.to():null;m.tx=p?p[0]:m.x;m.ty=p?p[1]:m.y;if(p)u.f=m.tx<m.sx?-1:1}
-function mvStep(dt){if(B.bst){for(const b of B.bst){if(b.sp>0)b.sp-=dt;if(b.vt!=null){b.vt-=dt;if(b.vt<=0)b.gone=1}}B.bst=B.bst.filter(b=>!b.gone)}for(const u of [...S.units,...(B.bst||[])]){const m=u.mv;if(!m)continue;u.cd=Math.max(u.cd||0,.2);if(m.done){u.mv=null;if(m.end)m.end();continue}const L=m.legs[m.i];m.t+=dt;const v=Math.min(1,m.t/L.dur),e=v*v*(3-2*v);m.x=m.sx+(m.tx-m.sx)*e;m.y=m.sy+(m.ty-m.sy)*e;m.h=(L.hop||0)*Math.sin(Math.PI*v);m.atk=L.atk&&v>.3;if(L.at)for(const a of L.at)if(!a.d&&v>=a[0]){a.d=1;a[1](m)}if(v>=1){if(L.then)L.then(m);if(m.legs.length>m.i+1||L.more){if(L.more)L.more(m)}mvNext(u)}}}
+function mvStep(dt){if(B.bst){for(const b of B.bst){if(b.sp>0)b.sp-=dt;if(b.vt!=null){b.vt-=dt;if(b.vt<=0)b.gone=1}}B.bst=B.bst.filter(b=>!b.gone)}for(const u of [...S.units,...(B.bst||[])]){const m=u.mv;if(!m)continue;u.cd=Math.max(u.cd||0,.2);if(m.done){u.mv=null;if(m.end)m.end();continue}const L=m.legs[m.i];if(L.hm){m.tx=u.x;m.ty=u.y}/* 돌아올 땐 지금 자리로 (도중에 옮겼어도) */m.t+=dt;const v=Math.min(1,m.t/L.dur),e=v*v*(3-2*v);m.x=m.sx+(m.tx-m.sx)*e;m.y=m.sy+(m.ty-m.sy)*e;m.h=(L.hop||0)*Math.sin(Math.PI*v);m.atk=L.atk&&v>.3;if(L.at)for(const a of L.at)if(!a.d&&v>=a[0]){a.d=1;a[1](m)}if(v>=1){if(L.then)L.then(m);if(m.legs.length>m.i+1||L.more){if(L.more)L.more(m)}mvNext(u)}}}
 const sideOf=(u,e)=>[e.x-(e.x>=u.x?1:-1)*16,e.y+1];
-function tLeap(u){const R=lr(rng(u)*1.4);let b=strongOf(u,R);if(!b)return 0;const A=power(u)*1.6,home=[u.x,u.y],L=40;let jumps=0;
+function tLeap(u){const R=lr(rng(u)*1.4);let b=strongOf(u,R);if(!b)return 0;const A=power(u)*1.6,L=40;let jumps=0;
  /* 가장 센 놈에게 뛰어들어 X자로 벤다. 잠시 뒤 X자가 갈라지며 한 번 더. 잡으면 옆 요괴로 또 뛴다 (최대 2번) */
  const hop=()=>({to:()=>b&&!b.dead?sideOf(u,b):[u.mv.x,u.mv.y],dur:.22,hop:26,then(){FX.on('nsk',{x:u.mv.x,y:u.mv.y,c:['#c8b090','#806040'],s:'',n:6,v:50})}});
  const xs=()=>{let hit,cut,X0,Y0;return[{dur:.1,atk:1,then(){if(!b||b.dead)return;X0=b.x;Y0=b.y-6;hit=new Set([b]);cut=xslash(u,X0,Y0,L,A,hit);cut(1)}},{dur:.12,atk:1,then(){if(cut){cut(-1);const h=hit,x=X0,y=Y0;later(.4,()=>xburst(u,x,y,L*1.2,A*1.6,h))}}},{dur:.08}]};
  const again={dur:.01,more(m){if(jumps<2&&(!b||b.dead)){let n=null,d0=110;for(const e of B.es){if(!onP(e))continue;const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<d0){d0=d;n=e}}if(n){b=n;jumps++;m.legs.splice(m.i+1,0,hop(),...xs(),again)}}}};
- mvGo(u,[hop(),...xs(),again,{to:()=>home,dur:.26,hop:20}]);return 1}
+ mvGo(u,[hop(),...xs(),again,{hm:1,to:()=>[u.x,u.y],dur:.26,hop:20}]);return 1}
 function tHunt(u){/* 피의 사냥: 호랑이 지신이 시전 자세, 지신 위로 발톱 든 정면 호랑이 + 울부짖음(1.6초). 그동안 요괴마다 발톱 표시 → 울부짖음이 끝나면 가까운 놈부터 파바바박. 맞고 체력 30% 이하가 된 졸개는 즉사 (보스는 제외) */
  const R=B.cutH?1e9:lr(rng(u)*1.5),WK=e=>e.k!='b'&&!e.mini&&e.hp<e.mx*.3/* 체력 30% 미만 졸개만 노린다 */,L=foes(u.x,u.y,R).filter(WK);if(!L.length)return 0;const A=power(u)*2.4,H={k:0},T_RO=1.6;
  u.tc={t:0};u.hold=T_RO+.4;(B.tfx=B.tfx||[]).push({x:u.x,y:u.y-6,t:0,m:T_RO,e:{dead:1},own:1});FX.on('huntsnd',{x:u.x,y:u.y});FX.on('nsk',{x:u.x,y:u.y-30,c:['#ffffff','#ffd070','#ff6a3a'],s:'',n:14,v:90});
@@ -962,9 +962,9 @@ function gwStep(dt){for(const u of S.units){const g=u.gw;if(!g)continue;g.t+=dt;
 const GW_T=.9/* 범 가르기 시전 시간: 칼 넘기고 기 모으는 동안 */;
 function gcStep(dt){if(!B.gc||!B.gc.length)return;for(const g of B.gc){g.t+=dt;g.r=14+(g.R-14)*Math.min(1,g.t/g.m);for(const e of B.es){if(e.dead||g.hit.has(e))continue;const X=e.x-g.x,Y=e.y-6-g.y,d=Math.hypot(X,Y);let da=Math.abs(Math.atan2(Y,X)-g.ang);if(da>Math.PI)da=2*Math.PI-da;if(d<g.r+EN[e.k].r*.5&&da<Math.PI/3+.15){g.hit.add(e);strike(e,g.A,2,g.u);e.sq=.25;if(e.k!='b')e.kb=(e.kb||0)+8*KU;FX.on('nsk',{x:e.x,y:e.y-10,c:['#ffffff','#ffb050'],s:'',n:5,v:90})}}}B.gc=B.gc.filter(g=>g.t<g.m+.15)}
 function xcut(u){let c=null,cn=0;for(const e of foes(u.x,u.y,lr(rng(u)*1.3))){const n=foes(e.x,e.y,40).length;if(n>cn){cn=n;c=e}}if(!c)return;
- const A=power(u)/TY[u.t].cd*UL[2].k*2.5*stat(u.t).p*.55,L=58*ulSz(u.t),X0=c.x,Y0=c.y-6,hit=new Set(),home=[u.x,u.y];
+ const A=power(u)/TY[u.t].cd*UL[2].k*2.5*stat(u.t).p*.55,L=58*ulSz(u.t),X0=c.x,Y0=c.y-6,hit=new Set();
  const cut=(s)=>{const dx=Math.SQRT1_2*s,dy=Math.SQRT1_2;(B.xc=B.xc||[]).push({x:X0,y:Y0,dx,dy,L,t:.5,m:.5});for(const e of B.es){if(e.dead)continue;const X=e.x-X0,Y=e.y-6-Y0,f=X*dx+Y*dy,p=Math.abs(X*dy-Y*dx);if(Math.abs(f)<L+EN[e.k].r*.5&&p<14+EN[e.k].r*.5){strike(e,A,2,u);e.sq=.25;hit.add(e)}}FX.on('nsk',{x:X0,y:Y0,c:['#ffffff','#ffd070'],s:'pop',n:10,v:120})};
- mvGo(u,[{to:()=>[X0-(X0>=u.x?1:-1)*26,Y0+8],dur:.18,hop:18},{dur:.1,atk:1,then(){cut(1)}},{dur:.12,atk:1,then(){cut(-1)}},{to:()=>home,dur:.24,hop:16}]);
+ mvGo(u,[{to:()=>[X0-(X0>=u.x?1:-1)*26,Y0+8],dur:.18,hop:18},{dur:.1,atk:1,then(){cut(1)}},{dur:.12,atk:1,then(){cut(-1)}},{hm:1,to:()=>[u.x,u.y],dur:.24,hop:16}]);
  later(.75,()=>{(B.xb=B.xb||[]).push({x:X0,y:Y0,L,t:.45,m:.45});FX.on('nsk',{x:X0,y:Y0,c:['#ffffff','#ff6a3a','#ffd070'],s:'pop',n:22,v:170});for(const e of hit)if(!e.dead){strike(e,A*1.4,2,u);if(e.k!='b')e.kb=(e.kb||0)+10*KU}})}
 const NEWSK=[['난무','쥐떼']/* 쥐: 옛 연막탄 후보는 필살기 연막탄으로 들어가서 뺌 */,[],['흡혈','피의 사냥'],['달토끼 덫'],['번개 사슬','용오름'],['미끼 허물'],['이섬','삼섬','사섬','오섬'],['메아리 방울','양털 구름','꿈길'],[],['홰치기','봉황 불길'],['물고 늘어지기','사냥개 추적'],['도발','배치기','진흙탕']];
 function labSkills(t){const L=ULV[t].map((v,j)=>({k:'u',j,n:v.n,d:v.d}));if(BIGS[t])L.push({k:'b',n:BIGS[t].n,d:BIGS[t].d});for(const n of NEWSK[t]){if(L.length>=5)break;const z=NSK[n];L.push(z?{k:'n',c:z.c,n,d:z.d}:{k:'new',n,d:'아직 안 만듦'})}return L.slice(0,5)}
@@ -1024,7 +1024,10 @@ function idleUnits(){S.units=[];if(!(S.sh>=1)){S.sh=1;S.m.pk12=1}S.m.pick=S.m.pi
 // 수호신당: 레벨이 오를수록 방치 맵에 내보낼 수 있는 지신이 늘어난다 (1레벨 2명 → 11레벨 12명)
 const SH_MAX=12,CAP0=3,shCap=()=>WD?6:Math.min(12,(MS()&&MS().cap)||CAP0)/* 지신 자리: 챕터마다 3명부터, 그 챕터 안에서만 혼불로 늘린다 */,shCost=()=>Math.round(120*Math.pow(1.75,shCap()-CAP0)*Math.pow(1.1,S.m.map*CHN)/10)*10;
 function shUp(){if(shCap()>=SH_MAX)return 'max';const c=shCost();if(S.gold<c)return 'gold';S.gold-=c;MS().cap=shCap()+1;return 1}
-const GOT=t=>!!S.lab||!S.m.got||S.m.got.includes(t)/* 만난 지신인가 */;function togglePick(t){const p=S.m.pick,i=p.indexOf(t);if(i>=0)p.splice(i,1);else if(!GOT(t))return 0;else if(p.length<shCap())p.push(t);else return 0;const old=S.units;idleUnits();for(const u of S.units){const o=old.find(x=>x.t==u.t&&x.on);if(o){u.s=o.s;sit(u,o.s)}}seat();return 1}
+const GOT=t=>!!S.lab||!S.m.got||S.m.got.includes(t)/* 만난 지신인가 */;function togglePick(t){/* 지신을 빼거나 넣는다. 다른 지신은 손대지 않는다 (자리·스킬 쿨타임 그대로). 뺀 지신의 남은 쿨타임은 적어 두었다가 다시 넣을 때 이어 간다 */const p=S.m.pick,i=p.indexOf(t);
+ if(i>=0){p.splice(i,1);const u=S.units.find(x=>x.t==t);if(u&&B)(B.rest=B.rest||{})[t]={uc:u.uc||0,bc:u.bc||0,at:B.t};for(const x of S.units)if(x.t==t)x.on=0;S.units=S.units.filter(x=>x.t!=t);return 1}
+ if(!GOT(t)||p.length>=shCap())return 0;p.push(t);const u=mk(t,0,0);seat();const s=(S.m.us||{})[t];if(s!=null&&seats()[s]&&seatOpen(s)&&!placed().some(x=>x!=u&&x.s==s))sit(u,s);
+ const r=B&&B.rest&&B.rest[t];if(r){const d=B.t-r.at;if(r.uc>d)u.uc=r.uc-d;if(r.bc>d)u.bc=r.bc-d}return 1}
 function goMap(i){if(!MAPS[i]||!S.m.maps[i].open)return 0;S.m.map=i;S.m.mode='idle';B=null;idleUnits();return 1}
 // ───── 보스전: 뽑기로 새로 짜고, 들고 간 무기가 닳는다 ─────
 const WEAR=.45,RP=[30,90,260,700,2000],repCost=w=>Math.ceil(RP[w.g]*(100-w.d)/100),wearOn=()=>[...new Set(placed().map(u=>u.t))].map(wOf).filter(Boolean);
