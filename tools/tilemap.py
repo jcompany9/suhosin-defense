@@ -1,7 +1,7 @@
 """타일로 가로 맵을 깐다: maps_wide.json → hub/wide_*.png (게임이 쓰는 그림) + /tmp/wm_*.png 미리보기.
 칸 32. 양옆 7칸·위아래 4칸은 숲 여백 (화면 비율이 달라도 비지 않게).
 road 는 칸 [가로, 세로] 를 이은 줄, rock 은 바위 자리 [x, 발 y], keep 은 비워 둘 곳 [가운데 x, y, 반너비, 반높이], big 은 큰 벚나무.
-pick 은 자리로 쓸 칸 [가로, 세로]. 길에서 두 칸 안쪽 풀밭 가운데 몇 곳만 손으로 고른다 (킹덤러쉬처럼).
+pick 은 자리로 쓸 칸 [가로, 세로]. 길 바로 옆 칸을 모두 적는다 (촘촘한 자리, 2026-12-27).
 seats 는 이 도구가 pick 으로 채운다 [x, 발 y, 'high'면 바위]. 발은 칸 한가운데. (손으로 고치지 말 것)
 쓰는 법: python3 tools/tilemap.py [1-3 ...]"""
 import json, os, random, sys
@@ -33,7 +33,7 @@ def cells(m):
             if d > 2: continue
             if j == 1 and i < 5: continue                       # 체력바 아래
             if i > W - 2 and j > H - 3: continue                # 오른쪽 아래 단추 아래
-            if m.get('statue') and abs(x - ex) < 60 and ey - 76 < y < ey + 40: continue
+            if m.get('statue') and abs(x - ex) < 60 and ey - 124 < y < ey + 40: continue  # 돌당근 그림에 가리는 칸은 뺀다
             if any(abs(x - a) < c + 10 and abs(y - b) < e + 6 for a, b, c, e in m.get('keep', [])): continue
             if any(abs(x - a) < 60 and b - 40 < y < b + 38 for a, b in m.get('rock', [])): continue
             if any((abs(x - a) < 54 and b - 124 < y < b - 24) or (abs(x - a) < 20 and b - 30 < y < b + 10) for a, b in m.get('big', [])): continue
