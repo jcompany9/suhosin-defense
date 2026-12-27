@@ -928,7 +928,8 @@ if(k=='splpop'){burst(a.x/K,14,a.y/K,18,80,['#c890ff','#7a3aff','#ffffff'],{g:-3
  if(k=='fireroad'){sfx('fire',0);shake=Math.max(shake,.1)}
  if(k=='ult'){sfx('ult'+[1,0,0,0,1,2,0,3,0,1,0,0][a.z],pan(a));startUl(a)}
  if(k=='ulhit'){const h=[.2,.28,.1,0,.08,0,.14,.3,.4,.08,0,.4][a.z];if(h)shake=Math.max(shake,h);if(a.n==1&&[1,8,11].includes(a.z))sfx('thud',pan(a));hitUl(a)}
- if(k=='leak'){const big=!a||!a.hitS;if(a)a.hitS=1;shake=big?.3:.1;stq=big?.45:.2;if(b!=null){/* 요괴가 산신령 동상에 쿵 부딪히고 연기로 흩어진다 */const sx=stX(),sy=sty(),ex=sx+rnd(-6,6),ez=sy+16,hx_=ex,hz=sy+12;/* 동상 앞(받침대 앞쪽)에서 부딪힌다 */
+ if(k=='leak'&&WD&&b!=null){/* 가로판: 번쩍이는 타격 효과 없이 수호물만 살짝 흔들린다 */stq=Math.max(stq,.22);sfx('thud',0);const e=$('life').parentNode;e.classList.add('ouch');setTimeout(()=>e.classList.remove('ouch'),300)}
+ else if(k=='leak'){const big=!a||!a.hitS;if(a)a.hitS=1;shake=big?.3:.1;stq=big?.45:.2;if(b!=null){/* 요괴가 산신령 동상에 쿵 부딪히고 연기로 흩어진다 */const sx=stX(),sy=sty(),ex=sx+rnd(-6,6),ez=sy+16,hx_=ex,hz=sy+12;/* 동상 앞(받침대 앞쪽)에서 부딪힌다 */
   sfx('thud',0);sfx('leak',0);star(hx_,hz-22,16,'#ffffff');ring(hx_,hz,30,'#ff9080',.35);ring(sx,sy,46,'#ff6a4a',.45);
   burst(hx_,20,hz,14,130,['#fff0c8','#c8b090','#8a7a6a'],{g:260});/* 부딪힌 충격 + 흙먼지 */
   
@@ -1196,8 +1197,8 @@ function draw0(dt){if(!MAP)return;const B=Q.B,q=calm?0:Math.max(shake>0?Math.min
   for(let rr=0;rr<NR;rr++){const z=z0+14+rr*10;ridge(x0+3,z,W2*2-6,true);for(let c=0;c<NC;c++){const x=sx-(NC-1)*6+c*12,id=(c*7+rr*3)%N,b=id<burnt,fresh=b&&id>=burnt-3;carrotS(x,z,b?(fresh?2:1):0,id,1)}ridge(x0+3,z,W2*2-6,false)}
   {const q=FARMS();if(q){const sq=Math.round(sx),sz=Math.round(sy)}}}
  else if(B&&Q.S.m.mode!='boss'&&Q.ROADM()){if(T-RDH<2.6){/* 1-2 연출: 길 끝(산신령 쪽 산길)을 크게 반짝여 보여 준다 */const q=T-RDH,sx=stX(),sy=sty()-14;G.globalAlpha=Math.max(0,.9-q*.3);{const r=14+((q*30)%22);oval(sx,sy+14,r,r*.45,'#ffe070',2)}for(let i=0;i<3;i++){const z=sy-6-i*11;line(sx-10,z+7,sx,z,'#ffe070',2);line(sx,z,sx+10,z+7,'#ffe070',2)}G.globalAlpha=1}/* 1-2~1-4 길목: 수호물 없음. 길 끝은 산신령 쪽으로 오르는 산길 (위쪽 화살표) */const sx=stX(),sy=sty();G.globalAlpha=.55+Math.sin(T*3)*.2;for(let i=0;i<3;i++){const z=sy-8-i*9-((T*14)%9);line(sx-7,z+5,sx,z,'#ffe890',2);line(sx,z,sx+7,z+5,'#ffe890',2)}G.globalAlpha=1}
- else if(B&&Q.S.m.mode!='boss'){/* 산신령 돌 동상(수호물): 기운이 줄면 금이 가고 맞으면 흔들린다 */const r=Math.max(0,B.en/Q.enMax()),sx=stX()+(stq>0?Math.sin(T*60)*stq*6:0),sy=sty();stq=Math.max(0,stq-dt);{const o=WD?15:0;G.globalAlpha=.5;disc(sx,sy-3-o,28,9,'#14101c');G.globalAlpha=.22;disc(sx+3,sy-1-o,33,10,'#14101c');G.globalAlpha=1}
-  if(WD){if(SGC.complete){G.save();G.imageSmoothingEnabled=false;sgcDraw(sx,sy,r,stq);G.restore()}}else if(SGI.complete){G.save();G.imageSmoothingEnabled=false;G.drawImage(SGI,Math.round(sx-47),Math.round(sy-91));if(stq>0){G.globalAlpha=Math.min(.8,stq*1.5);G.drawImage(SGR(),Math.round(sx-47),Math.round(sy-91))}G.restore()}
+ else if(B&&Q.S.m.mode!='boss'){/* 산신령 돌 동상(수호물): 기운이 줄면 금이 가고 맞으면 흔들린다 */const r=Math.max(0,B.en/Q.enMax()),sx=stX()+(stq>0?Math.sin(T*(WD?42:60))*stq*(WD?9:6):0),sy=sty();stq=Math.max(0,stq-dt);{const o=WD?15:0;G.globalAlpha=.5;disc(sx,sy-3-o,28,9,'#14101c');G.globalAlpha=.22;disc(sx+3,sy-1-o,33,10,'#14101c');G.globalAlpha=1}
+  if(WD){if(SGC.complete){G.save();G.imageSmoothingEnabled=false;sgcDraw(sx,sy,r,0);G.restore()}}else if(SGI.complete){G.save();G.imageSmoothingEnabled=false;G.drawImage(SGI,Math.round(sx-47),Math.round(sy-91));if(stq>0){G.globalAlpha=Math.min(.8,stq*1.5);G.drawImage(SGR(),Math.round(sx-47),Math.round(sy-91))}G.restore()}
   if(r>.5){G.globalAlpha=(.25+Math.sin(T*2)*.1)*(r-.5)*2;oval(sx,sy-(WD?72:40),WD?38:26,WD?58:34,'#ffe890',1);G.globalAlpha=1}
   const CR=[[[-6,-52],[-2,-44],[-5,-36],[0,-28]],[[10,-40],[5,-32],[11,-24]],[[-12,-20],[-5,-15],[-9,-8]]];CR.forEach((c,i)=>{if(!WD&&r<.75-i*.22)for(let j=1;j<c.length;j++)line(sx+c[j-1][0],sy+c[j-1][1],sx+c[j][0],sy+c[j][1],'#2a2420',1)})}
  if(WD&&!B&&SGC.complete)sgcDraw(stX(),sty(),1,0)/* 가로 시험판: 자리 고르는 동안에도 수호물이 보이게 */;
