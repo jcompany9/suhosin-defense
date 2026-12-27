@@ -82,16 +82,22 @@ async function cut13W(u){/* 1-3: 맵은 완전히 까맣게, 도깨비불과 토
  clearInterval(iv);for(const e of W)e.dead=1;if(Q.B)Q.B.es=Q.B.es.filter(e=>!W.includes(e))/* 연출용이라 뒤처리 없이 뺀다 */;RSIT=null;DOTS=null;hideU(u);blk(0,1);
  if(!CUTSKIP){const t0=performance.now();while(!CUTSKIP&&DKM>0){DKM=1-Math.min(1,(performance.now()-t0)/900);await wait(16)}}DKM=0;
  CUTH=-1;showU(u,s1);await wait(300);Q.FX.on('sgglow',{});await wait(500);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
-async function cut14W(u){/* 1-4: 앞으로 커질 맵을 넓게 보여 줌 → 왼쪽 시작점에서 씨름꾼이 나와 체력 도깨비를 던짐 → 날아가는 동안 화면이 1-4 맵으로 당겨짐 → 쿵 → 넷 더 → 시작 */const f=STF();f.c13t=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);blk(1);camOff();
+async function cut14W(u){/* 화면 1-3: 맵을 넓게 보여 줌 → 왼쪽에서 짚단 셋이 걸어 나오고 덩치가 뒤따라와 발로 참 → 날아가는 동안 화면이 맵으로 당겨짐 → 쿵 → 넷 더 날아옴 → 시작 */const f=STF();f.c13t=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);blk(1);camOff();
  const PT=Q.P().PT,end=PT[PT.length-1],L=Q.P().R[0].LEN*Q.KU;Q.sit(u,nearCell(352,132));
  const fly=async(e,dur)=>{const t0=performance.now();while(!CUTSKIP&&e.tw){const v=Math.min(1,(performance.now()-t0)/dur),w=e.tw;w.q=v;e.x=w.x0+(w.x1-w.x0)*v;e.y=w.y0+(w.y1-w.y0)*v;if(v>=1)break;await wait(16)}Q.twLand(e)};
  if(!CUTSKIP){WVIEW=1.5;size();const XL=-OXV/* 화면 왼쪽 끝의 맵 좌표 */,z=42;await wait(150);blk(0,600);await wait(1200);
-  const x0=XL-50,x1=XL+78;let t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/1300);SSR={x:x0+(x1-x0)*v,z,f:Math.floor((performance.now()-t0)/110)%8};if(v>=1)break;await wait(16)}
-  if(!CUTSKIP){SSR.f=8;sfx('thud');await wait(600)}
-  if(!CUTSKIP){SSR.f=9;shake=Math.max(shake||0,.25);sfx('swd');const e=Q.potIn(L*.8,SSR.x+40,SSR.z-70,1.8,130),p=fly(e,1800);await wait(450);
-   /* 넓은 그림을 1-4 크기까지 당긴다: 다 당기면 평소 화면과 똑같은 자리 */const r=box.getBoundingClientRect(),k=VW/WV0[0];cvs.style.transformOrigin='0 0';cvs.style.transition='transform 1.3s cubic-bezier(.45,0,.35,1)';cvs.style.transform=`translate(${-(VW-WV0[0])/VW*r.width*k}px,${-(VH-WV0[1])/2/VH*r.height*k}px) scale(${k})`;await p;await wait(150)}}
+  /* 짚단 셋이 먼저 걸어 나온다 → 덩치가 뒤따라 나온다 → 발로 뻥 차서 맵 안으로 날린다 */
+  const ST=[0,1,2].map(i=>({x:XL-20-i*26,z:z+(i-1)*9}));SSR={x:XL-90,z,f:8,dc:1,st:ST};let t0=performance.now();
+  while(!CUTSKIP){const t=(performance.now()-t0)/1000,v=Math.min(1,t/1.5);ST.forEach((s,i)=>{s.x=XL-20-i*26+(160+i*4)*v});if(v>=1)break;await wait(16)}
+  t0=performance.now();while(!CUTSKIP){const t=(performance.now()-t0),v=Math.min(1,t/1300);SSR.x=XL-90+172*v;SSR.f=8+Math.floor(t/110)%8;if(v>=1)break;await wait(16)}
+  if(!CUTSKIP){t0=performance.now();let hit=0,p=null;const KF=Q.KICK.f;
+   while(!CUTSKIP){const t=(performance.now()-t0)/1000;let fi=0;for(const[a,n]of KF)if(t>=a)fi=n;SSR.f=fi;
+    if(!hit&&t>=Q.KICK.hit){hit=1;shake=Math.max(shake||0,.4);sfx('thud');sfx('drum');const P=ST.map((s,i)=>fly(Q.strawIn(L*(.5+i*.13),s.x,s.z-8,1.6+i*.12,120+i*14),1600+i*120));SSR.st=[];p=Promise.all(P);await wait(350);
+     /* 넓은 그림을 1-3 크기까지 당긴다: 다 당기면 평소 화면과 똑같은 자리 */const r=box.getBoundingClientRect(),k=VW/WV0[0];cvs.style.transformOrigin='0 0';cvs.style.transition='transform 1.3s cubic-bezier(.45,0,.35,1)';cvs.style.transform=`translate(${-(VW-WV0[0])/VW*r.width*k}px,${-(VH-WV0[1])/2/VH*r.height*k}px) scale(${k})`}
+    if(t>=Q.KICK.end)break;await wait(16)}
+   if(p){await p;await wait(150)}}}
  SSR=null;WVIEW=0;size();camOff();blk(0,1);await wait(300);await say('c14a');
- if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.potIn(d,x,y,1,100);P.push(fly(e,900));await wait(260)}await Promise.all(P)}
+ if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.strawIn(d,x,y,1,100);P.push(fly(e,900));await wait(260)}await Promise.all(P)}
  await wait(500);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function tigerHunt(tg,tx,ty,L){/* 1-4 끝: 호랑이는 안 보이는 채로 인게임과 똑같은 피의 사냥이 먼저 터진다 → 적이 다 쓰러진 뒤 호랑이가 날아와 착지 */
  const hx=tg.x,hy=tg.y;tg.x=tx;tg.y=ty;const go=Q.cutHunt(tg,L);tg.x=hx;tg.y=hy/* 큰 호랑이만 착지할 자리에 뜨고 지신은 아직 화면 밖 */;
