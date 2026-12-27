@@ -1,7 +1,8 @@
 """타일로 가로 맵을 깐다: maps_wide.json → hub/wide_*.png (게임이 쓰는 그림) + /tmp/wm_*.png 미리보기.
 칸 32. 양옆 7칸·위아래 4칸은 숲 여백 (화면 비율이 달라도 비지 않게).
 road 는 칸 [가로, 세로] 를 이은 줄, rock 은 바위 자리 [x, 발 y], keep 은 비워 둘 곳 [가운데 x, y, 반너비, 반높이], big 은 큰 벚나무.
-seats 는 이 도구가 채운다 [x, 발 y, 'high'면 바위]: 길에서 두 칸 안쪽의 빈 풀밭은 모두 자리. 나무·바위·덤불이 있으면 못 앉는다. (손으로 고치지 말 것)
+pick 은 자리로 쓸 칸 [가로, 세로]. 길에서 두 칸 안쪽 풀밭 가운데 몇 곳만 손으로 고른다 (킹덤러쉬처럼).
+seats 는 이 도구가 pick 으로 채운다 [x, 발 y, 'high'면 바위]. 발은 칸 한가운데. (손으로 고치지 말 것)
 쓰는 법: python3 tools/tilemap.py [1-3 ...]"""
 import json, os, random, sys
 from PIL import Image
@@ -21,9 +22,9 @@ def nodes(P):
 
 
 def cells(m):
-    """바둑판 자리: 칸 가운데가 32의 배수라 길 칸과 딱 맞물린다. 발은 칸 가운데보다 12 아래"""
+    """바둑판 자리: 칸 가운데가 32의 배수라 길 칸과 딱 맞물린다. 발은 칸 가운데(4 아래). 돌려주는 것: 고른 자리, 덤불, 나무가 피할 풀밭 전체"""
     W, H = m['size']; R = nodes(m['road']); ex, ey = m['end']; out = []; bush = []; r = random.Random(3)
-    if not m.get('grid', 1): return [], []
+    if not m.get('grid', 1): return [], [], []
     for j in range(1, H):
         for i in range(1, W):
             x, y = i * T, j * T
@@ -37,8 +38,11 @@ def cells(m):
             if any(abs(x - a) < 60 and b - 40 < y < b + 38 for a, b in m.get('rock', [])): continue
             if any((abs(x - a) < 54 and b - 124 < y < b - 24) or (abs(x - a) < 20 and b - 30 < y < b + 10) for a, b in m.get('big', [])): continue
             if d == 2 and r.random() < .22: bush.append((x, y)); continue
-            out.append([x, y + 12])
-    return sorted(out + [[a, b, 'high'] for a, b in m.get('rock', [])], key=lambda q: (q[1], q[0])), bush
+            out.append([x, y + 4])
+    pick = [[i * T, j * T + 4] for i, j in m.get('pick', [])]
+    for q in pick: assert q in out, ('앉을 수 없는 칸', q)
+    hi = [[a, b, 'high'] for a, b in m.get('rock', [])]
+    return sorted(pick + hi, key=lambda q: (q[1], q[0])), bush, out + hi
 
 
 def build(m, seed=5):
@@ -68,7 +72,7 @@ def build(m, seed=5):
             for i in range(-w // 2, w // 2 + 1, 12):
                 if near(x + i, y - j, R, 23) or near(x + i, y - j, Q, 26): return False
                 if PR and x < -2 * T and near(x + i, y - j, PR, 62): return False  # 연출에서만 보이는 왼쪽 길 둘레는 풀밭으로 비운다
-        if any(x + w / 2 > a - 17 and x - w / 2 < a + 17 and y > b - 30 and y - h < b + 5 for a, b, *_ in m['seats']): return False
+        if any(x + w / 2 > a - 17 and x - w / 2 < a + 17 and y > b - 22 and y - h < b + 13 for a, b, *_ in m['clear']): return False
         if any(x + w / 2 > a - c and x - w / 2 < a + c and y > b - d and y - h < b + d for a, b, c, d in m.get('keep', [])): return False
         if st and x + w / 2 > ex - 44 and x - w / 2 < ex + 44 and y > ey - 80 and y - h < ey + 40: return False
         return not any(abs(a - x) < (w + c) * .36 and abs(b - y) < 20 for _, a, b, c in O)
@@ -99,13 +103,13 @@ def draw(name, m):
         g = Image.open('hub/sg_statue.png').convert('RGBA'); ex, ey = m['end']; im.alpha_composite(g, (ex - 47 + 2 * T, max(0, ey + 24 - 91)))
     from PIL import ImageDraw
     d = ImageDraw.Draw(im)
-    for a, b, *k in m['seats']: d.rectangle((a - 14 + 2 * T, b - 26, a + 13 + 2 * T, b + 2), outline=(255, 230, 90))  # 미리보기에만: 앉을 수 있는 칸
+    for a, b, *k in m['seats']: d.ellipse((a - 14 + 2 * T, b - 9, a + 14 + 2 * T, b + 9), outline=(255, 230, 90))  # 미리보기에만: 앉을 수 있는 칸
     im.save(f'/tmp/wm_{name}.png')
 
 
 if __name__ == '__main__':
     A = json.load(open('maps_wide.json'))
-    for n, m in A.items(): m['seats'], b = cells(m) if n != 'yard' else ([], []); m['bush'] = b
+    for n, m in A.items(): m['seats'], m['bush'], m['clear'] = cells(m) if n != 'yard' else ([], [], [])
     for n in sys.argv[1:] or A: draw(n, A[n]); print(n, '자리', len(A[n]['seats']))
     F = lambda v: json.dumps(v, ensure_ascii=False)
-    open('maps_wide.json', 'w').write('{\n' + ',\n'.join(f' "{n}": {{' + ',\n  '.join(f'"{k}": {F(v)}' for k, v in m.items()) + '}' for n, m in A.items()) + '\n}\n')
+    open('maps_wide.json', 'w').write('{\n' + ',\n'.join(f' "{n}": {{' + ',\n  '.join(f'"{k}": {F(v)}' for k, v in m.items() if k != 'clear') + '}' for n, m in A.items()) + '\n}\n')
