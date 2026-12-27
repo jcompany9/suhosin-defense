@@ -9,10 +9,22 @@ os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..')
 SETS=['42_0','43_0','45_0','45_1','48_0','49_0'] # 짚단, 빗자루, 북, 항아리(둘), 두억시니, 달걀귀신. 덩치(47)는 foe_repaint.py, 외다리(46)는 oedari_make.py
 import json
 from PIL import ImageSequence
-def nolegs(a):# 항아리: 아래쪽 가는 줄(다리)을 잘라 낸다 → 떠다니는 솥
-    m=a[...,3]>120;h=a.shape[0]
-    while h>0 and m[h-1].sum()<20:h-=1
-    return a[:h]
+def nolegs(a):# 항아리: 다리를 잘라 내고 밑을 둥글게 채운다 → 떠다니는 솥
+    m=a[...,3]>120;H,W=m.shape
+    def run(y):# 그 줄에서 가장 긴 덩어리
+        b=(0,0,-1);x=0
+        while x<W:
+            if m[y,x]:
+                e=x
+                while e<W and m[y,e]:e+=1
+                if e-x>b[0]:b=(e-x,x,e-1)
+                x=e
+            else:x+=1
+        return b
+    wmax=max(run(y)[0] for y in range(H));yb=max(y for y in range(H) if run(y)[0]>=wmax*.6);_,x0,x1=run(yb)
+    o=np.zeros((yb+5,W,4),np.uint8);o[:yb+1]=a[:yb+1]
+    for k,ins in enumerate((2,5,8,12)):o[yb+1+k,x0+ins:x1+1-ins]=(23,22,36,255)
+    return o
 def drum():# 북: 다리 없는 원본(buk_beat.gif, 사용자 그림)으로 떠다니는 북을 만든다. 0~8 떠다니기, 9~13 북 치기
     F=[np.array(f.convert('RGBA')) for f in ImageSequence.Iterator(Image.open('art/src_foe/buk_beat.gif'))]
     for f in F:f[...,3]=np.where(f[...,3]>120,255,0);f[f[...,3]==0]=0
