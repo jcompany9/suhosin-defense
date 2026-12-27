@@ -104,7 +104,7 @@ const waveOf=(s,h)=>{const id=S.m.mode!='boss';if(!id){const d=Math.min(eff(s),4
    D 북 도깨비: 멈춰 서서 북을 치면 둘레가 한동안 빨라진다. 치는 동안 기절시키면 끊긴다 / T 체력 도깨비: 수호물 가까이 던져짐
    S 솥뚜껑 도깨비: 앞에서 때리면 거의 안 아프다 → 지나간 뒤나 옆자리로
    B 빗자루 도깨비: 가까운 지신을 노리고 쓸어 기절시킨다 → 표시가 뜨면 피한다
-   E 달걀귀신: 멀리서 계란을 던져 지신 하나를 실명시킨다 (평타가 빗나가고 스킬을 못 쓴다) → 자리를 옮기면 피한다
+   E 달걀귀신: 멀리서 계란을 던져 지신 얼굴을 덮는다 (평타는 그대로, 스킬만 못 쓴다) → 자리를 옮기면 피한다
    H 외다리 도깨비: 폴짝폴짝 뛰어 앞질러 간다 → 앞쪽에서 기다린다
    W 덩치: 앞에 세운 졸개를 발로 뻥 차 수호물 가까이 날린다
    K 두억시니(대장): 뛰어올랐다 내려앉아 둘레 지신을 모두 기절시킨다 → 원이 뜨면 뺀다 */
@@ -1055,7 +1055,7 @@ function step(dt){ // 한 번에 조금씩 진행
  if(B.over){return}
  B.uq-=dt;let star=null;if(SW)swStep(dt);if(B.uq<=0&&!S.lab&&!SW&&!((S.m.mode=='boss'||B.bw)&&!S.m.bauto)){let m=0;for(const u of S.units)if(u.on&&!(u.st>0)&&u.cd<=dt&&!(u.sk>B.t)&&S.lv[u.t]>=UNLOCK&&!(u.uc>0)){const v=(u.t==B.lu?.5:1)*(1+Math.random());if(v>m){m=v;star=u}}}
  {/* 그림자 분신이 서 있는 동안: 쥐 필살기가 차면 다른 지신 차례를 기다리지 않고 바로 쓴다 (분신들도 같이) */const su=B.shd&&B.shd.u;if(su&&su.on&&!S.lab&&!(su.uc>0)&&!(su.st>0)&&!su.ul&&!(su.hold>0)&&!su.w8)star=su}
- for(const u of S.units){if(!u.on)continue;if(u.uc>0)u.uc-=dt;if(u.echo>0){u.echo-=dt;if(u.echo<=0&&B.es.some(e=>!e.dead)){const e=ultAim(u)||B.es.find(e=>!e.dead&&e.d>=PR(e).on*KU-10);if(e){u.ux=e.x;u.uy=e.y;u.ul=1;u.echoed=1;u.ulm=.6;release(u);u.ulm=1;u.echoed=0;u.ul=0;FX.on('echo',u)}}}u.bs-=dt;u.ba-=dt;u.imm-=dt;if(u.ecb>0)u.ecb-=dt;if(u.hold>0){u.hold-=dt;continue}if(u.roar||u.fk){u.an=0;continue}if(B&&bigStep(u,dt)){u.an=0;continue}/* 긴 쿨 스킬 준비 중엔 기본 공격 멈춤 *//* 포효하는 동안은 기본 공격을 하지 않는다 */if(u.st>0){u.st-=dt;continue}u.slow-=dt;u.cd-=dt*(u.slow>0?.5:1);u.an=Math.max(0,(u.an||0)-dt);if(u.w8>0&&(u.w8-=dt)<=0){u.w8=0;if(u.bld>0&&!u.ul)FX.on('blmiss',u);else release(u)}if(u.cd>0)continue;const T=TY[u.t];
+ for(const u of S.units){if(!u.on)continue;if(u.uc>0)u.uc-=dt;if(u.echo>0){u.echo-=dt;if(u.echo<=0&&B.es.some(e=>!e.dead)){const e=ultAim(u)||B.es.find(e=>!e.dead&&e.d>=PR(e).on*KU-10);if(e){u.ux=e.x;u.uy=e.y;u.ul=1;u.echoed=1;u.ulm=.6;release(u);u.ulm=1;u.echoed=0;u.ul=0;FX.on('echo',u)}}}u.bs-=dt;u.ba-=dt;u.imm-=dt;if(u.ecb>0)u.ecb-=dt;if(u.hold>0){u.hold-=dt;continue}if(u.roar||u.fk){u.an=0;continue}if(B&&bigStep(u,dt)){u.an=0;continue}/* 긴 쿨 스킬 준비 중엔 기본 공격 멈춤 *//* 포효하는 동안은 기본 공격을 하지 않는다 */if(u.st>0){u.st-=dt;continue}u.slow-=dt;u.cd-=dt*(u.slow>0?.5:1);u.an=Math.max(0,(u.an||0)-dt);if(u.w8>0&&(u.w8-=dt)<=0){u.w8=0;release(u)}if(u.cd>0)continue;const T=TY[u.t];
   if(u==star){const e=ultAim(u);if(e){u.ul=1;u.ch=0;u.uc=ucFull(u);u.an=u.ad=ULT;u.w8=ulWind(u);u.cd=ULT;u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;B.uq=ULGAP;B.lu=u.t;FX.on('charge',u);continue}u.sk=B.t+.7}
   let b=null,bd=rng(u);for(const e of B.es){if(e.dead||e.d<PR(e).on*KU-10)continue;const d=Math.hypot(e.x-u.x,e.y-u.y)-EN[e.k].r*.5;if(d<bd){bd=d;b=e}}
   if(!b)continue;u.ul=0;u.ch=(u.ch||0)+1;u.cd=T.cd/((1+upv(u.t,'spd'))*(1+atv(u.t,'fast')/100)*sgSpd()*(itOn(u,'rage')?4:1)*stat(u.t).s*(u.bs>0?1+u.bsv:1)*(u.t==8?1+MOM.v*(u.mkn||0):1)*(coop(u.t,'spd')?1.12:1));u.an=u.ad=Math.min(ANT[u.t],u.cd*.96);u.w8=u.ad*HITT[u.t];B.tg[u.id]=b;u.ux=b.x;u.uy=b.y;u.f=b.x<u.x?-1:1}
