@@ -550,13 +550,13 @@ html.wide #bossbar{top:44px}
 #wpt button{all:unset;position:relative;width:46px;height:min(52px,calc((100vh - 40px)/6));box-sizing:border-box;background:#1a140c;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #6a4224;overflow:hidden;cursor:pointer;color:#c8a060;font:22px G11B,G11;display:flex;align-items:center;justify-content:center}
 #wpt img{width:42px;height:42px;object-fit:cover;image-rendering:pixelated;display:block;margin-top:-4px}
 #wpt s{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:#0b0605;text-decoration:none}#wpt s i{display:block;height:100%;width:0;background:#5a9ad8}#wpt .rd s i{background:#ffd070}
-/* 쓸기 시험: 얼굴이 큰 스킬 단추. 쿨이 도는 동안 위에서부터 어둡고, 차면 금빛으로 숨 쉰다 */
-#wpt.sweep{left:auto;right:calc(8px + env(safe-area-inset-right));top:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:none;gap:10px;touch-action:none}html.swrun #pn.idle:not(.dopen) #dtab{display:none}
-#wpt.sweep button{width:76px;height:76px;touch-action:none}#wpt.sweep img{width:70px;height:70px;margin-top:-4px;pointer-events:none}
-#wpt.sweep button::after{content:'';position:absolute;left:3px;right:3px;top:3px;height:calc(94% - var(--p,100%)*.94);background:rgba(6,8,12,.72);pointer-events:none}
-#wpt.sweep .rd{animation:swr 1s ease-in-out infinite}@keyframes swr{50%{box-shadow:0 0 0 2px #0b0805,inset 0 0 0 3px #ffe090,0 0 14px 3px rgba(255,208,112,.75)}}
-#wpt.sweep .hit img{animation:swh .22s}@keyframes swh{40%{transform:scale(.86);filter:brightness(1.7)}}
-#wpt.sweep .no img{animation:swn .22s}@keyframes swn{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* 쓸기 시험: 스킬 카드 줄. 쿨이 도는 동안 어두웠다가 아래에서부터 밝아지고, 차면 금빛으로 숨 쉰다. 귀퉁이 얼굴 = 주인 */
+#wpt.sweep{gap:6px}#wpt.sweep button{width:54px;height:min(54px,calc((100vh - 46px)/6))}#wpt.sweep img{width:50px;height:50px;margin:0}
+#wpt.sweep img.fc{position:absolute;right:2px;bottom:6px;width:22px;height:22px;box-shadow:0 0 0 1px #0b0805;z-index:2;background:#1a140c}
+#wpt.sweep button::after{content:'';position:absolute;left:2px;right:2px;top:2px;height:calc(100% - var(--p,100%));background:rgba(6,8,12,.74);pointer-events:none}
+#wpt.sweep .rd{animation:swr 1s ease-in-out infinite}@keyframes swr{50%{box-shadow:0 0 0 2px #0b0805,inset 0 0 0 3px #ffe090,0 0 12px 3px rgba(255,208,112,.8)}}
+html.swp #hbar{left:calc(74px + env(safe-area-inset-left))}html.swp #utip{display:none!important}
+#wpt.sweep .on{animation:none;box-shadow:0 0 0 2px #0b0805,0 0 0 4px #fff}
 #wpt .on{box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #ffd070}
 #wgo,#wre,#why{border:0;border-image:var(--go) 12 12 14 12 fill/8px 8px 10px 8px stretch;background:none;color:#fff4dc;font:18px G11B,G11;text-shadow:1px 0 #5a1408,-1px 0 #5a1408,0 1px #5a1408,0 -1px #5a1408;padding:9px 34px 13px;image-rendering:pixelated;min-height:48px}
 #wgo{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));padding:9px 20px 13px 32px}body.cin #wui{display:none!important}#wend p{display:flex;gap:12px;margin:0}#why[hidden]{display:none}#wre:active,#why:active,#wgo:active{transform:translateY(2px)}

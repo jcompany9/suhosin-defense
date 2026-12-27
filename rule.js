@@ -104,20 +104,20 @@ const waveOf=(s,h)=>{const id=S.m.mode!='boss';if(!id){const d=Math.min(eff(s),4
 const SWV=['nnnnnff','nnnnnnfff','pp....nnnnnnff','nnnnDnnnff','T..nnnnnff','nnnn','ppp....nnnDnnnnff','T.nnnnaannff..pp','nnnDnnnnn..T.ffff','aannnnnDnnnnfff.T.G'];
 function swSpawn(c){if(c=='T'){/* 수호물 가까운 길에 떨어진다. 떨어질 곳을 미리 보여 준다 */const R0=P().R[0],d=(.58+Math.random()*.24)*R0.LEN*KU,p=at(R0,d),T=2.6;FX.on('swmark',{x:p[0],y:p[1],T});return throwIn('g',d,-90,40,T,150)}
  if(c=='D'){spawn('n');const e=B.es[B.es.length-1];e.v=5;e.jx=e.jy=0;e.hp*=3.2;e.mx=e.hp;return e}return spawn(c)}
-const SWCD=14/* 누르는 두 스킬 쿨 */,SWN=4/* 이만큼 모아 쓸면 쿨이 준다 */,SWM=n=>.6+.6*n/* 회오리에 n마리 모아 베면 이 배수로 아프다 (많이 모을수록 훨씬 세다) */,SWL=.6/* 안 모으고 베면 약하다 */,SWB=6/* 다섯 넘게 쓸면 둘 다 쿨이 이만큼(초) 줄어든다 */;
+const SWN=4/* 이만큼 모아 쓸면 쿨이 준다 */,SWM=n=>.6+.6*n/* 회오리에 n마리 모아 베면 이 배수로 아프다 (많이 모을수록 훨씬 세다) */,SWL=.6/* 안 모으고 베면 약하다 */,SWB=6/* 다섯 넘게 쓸면 둘 다 쿨이 이만큼(초) 줄어든다 */;
 const swOn=t=>S.units.find(u=>u.on&&u.t==t),swTor=()=>(B.tor||[]).filter(o=>o.t>0&&!o.mini),swIn=o=>B.es.filter(e=>!e.dead&&e.twI==o.id).length;
 const swReach=(u,o)=>Math.hypot(o.x-u.x,o.y-u.y)<=rng(u)*1.15;
-const swBoth=(r,t,x,y)=>Math.hypot(x-r.x,y-r.y)<=rng(r)&&Math.hypot(x-t.x,y-t.y)<=rng(t)*1.1;
-function swPair(r,t){/* 둘의 손이 같이 닿는 길이 있나 (자리를 잘 잡았나) */if(!r||!t)return false;const k=[r.s,t.s,S.stage,MS().st].join();if(B.swK!==k){B.swK=k;const R0=P().R[0];B.swP=false;for(let d=R0.on*KU;d<R0.LEN*KU;d+=10){const p=at(R0,d);if(swBoth(r,t,p[0],p[1])){B.swP=true;break}}}return B.swP}
-function swPack(u,t){/* 사거리 안에서 가장 크게 뭉친 떼. t가 있으면 둘 다 닿는 곳에서만 찾는다 */const L=B.es.filter(e=>!e.dead&&!e.tw&&!e.fat&&!e.atS&&!(e.air>0)&&e.d>=PR(e).on*KU-10);let m=0,b=null;for(const e of L){if(t?!swBoth(u,t,e.x,e.y):Math.hypot(e.x-u.x,e.y-u.y)>rng(u))continue;let n=0;for(const x of L)if(Math.abs(x.d-e.d)<SWR.pull*.7*KU)n+=x.k=='s'?2:1;if(n>m){m=n;b=e}}return{n:m,e:b}}
+const swFoes=(u,k=1)=>B.es.filter(e=>!e.dead&&!e.tw&&!(e.air>0)&&!(e.inv>0)&&e.d>=PR(e).on*KU-10&&Math.hypot(e.x-u.x,e.y-u.y)<=rng(u)*k);
+function swPack(u,k){/* 사거리 안에서 가장 크게 뭉친 떼 */const L=swFoes(u,k).filter(e=>!e.fat);let m=0,b=null;for(const e of L){let n=0;for(const x of L)if(Math.abs(x.d-e.d)<90*KU)n+=x.k=='s'?2:1;if(n>m){m=n;b=e}}return{n:m,e:b}}
 const SWR={pull:130,sp:170,r:30}/* 쓸기 시험 회오리: 더 멀리서 더 빨리 빨아들인다 */;
-function swTorOk(u){/* (자동 확인용: 사람 대신 때맞춰 누르기) 회오리: 떼가 모이고 호랑이도 준비됐을 때. 오래 기다리면 셋만 있어도 쓴다 */const t=swOn(2),pr=swPair(u,t),q=swPack(u,pr?t:null);if(q.n<3){B.swW=null;return false}if(pr&&(t.uc>1.5||t.gw))return false;if(B.swW==null)B.swW=B.t;if(q.n>=SWN||B.t-B.swW>4){B.swW=null;B.swC=B.t;u.swE=q.e;return true}return false}
-function swWait(u){/* (자동 확인용) 호랑이 가르기를 참을까 */if(u.t!=2)return false;if(swPair(swOn(3),u))return !swTor().some(o=>o.t<TOR.dur-1&&swReach(u,o)&&swIn(o)>=3)/* 짝이 맞으면 회오리에 모인 떼만 쓴다 */;return swPack(u).n<SWN/* 따로 앉으면 혼자 쓴다 */}
-/* 스킬은 사람이 누른다: 토끼 = 회오리, 호랑이 = 가르기. 연사·포효는 이 시험에서 안 나온다 */
-const swCd=u=>u.t==3?Math.max(0,u.bc||0)/bigCd(u):Math.max(0,u.uc||0)/ucFull(u)/* 남은 쿨 비율 */;
-function swCast(t){/* 누름: 1 됨, 'cd' 쿨, 'far' 사거리에 적 없음. 다른 동작 중이면 잠깐 기억했다가 쓴다 */const u=swOn(t);if(!B||B.over||!u)return 'no';if(swCd(u)>0||t==2&&(u.ul||u.w8>0||u.gw))return 'cd';if(!(t==3?swPack(u).e:ultAim(u)))return 'far';if(swGo(u)!==1)(B.swQ||(B.swQ={}))[t]=.8;return 1}
-function swGo(u){if(u.t==3){if(!bigReady(u))return 0;const q=swPack(u,swPair(u,swOn(2))?swOn(2):null),e=q.e||swPack(u).e;if(!e)return 0;u.swE=e;u.ux=e.x;u.uy=e.y;u.bc=bigCd(u);FX.on('bigcast',u,BIGS[3]);ULF.tornado(u);return 1}if(castUl(u)!==1)return 0;u.uc=ucFull(u);return 1}
-function swStep(dt){const q=B.swQ;if(q)for(const t in q)if(q[t]>0){q[t]-=dt;const u=swOn(+t);if(!u||swGo(u)===1)q[t]=0}}
+/* 스킬은 지신마다 하나, 저절로 나간다. 단 쿨이 찼어도 앞에 떼가 있어야 터진다 → 준비된 지신을 떼 앞으로 옮기는 것이 곧 스킬 쓰기 */
+const SWSK={3:'회오리',2:'가르기',6:'일섬',1:'지진',9:'메테오',10:'저격'},SWC={3:11,2:11,6:9,1:11,9:13,10:9},SWREST=1/* 옮긴 뒤 기본 공격을 쉬는 시간(초) */;
+const swBig=t=>t!=2&&t!=6,swCd=u=>swBig(u.t)?Math.max(0,u.bc||0)/bigCd(u):Math.max(0,u.uc||0)/ucFull(u)/* 남은 쿨 비율 */;
+function swAim(u){/* 지금 쓸 만한가: 겨눌 적을 돌려준다 */if(u.t==10){/* 저격: 센 놈이 원 안에 있을 때 */return swFoes(u,1.15).filter(e=>e.fat||e.v==5&&e.k=='n'||e.k=='a'||e.k=='b').sort((a,b)=>b.hp-a.hp)[0]||null}
+ if(u.t==2){/* 가르기: 회오리에 모인 떼가 먼저, 회오리가 솟는 중이면 잠깐 기다린다 */const T=swTor().filter(o=>swReach(u,o));if(T.length)return T.some(o=>o.t<TOR.dur-1&&swIn(o)>=3)?swPack(u,1.2).e:null;if(B.swC!=null&&B.t-B.swC<2.4)return null}
+ if(u.t==1&&swTor().length)return null/* 지진은 회오리에 모인 떼를 흩지 않게 */;const q=swPack(u);return q.n>=SWN?q.e:null}
+function swGo(u){const e=swAim(u);if(!e)return 0;if(!swBig(u.t)){if(castUl(u)!==1)return 0;u.uc=ucFull(u);return 1}if(!bigReady(u))return 0;if(u.t==3){u.swE=e;B.swC=B.t}u.ux=e.x;u.uy=e.y;u.bc=bigCd(u);FX.on('bigcast',u,BIGS[u.t]);ULF[BIGS[u.t].f](u);return 1}
+function swStep(){for(const u of S.units)if(u.on&&!(swCd(u)>0)&&SWSK[u.t])swGo(u)}
 // 춘화산: 몇 스테이지부터 어떤 도깨비가 나오는지 [스테이지, 모양]
 const DRUM_R=70,DRUM_V=1.4; // 북 소리가 닿는 거리, 빨라지는 배수
 const ROST={n:[[1,3],[8,4],[14,5]],f:[[1,3],[11,4]],a:[[1,2]],s:[[1,2]]};
@@ -157,7 +157,7 @@ const ZUP=.1; // 초월 1번에 오르는 공격력
 const seats=()=>P().spots;
 // 화면이 바뀌어 맵 너비가 달라지면: 적은 같은 비율 지점으로, 지신은 같은 번호 자리로 옮긴다
 function retile(w){const o=P().R.map(r=>r.LEN);if(!setTW(w))return 0;const n=P().R;if(B)for(const e of B.es){const i=e.rt||0;if(o[i]&&n[i])e.d*=n[i].LEN/o[i]}if(S)for(const u of S.units)if(u.on&&u.s!=null&&seats()[u.s])sit(u,u.s);return 1}
-const sit=(u,i)=>{const q=seats()[i],X=q[0]*KU,Y=q[1]*KU,j=u.jp;if(j&&j.st){/* 제자리에서 쓰는 스킬 도중에 옮기면 몸도 같이 간다 */const a=X-j.x0,b=Y-j.y0;for(const k of['x0','x','tx'])j[k]+=a;for(const k of['y0','y','ty'])j[k]+=b}u.on=1;u.s=i;u.x=X;u.y=Y};
+const sit=(u,i)=>{const q=seats()[i],X=q[0]*KU,Y=q[1]*KU,j=u.jp;if(j&&j.st){/* 제자리에서 쓰는 스킬 도중에 옮기면 몸도 같이 간다 */const a=X-j.x0,b=Y-j.y0;for(const k of['x0','x','tx'])j[k]+=a;for(const k of['y0','y','ty'])j[k]+=b}if(SW&&B&&!B.over&&B.h>=0&&u.on&&u.s!=i)u.cd=Math.max(u.cd||0,SWREST)/* 쓸기 시험: 옮기면 잠깐 못 때린다 */;u.on=1;u.s=i;u.x=X;u.y=Y};
 function seat(){ // 같은 것은 하나만 싸우고, 나머지는 목록에서 합성을 기다린다
  if(S.m.mode=='boss'){for(const u of S.units)if(u.on&&!(u.s<MAXP))u.on=0;return} // 보스전: 자리는 손으로 정한다
  const Z=seats(),have={},top={},all=[];for(const u of [...S.units].sort((a,b)=>(b.god!=null)-(a.god!=null)||!!b.sm-!!a.sm||b.g-a.g||b.on-a.on)){const k=u.god!=null?500+u.god:u.sm?600+u.id:u.t*9+u.g;if(have[k]){u.on=0;continue}have[k]=1;all.push([u,u.g+(top[u.t]?0:100)]);top[u.t]=1}
@@ -248,12 +248,12 @@ const BN=7,BSEG=.08/* 한 번 오가는 시간 (아주 빠르게) */,BHOP=150;
 // 말 필살기 일섬: 적이 가장 많이 늘어선 한 줄을 고르고, 0.7초 뒤 그 줄의 적이 한꺼번에 베인다
 // 개 필살기 저격: 조준경을 띄워 체력이 가장 많은 적을 찾고, 쏘면 그 옆 적들도 맞는다
 const SN_AIM=.55,SN_FIRE=.9,SN_END=1.25,SN_R=46;
-function snipe(u){let b=null;for(const e of B.es){if(e.dead||e.inv>0||e.d<PR(e).on*KU-10)continue;if(!b||e.hp>b.hp)b=e}if(!b)return;u.hold=SN_END;B.snipe={u,e:b,t:0,fired:0,tx:b.x,ty:b.y,a:power(u)/TY[u.t].cd*UL[10].k*2.5*stat(u.t).p};FX.on('snipe',B.snipe)}
+function snipe(u){let b=SW?swAim(u):null;if(!SW)for(const e of B.es){if(e.dead||e.inv>0||e.d<PR(e).on*KU-10)continue;if(!b||e.hp>b.hp)b=e}if(!b)return;u.hold=SN_END;B.snipe={u,e:b,t:0,fired:0,tx:b.x,ty:b.y,a:power(u)/TY[u.t].cd*UL[10].k*2.5*stat(u.t).p};FX.on('snipe',B.snipe)}
 function snipeStep(dt){const s=B.snipe;if(!s)return;s.t+=dt;if(!s.e.dead){s.tx=s.e.x;s.ty=s.e.y}
  if(!s.fired&&s.t>=SN_FIRE){s.fired=1;if(!s.e.dead)strike(s.e,s.a*2.2,10,s.u);for(const e of B.es)if(e!=s.e&&!e.dead&&Math.hypot(e.x-s.tx,e.y-s.ty)<SN_R)strike(e,s.a*.6,10,s.u);FX.on('snipeshot',s)}
  if(s.t>=SN_END){B.snipe=null}}
 const IAI_CUT=.75,IAI_END=1.1,IAI_W=20;
-const HCM=.15/* 이어 벨 때마다 모든 베기 피해 */;function iai(u,lv){/* lv: 뒤에 몇 개가 이어지나 (가호 카드로 는다) */if(lv==null)lv=S.lab?0:upv(6,'hc');u.hqn=0;const L=B.es.filter(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU-10);if(!L.length)return;let best=null,bs=-1;
+const HCM=.15/* 이어 벨 때마다 모든 베기 피해 */;function iai(u,lv){/* lv: 뒤에 몇 개가 이어지나 (가호 카드로 는다) */if(lv==null)lv=S.lab?0:upv(6,'hc');u.hqn=0;const L=(SW?swFoes(u,1.2):B.es).filter(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU-10);if(!L.length)return;let best=null,bs=-1;
  for(const c of L)for(let k=0;k<12;k++){const a=k/12*Math.PI,dx=Math.cos(a),dy=Math.sin(a);let s=0;for(const e of L){const X=e.x-c.x,Y=e.y-c.y;if(Math.abs(X*dy-Y*dx)<IAI_W)s+=e.k=='b'?4:e.k=='s'?2:1}if(s>bs){bs=s;best={x:c.x,y:c.y,dx,dy}}}
  const hit=L.filter(e=>Math.abs((e.x-best.x)*best.dy-(e.y-best.y)*best.dx)<IAI_W);for(const e of hit)e.hsz=IAI_CUT+.1;
  const ends=hit.map(e=>(e.x-best.x)*best.dx+(e.y-best.y)*best.dy),far=Math.max(...ends,0)+30;
@@ -355,7 +355,7 @@ const ckGo=(u,k,e,m)=>{u.ck={k,t:0,i:0,e,m};u.f=e.x<u.x?-1:1;u.hold=m+.05;u.an=u
 function fanfire(u){const e=ultAim(u)||frontOf(u,lr(rng(u)*1.5));return e?ckGo(u,'f',e,CKF.end):0}
 const CKL={go:.5,end:1.05}/* 용암: 부채를 크게 휘둘러 뿜는다 */;
 function lavaCast(u){const e=ultAim(u)||frontOf(u,lr(rng(u)*1.5));return e?ckGo(u,'l',e,CKL.end):0}
-function meteor(u){const e=oxSpot(u,2.6)||foes(u.x,u.y,1e9)[0];return e?ckGo(u,'m',e,CKM.end):0}
+function meteor(u){const e=SW?swPack(u).e:oxSpot(u,2.6)||foes(u.x,u.y,1e9)[0];return e?ckGo(u,'m',e,CKM.end):0}
 const CKP={go:.5,end:1.05,r:[0,17,25,36],a:[0,.7,1.35,2.3]}/* 화상 부채질: 화상 겹친 수마다 번지는 넓이·힘 */,CKB={go:.45,end:4.05/* 봉황이 흩어질 때까지 하늘을 부른다 */,in:.75/* 도트가 모여 나타남 */,ch:.42/* 고개 젖히기 */,fr:1.35/* 불 뿜기 */,fd:.6,out:.55/* 도트로 흩어짐 */,r:58,n:5,a:.42};
 const ckBurn=(u,R)=>foes(u.x,u.y,R).filter(e=>e.burn>0&&e.brn>0);
 function fanburn(u){const R=lr(rng(u)*1.8),e=ckBurn(u,R)[0]||ultAim(u)||frontOf(u,R);return e?ckGo(u,'p',e,CKP.end):0}
@@ -560,13 +560,13 @@ const BIGS={
  9:{f:'meteor',n:'메테오',d:'하늘에서 불타는 바위를 떨어뜨린다. 적이 가장 몰린 곳에 떨어져 둘레 적을 날려 버리고 바로 화염에 휩싸이게 한다',cd:28,need:u=>nearN(u,rng(u)*2)>=3||B.es.some(e=>!e.dead&&!(e.inv>0)&&e.k=='b'&&Math.hypot(e.x-u.x,e.y-u.y)<rng(u)*2)},
  10:{f:'snipe',n:'저격',d:'조준경으로 체력이 가장 많은 적을 찾아 한 발에 꿰뚫는다. 둘레 적도 함께 맞는다',cd:24,need:u=>B.es.some(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU+20)},
  11:{f:'leap',n:'대지 강타',d:'맵에 적이 몰려 있으면, 그쪽으로 세 번 뛰어 내려찍어 밀쳐낸다',cd:30,need:u=>nearN(u,1e9)>=4/* 맵 어디든 적이 몰려 있으면 뛰어간다 */}};
-const bigCd=u=>(SW&&u.t==3?SWCD:BIGS[u.t].cd)*(.5+.5*stat(u.t).c)*skCdM(u.t,BIGS[u.t].n)*(1-upv(u.t,'cd'))/* 쿨 줄이기는 절반만 먹는다 */;
+const bigCd=u=>(SW&&SWC[u.t]||BIGS[u.t].cd)*(.5+.5*stat(u.t).c)*skCdM(u.t,BIGS[u.t].n)*(1-upv(u.t,'cd'))/* 쿨 줄이기는 절반만 먹는다 */;
 const bigOf=t=>BIGS[t],bigReady=u=>{const k=BIGS[u.t];return k&&u.on&&S.lv[u.t]>=BIGU&&skHas(u.t,k.n)&&!(u.bc>0)&&!u.ul&&!u.fk&&!(u.fkp>0)&&!(u.st>0)&&!(u.hold>0)};
 const rowFoe=u=>{const R=rng(u)*1.7;return B.es.some(e=>!e.dead&&!(e.inv>0)&&e.d>=PR(e).on*KU-10&&inCross(u,e,R))};
 /* 자동 배우기 (방치): 두루마리가 모이면 나와 있는 지신의 필살기 갈래를 싼 것부터 */let alT=0;function autoLearn(dt){if(!S.au||!S.au.u||S.m.mode=='boss')return;alT+=dt;if(alT<1)return;alT=0;let best=null;
  for(const t of S.m.pick){if(S.lv[t]<UNLOCK||SKR[t])continue;const V=ULV[t];for(let i=1;i<V.length;i++){if(ulOpen(t,i))continue;if(i>1&&!ulOpen(t,i-1))break;if(!best||UCOST[i]<best.c)best={k:'u',t,i,c:UCOST[i]};break}}
  if(!best||(S.scr2||0)<best.c)return;buyU(best.t,best.i,0);FX.on('learn',best)}
-function bigStep(u,dt){if(u.bc>0)u.bc-=dt;if(u.fkp>0){/* 준비 자세: 주먹 들고 기 모으기 → 팍 */u.fkp-=dt;if(u.fkp<=0){u.fkp=0;if(rowFoe(u))flykick(u)}return 1}if(S.lab||SW&&(u.t==2||u.t==3||swTor().length||B.swC!=null&&B.t-B.swC<2.6))return 0/* 시험장: 저절로 안 씀. 쓸기 시험: 토끼·호랑이는 사람이 누르고, 나머지는 회오리가 도는 동안 큰 스킬을 참는다 */;const k=BIGS[u.t];if(bigReady(u)&&k.need(u)){u.bc=bigCd(u);FX.on('bigcast',u,k);if(k.prep){u.fkp=k.prep;return 1}
+function bigStep(u,dt){if(u.bc>0)u.bc-=dt;if(u.fkp>0){/* 준비 자세: 주먹 들고 기 모으기 → 팍 */u.fkp-=dt;if(u.fkp<=0){u.fkp=0;if(rowFoe(u))flykick(u)}return 1}if(S.lab||SW)return 0/* 시험장: 저절로 안 씀. 쓸기 시험: swStep 이 맡는다 */;const k=BIGS[u.t];if(bigReady(u)&&k.need(u)){u.bc=bigCd(u);FX.on('bigcast',u,k);if(k.prep){u.fkp=k.prep;return 1}
  /* 가장 가까운 적을 겨눈다 (지진이 쓰는 자리) */let m=1e9;for(const e of B.es){if(e.dead)continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<m){m=d;u.ux=e.x;u.uy=e.y}}ULF[k.f](u);return 1}return 0}
 function fkHit(u,k){/* 팍! 맨 앞 적을 차고, 같은 길 뒤쪽 적들에게 차례로 전한다 */const e=k.e;strike(e,k.a,8,u);const w=WT[e.k]||1;e.kb=(e.kb||0)+k.P*w;e.sq=.4;FX.on('fkhit',e,u);
    const L=B.es.filter(q=>!q.dead&&q!=e&&(q.rt||0)==(e.rt||0)&&q.d<e.d&&q.d>=PR(q).on*KU-10).sort((a,b)=>b.d-a.d);let prevNew=e.d-k.P*w,P=k.P*w,del=.06;B.fkq=B.fkq||[];
@@ -1014,7 +1014,7 @@ function step(dt){ // 한 번에 조금씩 진행
  if(!B.over&&S.m.mode!='boss'&&B.h>=WVN()&&!B.q.length&&!B.es.some(e=>!e.dead)&&!B.bw){/* 12웨이브를 다 막으면: 보스 스테이지면 보스가, 아니면 클리어 */const bs=bossSt();if(!bs)B.over=1;else{B.bw=bs;const q=spawn('b');if(bs==1){q.hp*=.45;q.mx=q.hp;q.half=1}else{q.hp*=.8;q.mx=q.hp}FX.on('bwave',bs)}}
  if(B.over==2&&S.m.mode!='boss'&&S.m.map==0&&MS().st==4&&!S.lab&&S.story&&!S.story.c1t){B.over=0;B.en=0;B.l14=1}/* 1-4: 지는 건 정해진 일 → 게임 오버 대신 연출로 */if(B.l14&&S.story&&S.story.c14r)B.t=Math.min(B.t,(B.h+1)*HL-.5)/* 몰려오는 동안 웨이브는 끝나지 않는다 */
  if(B.over){return}
- B.uq-=dt;let star=null;if(SW)swStep(dt);if(B.uq<=0&&!S.lab&&!((S.m.mode=='boss'||B.bw)&&!S.m.bauto)){let m=0;for(const u of S.units)if(u.on&&!(u.st>0)&&u.cd<=dt&&!(u.sk>B.t)&&S.lv[u.t]>=UNLOCK&&!(u.uc>0)&&!(SW&&(u.t==2||u.t==3))){const v=(u.t==B.lu?.5:1)*(1+Math.random());if(v>m){m=v;star=u}}}
+ B.uq-=dt;let star=null;if(SW)swStep();if(B.uq<=0&&!S.lab&&!SW&&!((S.m.mode=='boss'||B.bw)&&!S.m.bauto)){let m=0;for(const u of S.units)if(u.on&&!(u.st>0)&&u.cd<=dt&&!(u.sk>B.t)&&S.lv[u.t]>=UNLOCK&&!(u.uc>0)){const v=(u.t==B.lu?.5:1)*(1+Math.random());if(v>m){m=v;star=u}}}
  {/* 그림자 분신이 서 있는 동안: 쥐 필살기가 차면 다른 지신 차례를 기다리지 않고 바로 쓴다 (분신들도 같이) */const su=B.shd&&B.shd.u;if(su&&su.on&&!S.lab&&!(su.uc>0)&&!(su.st>0)&&!su.ul&&!(su.hold>0)&&!su.w8)star=su}
  for(const u of S.units){if(!u.on)continue;if(u.uc>0)u.uc-=dt;if(u.echo>0){u.echo-=dt;if(u.echo<=0&&B.es.some(e=>!e.dead)){const e=ultAim(u)||B.es.find(e=>!e.dead&&e.d>=PR(e).on*KU-10);if(e){u.ux=e.x;u.uy=e.y;u.ul=1;u.echoed=1;u.ulm=.6;release(u);u.ulm=1;u.echoed=0;u.ul=0;FX.on('echo',u)}}}u.bs-=dt;u.ba-=dt;u.imm-=dt;if(u.ecb>0)u.ecb-=dt;if(u.hold>0){u.hold-=dt;continue}if(u.roar||u.fk){u.an=0;continue}if(B&&bigStep(u,dt)){u.an=0;continue}/* 긴 쿨 스킬 준비 중엔 기본 공격 멈춤 *//* 포효하는 동안은 기본 공격을 하지 않는다 */if(u.st>0){u.st-=dt;continue}u.slow-=dt;u.cd-=dt*(u.slow>0?.5:1);u.an=Math.max(0,(u.an||0)-dt);if(u.w8>0&&(u.w8-=dt)<=0){u.w8=0;release(u)}if(u.cd>0)continue;const T=TY[u.t];
   if(u==star){const e=ultAim(u);if(e){u.ul=1;u.ch=0;u.uc=ucFull(u);u.an=u.ad=ULT;u.w8=ulWind(u);u.cd=ULT;u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;B.uq=ULGAP;B.lu=u.t;FX.on('charge',u);continue}u.sk=B.t+.7}
@@ -1044,7 +1044,7 @@ function idleUnits(){S.units=[];if(!(S.sh>=1)){S.sh=1;S.m.pk12=1}S.m.pick=S.m.pi
 const SH_MAX=12,CAP0=3,shCap=()=>WD?6:Math.min(12,(MS()&&MS().cap)||CAP0)/* 지신 자리: 챕터마다 3명부터, 그 챕터 안에서만 혼불로 늘린다 */,shCost=()=>Math.round(120*Math.pow(1.75,shCap()-CAP0)*Math.pow(1.1,S.m.map*CHN)/10)*10;
 function shUp(){if(shCap()>=SH_MAX)return 'max';const c=shCost();if(S.gold<c)return 'gold';S.gold-=c;MS().cap=shCap()+1;return 1}
 const GOT=t=>!!S.lab||!S.m.got||S.m.got.includes(t)/* 만난 지신인가 */;function bigGrant(){/* 가로판: 레벨 5가 되면 둘째(긴) 스킬이 저절로 열린다 */for(const u of placed()){const k=BIGS[u.t];if(k&&S.lv[u.t]>=BIGU&&!skHas(u.t,k.n)){skLv(u.t,k.n);S.skl[u.t+':'+k.n]=1;FX.on('newsk',u,k.n)}}}
-const ucFull=u=>(SW&&u.t==2?SWCD:UCD)*stat(u.t).c*(coop(u.t,'cd')?.8:1)*skCdM(u.t,ulOf(u.t).n)*(1-upv(u.t,'cd')-(u.t==3?upv(3,'ycd'):0))/* 스킬 쿨타임 처음부터 */;
+const ucFull=u=>(SW&&SWC[u.t]||UCD)*stat(u.t).c*(coop(u.t,'cd')?.8:1)*skCdM(u.t,ulOf(u.t).n)*(1-upv(u.t,'cd')-(u.t==3?upv(3,'ycd'):0))/* 스킬 쿨타임 처음부터 */;
 function togglePick(t){/* 지신을 빼거나 넣는다. 다른 지신은 손대지 않는다 (자리·스킬 쿨타임 그대로). 뺀 지신의 남은 쿨타임은 적어 두었다가 다시 넣을 때 이어 간다 */const p=S.m.pick,i=p.indexOf(t);
  if(i>=0){p.splice(i,1);const u=S.units.find(x=>x.t==t);if(u&&B)(B.rest=B.rest||{})[t]={uc:u.uc||0,bc:u.bc||0,at:B.t};for(const x of S.units)if(x.t==t)x.on=0;S.units=S.units.filter(x=>x.t!=t);return 1}
  if(!GOT(t)||p.length>=shCap())return 0;p.push(t);const u=mk(t,0,0);seat();const s=(S.m.us||{})[t];if(s!=null&&seats()[s]&&seatOpen(s)&&!placed().some(x=>x!=u&&x.s==s))sit(u,s);
@@ -1087,5 +1087,5 @@ function godParts(i){const G=GODS[i],used=[];for(const t of G.need){const u=S.un
 function makeGod(i){const P=godParts(i);if(!P)return null;const spot=P.find(u=>u.on&&u.t==GODS[i].base)||P.find(u=>u.on);S.units=S.units.filter(u=>!P.includes(u));const g=mk(GODS[i].base,4,0);g.god=i;if(spot){g.on=1;g.s=spot.s;g.x=spot.x;g.y=spot.y}S.m.gods=S.m.gods||{};S.m.gods[i]=1;seat();return g}
 // ───── 꺼둔 동안: 마지막 방치 하루의 절반 속도로 쌓인다 (최대 8시간) ─────
 function offline(now){const L=S.m.last,R=S.m.rate;S.m.last=now;if(!L||!R||S.m.mode!='idle'||!placed().length)return null;const el=Math.min(8*3600,(now-L)/1000);if(el<60)return null;const g=Math.round(R.g*el*.5),b=S.lv.slice();S.gold+=g;gainXP(R.x*el*.5);return{el,g,up:S.lv.map((v,t)=>v-b[t])}}
-export {SW,swCast,swCd,swOn,swTorOk,swWait,BIGU,cutHunt,cutStep,setWHP,HS2,HS3,HS4,HS5,CTN,CKL,CKP,CKB,phxT,CKF,CKM,BRN,DGF,DGR,DGM,DGG,DGN,FRG,CLV,HMQ,MOL,OXA,HMS,HMG,HSP,oxAura,MKJ,MKP,cardCost,cardPrice,throwIn,twLand,throwPick,GRN,hjFill,TW,dAtX,AMB,cardDeal3,WVN,hjInfo,cardDeal,cardPick,cardReady,upv,UPC,TUTA,TUTX,TUTN,GOT,FARMM,ROADM,ROADL,storyJoin,storyHit,devKill,TORG,TORA,WMN,skStNeed,STN,CGK,BDW,MGF,CGB,BDT,BDS_,BDR,WWF,CGW,CGF,CGD,CGOF,MGW,MGT,MGD,GRP,strOf,ESTR,recOf,critOf,POW,skUp,skNeed,skCraft,skDrop,SKR,SKLV,SKX,skc,skLv,skHas,skPool,skGive,GL_T,GW_T,NSK,labSkills,labEnter,labExit,labCast,labBoss,labAdd,labDel,labSpawn,labAuto,NEWSK,ITK,IT_DUR,IT_MAX,itOn,useIt,autoSG,ASG,sgf,sgDesc,SGF,CAP0,chal,wave,setWV,TGU,tgL,tgv,tgLv,tgCost,tgUp,settle,ykSt,SGU,SGK,sgo,SGL,SGV,sgCost,sgUp,sgLearn,sgCast,bigCd,BIGS,bigOf,retile,spawn,PR,CL_H,clones,roar,flykick,FK,inCross,FK_BAND,seatOpen,seatCost,buySeat,soOf,CHN,bossSt,UG,ugv,ugBuy,ulDmg,ulCd,ulSz,canCall,callNext,WTYPE,WMUL,elOdds,idleG,waveG,setCHG,PCOST,UCOST,buyP,buyU,enMax,chIdx,clearG,COOP,coopOn,coop,ULF,release,ULV,ulOf,ulIdx,ulOpen,setUl,UL2,scroll,ulReady,castUl,TREE,PLV,SLV,pOpen,pSlots,pTier,psOf,togglePS,SH_MAX,shCap,shCost,shUp,seatN,place,unplace,slotKind,NEAR_UP,HIGH_UP,KIND,DECK,deckOf,toggleDeck,SMAX,soul,soulV,GODP,GODS,godParts,makeGod,offline,stat,GRO,UNLOCK,UCD,setX,MAPS,STG,NST,EL,WEAK,M,MP,MS,ST,lvOf,need,LVMAX,gainXP,idleUnits,togglePick,goMap,WEAR,RP,repCost,repair,startBoss,bossWear,endBoss,idleDay,wearOn,setP,drawCost,setD,S,B,run,FX,newRun,fresh,GR,ODDS,NEED,LIFE,MAXP,BOSSX,upCost,DRAW,CLS,TY,rng,EN,BOSS,LAND,HN,HL,HBOOST,seg,bossOf,mapOf,KU,PLAN,LENS,at,P,hpOf,goldOf,waveOf,totalOf,clearOf,questOf,hourOf,atk,placed,bench,mk,draw,combine,ZUP,seats,sit,seat,lowest,autoStep,sellOf,sell,upg,ANT,HITT,enter,begin,WG,WP,WODD,WBOSS,UNIQ,AT,wOf,atv,wName,wSell,wOn,dropW,bestW,weakW,SKILL,ULCH,ULT,UL,power,strike,hurt,step,reward,forge,setHPK,setT,DAYS,chOf,dayOf,newStage,BSK};
+export {SW,SWSK,swCd,swOn,swAim,swPack,BIGU,cutHunt,cutStep,setWHP,HS2,HS3,HS4,HS5,CTN,CKL,CKP,CKB,phxT,CKF,CKM,BRN,DGF,DGR,DGM,DGG,DGN,FRG,CLV,HMQ,MOL,OXA,HMS,HMG,HSP,oxAura,MKJ,MKP,cardCost,cardPrice,throwIn,twLand,throwPick,GRN,hjFill,TW,dAtX,AMB,cardDeal3,WVN,hjInfo,cardDeal,cardPick,cardReady,upv,UPC,TUTA,TUTX,TUTN,GOT,FARMM,ROADM,ROADL,storyJoin,storyHit,devKill,TORG,TORA,WMN,skStNeed,STN,CGK,BDW,MGF,CGB,BDT,BDS_,BDR,WWF,CGW,CGF,CGD,CGOF,MGW,MGT,MGD,GRP,strOf,ESTR,recOf,critOf,POW,skUp,skNeed,skCraft,skDrop,SKR,SKLV,SKX,skc,skLv,skHas,skPool,skGive,GL_T,GW_T,NSK,labSkills,labEnter,labExit,labCast,labBoss,labAdd,labDel,labSpawn,labAuto,NEWSK,ITK,IT_DUR,IT_MAX,itOn,useIt,autoSG,ASG,sgf,sgDesc,SGF,CAP0,chal,wave,setWV,TGU,tgL,tgv,tgLv,tgCost,tgUp,settle,ykSt,SGU,SGK,sgo,SGL,SGV,sgCost,sgUp,sgLearn,sgCast,bigCd,BIGS,bigOf,retile,spawn,PR,CL_H,clones,roar,flykick,FK,inCross,FK_BAND,seatOpen,seatCost,buySeat,soOf,CHN,bossSt,UG,ugv,ugBuy,ulDmg,ulCd,ulSz,canCall,callNext,WTYPE,WMUL,elOdds,idleG,waveG,setCHG,PCOST,UCOST,buyP,buyU,enMax,chIdx,clearG,COOP,coopOn,coop,ULF,release,ULV,ulOf,ulIdx,ulOpen,setUl,UL2,scroll,ulReady,castUl,TREE,PLV,SLV,pOpen,pSlots,pTier,psOf,togglePS,SH_MAX,shCap,shCost,shUp,seatN,place,unplace,slotKind,NEAR_UP,HIGH_UP,KIND,DECK,deckOf,toggleDeck,SMAX,soul,soulV,GODP,GODS,godParts,makeGod,offline,stat,GRO,UNLOCK,UCD,setX,MAPS,STG,NST,EL,WEAK,M,MP,MS,ST,lvOf,need,LVMAX,gainXP,idleUnits,togglePick,goMap,WEAR,RP,repCost,repair,startBoss,bossWear,endBoss,idleDay,wearOn,setP,drawCost,setD,S,B,run,FX,newRun,fresh,GR,ODDS,NEED,LIFE,MAXP,BOSSX,upCost,DRAW,CLS,TY,rng,EN,BOSS,LAND,HN,HL,HBOOST,seg,bossOf,mapOf,KU,PLAN,LENS,at,P,hpOf,goldOf,waveOf,totalOf,clearOf,questOf,hourOf,atk,placed,bench,mk,draw,combine,ZUP,seats,sit,seat,lowest,autoStep,sellOf,sell,upg,ANT,HITT,enter,begin,WG,WP,WODD,WBOSS,UNIQ,AT,wOf,atv,wName,wSell,wOn,dropW,bestW,weakW,SKILL,ULCH,ULT,UL,power,strike,hurt,step,reward,forge,setHPK,setT,DAYS,chOf,dayOf,newStage,BSK};
 export const setS=v=>{S=v},setB=v=>{B=v};
