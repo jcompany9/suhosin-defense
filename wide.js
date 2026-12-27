@@ -73,9 +73,10 @@ async function cut14W(u){/* 1-4: 앞으로 커질 맵을 넓게 보여 줌 → �
  SSR=null;WVIEW=0;size();camOff();blk(0,1);await wait(300);await say('c14a');
  if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.throwIn('g',d,x,y,1,100);P.push(fly(e,900));await wait(260)}await Promise.all(P)}
  await wait(500);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
-async function tigerHunt(tg,tx,ty,L){/* 1-4 끝: 호랑이가 날아와 착지 → 인게임과 똑같은 피의 사냥으로 둘러싼 적을 모두 할퀸다 */
+async function tigerHunt(tg,tx,ty,L){/* 1-4 끝: 호랑이는 안 보이는 채로 인게임과 똑같은 피의 사냥이 먼저 터진다 → 적이 다 쓰러진 뒤 호랑이가 날아와 착지 */
+ const hx=tg.x,hy=tg.y;tg.x=tx;tg.y=ty;const go=Q.cutHunt(tg,L);tg.x=hx;tg.y=hy/* 큰 호랑이만 착지할 자리에 뜨고 지신은 아직 화면 밖 */;
+ if(go){let last=performance.now(),end=.45;while(!CUTSKIP){const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;const on=Q.cutStep(dt);if(on)end=.45;else if((end-=dt)<=0)break/* 할퀸 자국이 사라질 때까지 */;await wait(16)}}
+ for(const e of L)if(!e.dead){e.dead=1;e.gone=1}tg.tc=null;tg.hold=0;if(Q.B){Q.B.nq=[];Q.B.tfx=[];Q.B.rake=[];Q.B.cutH=0}
  const im=document.createElement('img');im.src=TIGER_PNG;im.style.cssText='position:fixed;z-index:57;image-rendering:pixelated;pointer-events:none;transform-origin:50% 90%';document.body.appendChild(im);const t0=performance.now(),D=700;
  while(!CUTSKIP){const p=scr(tx,0,ty),q=scr(tx+K,0,ty),sc=p&&q?Math.abs(q[0]-p[0]):1,v=Math.min(1,(performance.now()-t0)/D);if(p){im.style.left=p[0]-innerWidth*.7*(1-v)+'px';im.style.top=p[1]-innerHeight*.45*(4*v*(1-v))-(1-v)*innerHeight*.15+'px';im.style.transform=`translate(-50%,-90%) scale(${sc})`}if(v>=1)break;await wait(16)}
- tg.x=tx;tg.y=ty;tg.f=1;shake=Math.max(shake||0,.5);burst(tx,6,ty,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');await wait(450);im.remove();tg.hidT=0;
- if(Q.cutHunt(tg,L)){let last=performance.now(),end=.6;while(!CUTSKIP){const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;const on=Q.cutStep(dt);if(on)end=.6;else if((end-=dt)<=0)break/* 할퀸 자국이 사라질 때까지 */;await wait(16)}}
- for(const e of L)if(!e.dead){e.dead=1;e.gone=1}tg.tc=null;tg.hold=0;if(Q.B){Q.B.nq=[];Q.B.tfx=[];Q.B.rake=[];Q.B.cutH=0}await wait(500)}
+ tg.x=tx;tg.y=ty;tg.f=1;shake=Math.max(shake||0,.5);burst(tx,6,ty,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');await wait(450);im.remove();tg.hidT=0;await wait(350)}
