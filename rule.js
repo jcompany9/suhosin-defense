@@ -164,7 +164,7 @@ function swFoeStep(dt){/* 적마다 하는 짓 */const R0=P().R[0];for(const e o
    if(k.t>=SLAM.end){e.sl=null;e.spm=1}continue}
   if(e.brm){const m=e.brm;m.t-=dt;if(e.stn>0||e.twV&&e.twI){e.brm=null;m.off=1;continue}if(m.t<=0){e.brm=null;m.off=1;const u=m.u,hit=u.on&&u.s==m.s&&!(u.bld>0)/* 계란이 붙은 동안엔 기절하지 않는다 */;FX.on('brhit',{x:m.x,y:m.y,hit});if(hit){u.st=2.6;u.sk0='stun';u.an=u.w8=u.ul=0}}}
   if((e.swt-=dt)>0||e.stn>0)continue;
-  if(e.sw=='B'){let b=null,d0=100*KU;for(const u of placed()){const d=Math.hypot(u.x-e.x,u.y-e.y);if(d<d0&&!(u.st>0)&&!(u.bld>0)&&!swAimed(u)){d0=d;b=u}}if(!b){e.swt=.4;continue}e.swt=5.5;e.brm={u:b,s:b.s,x:b.x,y:b.y,t:1.5,T:1.5};FX.on('brmark',e.brm)}
+  if(e.sw=='B'){let b=null,d0=100*KU;for(const u of placed()){const d=Math.hypot(u.x-e.x,u.y-e.y);if(d<d0&&!(u.st>0)&&!(u.bld>0)&&!swAimed(u)){d0=d;b=u}}if(!b){e.swt=.4;continue}e.swt=5.5;e.brm={u:b,s:b.s,x:b.x,y:b.y,t:1.5,T:1.5,e};FX.on('brmark',e.brm)}
   else if(e.sw=='E'){const L=placed().filter(u=>!(u.st>0)&&!(u.bld>0)&&!swAimed(u)&&Math.hypot(u.x-e.x,u.y-e.y)<EGG.R*KU);if(e.atS||!L.length){e.swt=.4;continue}const u=L[Math.random()*L.length|0];e.swt=EGG.cd;e.eg={t:0,go:0,m:{x:u.x,y:u.y,u,s:u.s,e,q:0,f:-1}};FX.on('eggmark',e.eg.m)}
   else if(e.sw=='J'){/* 장로: 스킬 셋을 차례로 */if(e.atS){e.swt=1;continue}e.eln=(e.eln||0);let k=e.eln%3;if(k==2&&e.hp>=e.mx*.97)k=0/* 안 다쳤으면 포효 대신 발 구르기 */;e.eln++;e.swt=ELDER.cd;e.el={t:0,go:0,k};if(k==1){e.el.m={x:e.x,y:e.y,e,R:ELDER.R};FX.on('elmark',e.el.m)}}
   else if(e.sw=='S'){/* 외눈박이: 바로 앞에 다른 도깨비가 있으면 발로 차서 밀어 준다 */if(e.atS||!B.es.some(q=>q!=e&&!q.dead&&!q.tw&&!q.atS&&q.rt==e.rt&&q.k!='b'&&q.d>e.d&&q.d<e.d+EKICK.R*KU)){e.swt=.5;continue}e.swt=EKICK.cd;e.pk={t:0,go:0}}
