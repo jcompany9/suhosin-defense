@@ -32,7 +32,7 @@ const rng=u=>(1+upv(u.t,'rng'))*(slotKind(u)=='high'?HIGH_UP:1)*Math.round(TY[u.
 const EN={
  n:{name:['처녀귀신','달걀귀신','꼬마 도깨비','꼬마 도깨비','빗자루 도깨비','북 치는 도깨비','짚단 도깨비','빗자루 도깨비','북 도깨비','달걀귀신'],tag:'일반',hp:1,v:44,def:0,g:6,r:13},
  f:{name:['여우 요괴','도깨비불','여우 요괴','도깨비불','외다리 도깨비','외다리 도깨비'],tag:'속도형',hp:.7,v:80,def:0,g:7,r:12},
- a:{name:['돌 요괴','솥뚜껑 도깨비','솥뚜껑 도깨비'],tag:'방어형',hp:1.3,v:36,def:.4,g:9,r:14},
+ a:{name:['돌 요괴','솥뚜껑 도깨비','솥뚜껑 도깨비','외눈박이 도깨비'],tag:'방어형',hp:1.3,v:36,def:.4,g:9,r:14},
  s:{name:['두억시니','뿔도깨비','뿔도깨비','항아리 도깨비'],tag:'강력한 몬스터',hp:3,v:32,def:.2,g:14,r:17},
  b:{name:['보스'],tag:'보스',hp:BOSSX,v:30,def:0,g:150,r:27}};
 const BOSS=['도깨비 대장','구미호','저승사자','불 도깨비왕','설산 구미호','그믐 저승사자','염라대왕','씨름꾼 도깨비','감투 도깨비','덩치 도깨비','두억시니'],LAND=['봄 들판','마른 들판','안개 숲','단풍 산','눈 덮인 들','어스름 숲','저승 들판'];
@@ -102,7 +102,7 @@ const waveOf=(s,h)=>{const id=S.m.mode!='boss';if(!id){const d=Math.min(eff(s),4
 /* ───── 쓸기 시험 (?wide&test): 토끼 회오리가 떼를 모으면 호랑이가 가르기로 쓴다 ───── */
 /* 웨이브 글자: n 도깨비 f 빠른 도깨비불 p 빨간 도깨비불. 점 하나 = 1초 쉼.
    D 북 도깨비: 멈춰 서서 북을 치면 둘레가 한동안 빨라진다. 치는 동안 기절시키면 끊긴다 / T 체력 도깨비: 수호물 가까이 던져짐
-   S 솥뚜껑 도깨비: 앞에서 때리면 거의 안 아프다 → 지나간 뒤나 옆자리로
+   S 외눈박이 도깨비: 두 팔로 앞을 막아 앞에서 때리면 거의 안 아프다 → 지나간 뒤나 옆자리로
    B 빗자루 도깨비: 가까운 지신을 노리고 쓸어 기절시킨다 → 표시가 뜨면 피한다
    E 달걀귀신: 멀리서 계란을 던져 지신 얼굴을 덮는다 (평타는 그대로, 스킬만 못 쓴다) → 자리를 옮기면 피한다
    H 외다리 도깨비: 폴짝폴짝 뛰어 앞질러 간다 → 앞쪽에서 기다린다
@@ -111,7 +111,7 @@ const waveOf=(s,h)=>{const id=S.m.mode!='boss';if(!id){const d=Math.min(eff(s),4
 const SWV=['nnnnnff','nnnnnnfff','SS..nnnnnff','pp..nnnDnnnff','nnnnBnnff','nnnEnn','HHH.T.nnnnnnff','SS.nnDnnnnfE.W','T.nnnnBnnEff.HH.T','SSnnnnDnEnnfff.K.HH.Bpp'];
 function swSpawn(c){if(c=='T'){/* 수호물 가까운 길에 떨어진다. 떨어질 곳을 미리 보여 준다 */const R0=P().R[0],d=(.58+Math.random()*.24)*R0.LEN*KU,p=at(R0,d),T=2.6;FX.on('swmark',{x:p[0],y:p[1],T});const e=throwIn('s',d,-90,40,T,150);e.v=3;e.sw='T';e.hp*=2.4;e.mx=e.hp;e.spm=.7;e.swt=99;e.tn='';return e}
  if(c=='D'){spawn('n');const e=B.es[B.es.length-1];e.v=8;e.sw='D';e.swt=1.5+Math.random();e.tn='';e.jx=e.jy=0;e.hp*=3.2;e.mx=e.hp;return e}
- const K={S:['a',2,2.2],B:['n',7,2.6],H:['f',5,1.7],W:['m',9,1],K:['m',10,2.1],E:['n',9,1.8]}[c];if(K){spawn(K[0]);const e=B.es[B.es.length-1];e.v=K[1];e.hp*=K[2];e.mx=e.hp;e.sw=c;e.swt=c=='B'?2:c=='W'?3:1.5;e.tn='';return e}
+ const K={S:['a',3,2.2],B:['n',7,2.6],H:['f',5,1.7],W:['m',9,1],K:['m',10,2.1],E:['n',9,1.8]}[c];if(K){spawn(K[0]);const e=B.es[B.es.length-1];e.v=K[1];e.hp*=K[2];e.mx=e.hp;e.sw=c;e.swt=c=='B'?2:c=='W'?3:1.5;e.tn='';return e}
  const e=spawn(c),q=B.es[B.es.length-1];if(c=='n')q.v=6/* 졸개는 짚단 도깨비 (사용자 그림) */;else if(c=='f')q.wsp=1/* 푸른 도깨비불 */;return e}
 function swBurst(e){/* 항아리가 깨지며 안에 있던 도깨비불이 쏟아진다 */FX.on('potbreak',e);const d=e.d,rt=e.rt;for(let i=0;i<5;i++)later(.22+i*.07,()=>{if(!B||B.over)return;spawn('f',Math.max(PR(e).on*KU,d+(Math.random()-.5)*20*KU),rt);const q=B.es[B.es.length-1];q.wsp=1;q.hp*=.8;q.mx=q.hp;if(i%2)q.kf=(15+Math.random()*35)*KU;else q.kb=(15+Math.random()*35)*KU;FX.on('potwisp',q)})}
 const EGG={dt:.1,go:1.15,fly:.75,R:250,T:3,cd:6.5}/* 계란 던지기: 그림 한 장, 손을 떠나는 때, 나는 시간, 닿는 거리, 실명 시간, 다시 던지기까지 (초) */,BEAT={f:[0,1,2,3,0,1,2,3,4,4,4],dt:.12,go:.96,R:120,sp:1.7,T:3.5,cd:5}/* 북 치기: 그림 순서, 한 장 시간, 북소리가 퍼지는 때, 닿는 거리, 빨라지는 배수, 이어지는 시간(초), 다시 치기까지 */,SLAM={up:1.5,land:2,end:2.5,R:104,at:1.2/* 수호물 앞에서 칠 때 기절 시간 */,aw:1.3/* 그때 원이 뜨는 시간 */}/* 두억시니 내려찍기: 주먹 들기 끝, 쿵, 끝(초), 닿는 거리 */,PUNCH=2.2/* 덩치가 수호물을 치는 간격(초) */,KICK={hit:.62,end:1.25,f:[[0,0],[.12,1],[.36,2],[.6,3],[.7,4],[.86,5],[1,6],[1.12,7]]}/* 발차기: 언제 맞고 언제 끝나나, 몇 초에 몇 번 그림 */;
