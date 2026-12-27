@@ -998,7 +998,7 @@ function step(dt){ // 한 번에 조금씩 진행
  B.uq-=dt;let star=null;if(B.uq<=0&&!S.lab&&!((S.m.mode=='boss'||B.bw)&&!S.m.bauto)){let m=0;for(const u of S.units)if(u.on&&!(u.st>0)&&u.cd<=dt&&!(u.sk>B.t)&&S.lv[u.t]>=UNLOCK&&!(u.uc>0)){const v=(u.t==B.lu?.5:1)*(1+Math.random());if(v>m){m=v;star=u}}}
  {/* 그림자 분신이 서 있는 동안: 쥐 필살기가 차면 다른 지신 차례를 기다리지 않고 바로 쓴다 (분신들도 같이) */const su=B.shd&&B.shd.u;if(su&&su.on&&!S.lab&&!(su.uc>0)&&!(su.st>0)&&!su.ul&&!(su.hold>0)&&!su.w8)star=su}
  for(const u of S.units){if(!u.on)continue;if(u.uc>0)u.uc-=dt;if(u.echo>0){u.echo-=dt;if(u.echo<=0&&B.es.some(e=>!e.dead)){const e=ultAim(u)||B.es.find(e=>!e.dead&&e.d>=PR(e).on*KU-10);if(e){u.ux=e.x;u.uy=e.y;u.ul=1;u.echoed=1;u.ulm=.6;release(u);u.ulm=1;u.echoed=0;u.ul=0;FX.on('echo',u)}}}u.bs-=dt;u.ba-=dt;u.imm-=dt;if(u.ecb>0)u.ecb-=dt;if(u.hold>0){u.hold-=dt;continue}if(u.roar||u.fk){u.an=0;continue}if(B&&bigStep(u,dt)){u.an=0;continue}/* 긴 쿨 스킬 준비 중엔 기본 공격 멈춤 *//* 포효하는 동안은 기본 공격을 하지 않는다 */if(u.st>0){u.st-=dt;continue}u.slow-=dt;u.cd-=dt*(u.slow>0?.5:1);u.an=Math.max(0,(u.an||0)-dt);if(u.w8>0&&(u.w8-=dt)<=0){u.w8=0;release(u)}if(u.cd>0)continue;const T=TY[u.t];
-  if(u==star){const e=ultAim(u);if(e){u.ul=1;u.ch=0;u.uc=UCD*stat(u.t).c*(coop(u.t,'cd')?.8:1)*skCdM(u.t,ulOf(u.t).n)*(1-upv(u.t,'cd')-(u.t==3?upv(3,'ycd'):0));u.an=u.ad=ULT;u.w8=ulWind(u);u.cd=ULT;u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;B.uq=ULGAP;B.lu=u.t;FX.on('charge',u);continue}u.sk=B.t+.7}
+  if(u==star){const e=ultAim(u);if(e){u.ul=1;u.ch=0;u.uc=ucFull(u);u.an=u.ad=ULT;u.w8=ulWind(u);u.cd=ULT;u.ux=e.x;u.uy=e.y;u.f=e.x<u.x?-1:1;B.uq=ULGAP;B.lu=u.t;FX.on('charge',u);continue}u.sk=B.t+.7}
   let b=null,bd=rng(u);for(const e of B.es){if(e.dead||e.d<PR(e).on*KU-10)continue;const d=Math.hypot(e.x-u.x,e.y-u.y)-EN[e.k].r*.5;if(d<bd){bd=d;b=e}}
   if(!b)continue;u.ul=0;u.ch=(u.ch||0)+1;u.cd=T.cd/((1+upv(u.t,'spd'))*(1+atv(u.t,'fast')/100)*sgSpd()*(itOn(u,'rage')?4:1)*stat(u.t).s*(u.bs>0?1+u.bsv:1)*(u.t==8?1+MOM.v*(u.mkn||0):1)*(coop(u.t,'spd')?1.12:1));u.an=u.ad=Math.min(ANT[u.t],u.cd*.96);u.w8=u.ad*HITT[u.t];B.tg[u.id]=b;u.ux=b.x;u.uy=b.y;u.f=b.x<u.x?-1:1}
  ulStep(dt);autoLearn(dt);sgStep(dt);fireStep(dt);stormStep(dt);gswStep(dt);wetStep(dt);rushStep(dt);leapStep(dt);roarStep(dt);swingStep(dt);cloneStep(dt);fkStep(dt);plagueStep(dt);quakeStep(dt);rainStep(dt);bounceStep(dt);ratStep(dt);pigStep(dt);snkStep(dt);spinStep(dt);iaiStep(dt);snipeStep(dt);
@@ -1024,10 +1024,12 @@ function idleUnits(){S.units=[];if(!(S.sh>=1)){S.sh=1;S.m.pk12=1}S.m.pick=S.m.pi
 // 수호신당: 레벨이 오를수록 방치 맵에 내보낼 수 있는 지신이 늘어난다 (1레벨 2명 → 11레벨 12명)
 const SH_MAX=12,CAP0=3,shCap=()=>WD?6:Math.min(12,(MS()&&MS().cap)||CAP0)/* 지신 자리: 챕터마다 3명부터, 그 챕터 안에서만 혼불로 늘린다 */,shCost=()=>Math.round(120*Math.pow(1.75,shCap()-CAP0)*Math.pow(1.1,S.m.map*CHN)/10)*10;
 function shUp(){if(shCap()>=SH_MAX)return 'max';const c=shCost();if(S.gold<c)return 'gold';S.gold-=c;MS().cap=shCap()+1;return 1}
-const GOT=t=>!!S.lab||!S.m.got||S.m.got.includes(t)/* 만난 지신인가 */;function togglePick(t){/* 지신을 빼거나 넣는다. 다른 지신은 손대지 않는다 (자리·스킬 쿨타임 그대로). 뺀 지신의 남은 쿨타임은 적어 두었다가 다시 넣을 때 이어 간다 */const p=S.m.pick,i=p.indexOf(t);
+const GOT=t=>!!S.lab||!S.m.got||S.m.got.includes(t)/* 만난 지신인가 */;const ucFull=u=>UCD*stat(u.t).c*(coop(u.t,'cd')?.8:1)*skCdM(u.t,ulOf(u.t).n)*(1-upv(u.t,'cd')-(u.t==3?upv(3,'ycd'):0))/* 스킬 쿨타임 처음부터 */;
+function togglePick(t){/* 지신을 빼거나 넣는다. 다른 지신은 손대지 않는다 (자리·스킬 쿨타임 그대로). 뺀 지신의 남은 쿨타임은 적어 두었다가 다시 넣을 때 이어 간다 */const p=S.m.pick,i=p.indexOf(t);
  if(i>=0){p.splice(i,1);const u=S.units.find(x=>x.t==t);if(u&&B)(B.rest=B.rest||{})[t]={uc:u.uc||0,bc:u.bc||0,at:B.t};for(const x of S.units)if(x.t==t)x.on=0;S.units=S.units.filter(x=>x.t!=t);return 1}
  if(!GOT(t)||p.length>=shCap())return 0;p.push(t);const u=mk(t,0,0);seat();const s=(S.m.us||{})[t];if(s!=null&&seats()[s]&&seatOpen(s)&&!placed().some(x=>x!=u&&x.s==s))sit(u,s);
- const r=B&&B.rest&&B.rest[t];if(r){const d=B.t-r.at;if(r.uc>d)u.uc=r.uc-d;if(r.bc>d)u.bc=r.bc-d}return 1}
+ const r=B&&B.rest&&B.rest[t];if(r){const d=B.t-r.at;if(r.uc>d)u.uc=r.uc-d;if(r.bc>d)u.bc=r.bc-d}
+ else if(B&&!S.lab){/* 싸우는 중에 처음 들어온 지신은 쿨타임을 처음부터 기다린다 (새 지신으로 갈아 끼우며 스킬을 계속 쓰지 못하게). 시작 전에 앉힌 지신은 바로 쓸 수 있다 */u.uc=ucFull(u);if(BIGS[t])u.bc=bigCd(u)}return 1}
 function goMap(i){if(!MAPS[i]||!S.m.maps[i].open)return 0;S.m.map=i;S.m.mode='idle';B=null;idleUnits();return 1}
 // ───── 보스전: 뽑기로 새로 짜고, 들고 간 무기가 닳는다 ─────
 const WEAR=.45,RP=[30,90,260,700,2000],repCost=w=>Math.ceil(RP[w.g]*(100-w.d)/100),wearOn=()=>[...new Set(placed().map(u=>u.t))].map(wOf).filter(Boolean);
