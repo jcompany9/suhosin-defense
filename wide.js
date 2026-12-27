@@ -45,7 +45,7 @@ let wpK='';function widePt(){wideTalks();if(WSW){if($('wpt'))swCards();return}co
  L.forEach((u,i)=>{const b=e.children[i];if(!b)return;const p=u.uc>0?Math.max(0,1-u.uc/(Q.UCD*Q.stat(u.t).c)):1;b.querySelector('i').style.width=(p*100).toFixed(0)+'%';b.classList.toggle('rd',p>=1);b.classList.toggle('on',fsel==u)});$('wgo').hidden=!WREADY||!$('wend').hidden||!!DRW||!!open}
 
 /* ───── 판마다 적 체력 배수, 합류, 대사 ───── */
-const WHPS={5:1.3,6:1,7:1.5,8:1,9:.5,10:.4,11:.5,12:1.1,13:.65,14:.62,15:.4,16:.4,17:.65,18:.4,19:.3,20:.28,21:.27}/* 자동 플레이(자리만 잘 잡고 안 옮김)로 맞춘 값: 보통 판은 돌이 반 넘게, 보스 판은 3할 넘게 남는다 */;
+const WHPS={5:1.3,6:1.1,7:1.5,8:1,9:.5,10:.4,11:.5,12:1.1,13:.65,14:.62,15:.4,16:.4,17:.65,18:.4,19:.3,20:.28,21:.27}/* 자동 플레이(자리만 잘 잡고 안 옮김)로 맞춘 값: 보통 판은 돌이 반 넘게, 보스 판은 3할 넘게 남는다 */;
 const WJOIN=[[2,5],[1,7],[10,12]]/* [지신, 함께 싸우기 시작하는 판(안쪽 번호)]: 호랑이 1-4, 소 1-6, 개 1-11 */;
 const WLVS=N=>{/* 개발자 판 바로 가기: 그 판을 시작할 즈음의 레벨 (토끼, 호랑이, 소, 개) */const a=13+Math.round((N-7)*.85);return[a,a-2,a-3,a-3]};
 function wideJoin(quiet){/* 이야기대로 지신이 늘어난다. 새로 온 지신은 가장 높은 지신보다 세 단계 아래에서 시작 */const S=Q.S,m=S.m,st=Q.MS().st;if(!m.got)m.got=[3];for(const[t,s]of WJOIN){if(st<s||m.got.includes(t))continue;const top=Math.max(...m.got.map(g=>S.lv[g]||0));m.got.push(t);if(!m.pick.includes(t))m.pick.push(t);S.lv[t]=Math.max(S.lv[t]||0,top-3);m.xp[t]=0}}
