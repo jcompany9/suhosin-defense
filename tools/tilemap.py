@@ -21,15 +21,9 @@ def nodes(P):
     return s
 
 
-def road(P, m):
-    """길이 차지하는 칸. 길은 폭 두 칸: 적힌 줄에서 오른쪽·아래로 한 칸 두껍다. 적이 걷는 선은 그 한가운데(+16). 마당만 한 칸 (thin)"""
-    s = nodes(P)
-    return s if m.get('thin') else {(a + i, b + j) for a, b in s for i in (0, 1) for j in (0, 1)}
-
-
 def cells(m):
     """바둑판 자리: 칸 가운데가 32의 배수라 길 칸과 딱 맞물린다. 발은 칸 가운데(4 아래). 돌려주는 것: 고른 자리, 덤불, 나무가 피할 풀밭 전체"""
-    W, H = m['size']; R = road(m['road'], m); ex, ey = m['end']; out = []; bush = []; r = random.Random(3)
+    W, H = m['size']; R = nodes(m['road']); ex, ey = m['end']; out = []; bush = []; r = random.Random(3)
     if not m.get('grid', 1): return [], [], []
     for j in range(1, H):
         for i in range(1, W):
@@ -55,7 +49,7 @@ def build(m, seed=5):
     global S; S = S or tiles.main(); r = random.Random(seed); W, H = m['size']; st = m.get('statue')
     M = m.get('left', globals()['M'])  # 왼쪽 여백 (칸). 1-4는 연출에서 넓게 보여 주려고 더 넓다
     im = Image.new('RGBA', ((W + M + globals()['M']) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
-    R, Q = road(m.get('pre', []) + m['road'][1:] if m.get('pre') else m['road'], m), nodes(m['water']) if m.get('water') else set()
+    R, Q = nodes(m.get('pre', []) + m['road'][1:] if m.get('pre') else m['road']), nodes(m['water']) if m.get('water') else set()
     mk = lambda N, x, y: sum(1 << k for k, (a, b) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))) if (x + a, y + b) in N)
     for y in range(-V, H + V):
         for x in range(-M, W + globals()['M']):
@@ -72,7 +66,7 @@ def build(m, seed=5):
     # 길·물·자리·수호물에 겹치지 않게 물건을 놓는다
     def near(x, y, N, d): return any(abs(a * T - x) < d and abs(b * T - y) < d for a, b in N)
     ex, ey = m['end']; O = []
-    PR = road(m['pre'], m) if m.get('pre') else set()
+    PR = nodes(m['pre']) if m.get('pre') else set()
     def ok(x, y, w, h):
         for j in range(0, h, 12):
             for i in range(-w // 2, w // 2 + 1, 12):
