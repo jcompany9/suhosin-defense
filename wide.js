@@ -4,7 +4,7 @@ import WM1 from './hub/wide_1_1.png';import WM2 from './hub/wide_1_2.png';import
 const WIM=[WMY,WM1,WM2,WM3,WM4,WM5,WM6,WM7,WM8,WM9,WM10,WM11,WM12,WM13,WM14,WM15,WM16,WM17,WM18,WM19,WM20,WM21].map((s,i)=>{const m=new Image();if(WD){m.onload=()=>{if(!running&&!HUBON)return;if(i)setMap();else if(HUBON)ydPaint()};m.src=s}return m}),WEND=21/* 만든 데까지 (안쪽 번호. 화면 1-20) */;
 let RMASK=null/* 길만 주황색으로 칠한 그림: 지신을 옮길 때 때릴 수 있는 길을 보여 준다 */;
 function roadMask(c){const P=Q.P(),x0=MW-160,w=P.W+320,h=P.H+80,y0=B0-40,s=c.getContext('2d').getImageData(x0,y0,w,h),a=s.data;for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],on=r>g+16&&g>b+8&&r>70&&r<200;a[i]=255;a[i+1]=158;a[i+2]=36;a[i+3]=on?255:0}/* 흙색만 골라 낸다 */
- const N=[];for(const k in P.R){const rt=P.R[k],L=rt.LEN*Q.KU;{const p=Q.at(rt,0);for(let x=0;x<160;x+=16)N.push([p[0]/K-x,p[1]/K])}/* 화면 왼쪽 밖까지 */for(let d=0;d<=L;d+=8){const p=Q.at(rt,d);N.push([p[0]/K,p[1]/K])}}const m=mk(c.width,c.height),g=m.getContext('2d');for(const[x,y]of N)g.fillRect(MW+x-17,B0+y-17,34,34);const t=mk(w,h);t.getContext('2d').putImageData(s,0,0);g.globalCompositeOperation='source-in';g.drawImage(t,x0,y0);return m}
+ const N=[];for(const k in P.R){const rt=P.R[k],L=rt.LEN*Q.KU;{const p=Q.at(rt,0);for(let x=0;x<160;x+=16)N.push([p[0]/K-x,p[1]/K])}/* 화면 왼쪽 밖까지 */for(let d=0;d<=L;d+=8){const p=Q.at(rt,d);N.push([p[0]/K,p[1]/K])}}const m=mk(c.width,c.height),g=m.getContext('2d');for(const[x,y]of N)g.fillRect(MW+x-34,B0+y-34,68,68)/* 길 폭 두 칸 */;const t=mk(w,h);t.getContext('2d').putImageData(s,0,0);g.globalCompositeOperation='source-in';g.drawImage(t,x0,y0);return m}
 function buildWide(){const P=Q.P(),m=WIM[Math.min(WEND,Q.MS().st)],c=mk(P.W+MW*2,B0+P.H+260),g=c.getContext('2d');g.fillStyle='#24492f';g.fillRect(0,0,c.width,c.height);if(m.complete&&m.width)g.drawImage(m,MW-(Q.MS().st==4?448:224)/* 1-4는 왼쪽 여백이 더 넓다 */,B0-128);try{RMASK=roadMask(c)}catch(e){RMASK=null}return c}
 
 /* ───── 마당 (844×390): 왼쪽 원반, 오른쪽 수호물·지신 정보·장 고르기·시작 ───── */
@@ -17,7 +17,7 @@ function ydWide(el){const st=el.querySelector('#ydst');st.style.width=YW+'px';st
 function ydPaintW(){/* 마당 바탕: 타일로 깐 풀밭 한 장 */const el=$('yard'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const s=Math.min(W/YW,H/YH),k=1.3*s,c=$('ydbg');c.width=Math.ceil(W/k);c.height=Math.ceil(H/k);const g=c.getContext('2d'),ox=(W-YW*s)/2/k,oy=(H-YH*s)/2/k;g.fillStyle='#24492f';g.fillRect(0,0,c.width,c.height);const m=WIM[0];if(m.complete&&m.width)g.drawImage(m,Math.round(ox-224),Math.round(oy-128));$('ydst').style.transform=`translate(${(W-YW*s)/2}px,${(H-YH*s)/2}px) scale(${s})`}
 
 /* ───── 판 준비: 지신 여섯, 레벨은 늘 같게 (자리와 조합만 겨루게) ───── */
-const WLV=WSW?9:13,WAT={3:[32,164],2:[32,228],6:[128,132],1:[32,100],9:[128,68],10:[256,164]}/* ?wide6 처음 앉는 곳 (일부러 입구 쪽에 몰아 둠) */,GRIDV=5/* 자리 칸이 바뀌면 올린다: 예전 자리 번호는 버린다 */;
+const WLV=WSW?9:13,WAT={3:[32,164],2:[32,228],6:[128,132],1:[32,100],9:[128,68],10:[256,164]}/* ?wide6 처음 앉는 곳 (일부러 입구 쪽에 몰아 둠) */,GRIDV=6/* 자리 칸이 바뀌면 올린다: 예전 자리 번호는 버린다 */;
 function wno(st){/* 화면에 보이는 판 번호: 가로판 이야기는 안쪽 3번을 건너뛰어 4번이 1-3이다 */return WD&&!WT6&&st>=4?st-1:st}
 function nearCell(x,z){let b=0,m=1e9;Q.seats().forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-z);if(d<m){m=d;b=i}});return b}
 function wideInit(){const S=Q.S,m=S.m;if(m.gv!=GRIDV){m.gv=GRIDV;m.us=null}if(!WT6){/* 이야기대로: 기록 그대로 이어서 */m.mode='idle';m.map=0;const q=m.maps[0];q.st=Math.max(1,Math.min(WEND,q.st));if(q.st==3)q.st=4;q.farm=0;m.unl={spd:1};S.lab=null;Q.setWHP(1);wideJoin(1);return}m.mode='idle';m.map=0;m.maps[0].st=6;m.maps[0].farm=0;m.got=WSW?[3,2,6,1,9,10]:[...Array(12).keys()];const old=m.us;if(!old||!m.pick||m.pick.length<2){m.pick=Object.keys(WAT).map(Number);m.us={};for(const t in WAT)m.us[t]=nearCell(...WAT[t])}S.lv=Array(12).fill(WLV);m.xp=Array(12).fill(0);S.gold=0;S.tut=0;S.lab=null;m.unl={spd:1};S.spd=1;const f=STF();for(const k in DEVF)for(const x of DEVF[k])f[x]=1;f.c1t=f.c15r=f.c1r=1;Q.setWHP(WHPV)}
@@ -41,11 +41,15 @@ function swCards(){/* 쓸기 시험: 오른쪽 아래 스킬 카드. 지신마�
  const k=L.map(u=>u.t+Q.SWSK[u.t].map(n=>SKC[n]?1:0).join('')).join();if(k!=wpK){wpK=k;e.innerHTML=L.map(u=>`<div>${Q.SWSK[u.t].map((n,i)=>`<button data-t="${u.t}" data-k="${i}" aria-label="${Q.TY[u.t].n} ${n}"><img src="${SKC[n]||PF[u.t]}" alt=""></button>`).join('')}<img class="fc" src="${PF[u.t]}" alt=""></div>`).join('')+(L.length<Q.shCap()?'<button data-t="" class="em" aria-label="지신 넣기">+</button>':'')}
  L.forEach((u,i)=>{const d=e.children[i];if(!d)return;d.classList.toggle('on',fsel==u);d.classList.toggle('bl',u.bld>0)/* 실명: 카드가 어두워진다 */;for(const q of[0,1]){const b=d.children[q],p=Q.B?Math.max(0,1-Q.swCd(u,q)):1;b.style.setProperty('--p',(p*100).toFixed(0)+'%');b.classList.toggle('rd',p>=1&&!WREADY)}});
  $('wgo').hidden=!WREADY||!$('wend').hidden||!!DRW||!!open}
-let wpK='';function widePt(){wideTalks();if(WSW){if($('wpt'))swCards();return}const L=[...Q.placed()].sort((a,b)=>Q.S.m.pick.indexOf(a.t)-Q.S.m.pick.indexOf(b.t)),k0=L.map(u=>u.t).join();let k=k0;const e=$('wpt');if(!e)return;$('wui').style.display=HUBON?'none':'';const NS=WT6?Q.shCap():Math.min(Q.shCap(),Q.S.m.got.length)/* 만난 지신 수만큼만 칸을 보인다 */;k+=NS;if(k!=wpK){wpK=k;e.innerHTML=Array.from({length:NS},(_,i)=>{const u=L[i];return u?`<button data-t="${u.t}" aria-label="${Q.TY[u.t].n}"><img src="${PF[u.t]}" alt=""><s><i></i></s></button>`:'<button data-t="" class="em" aria-label="지신 넣기">+</button>'}).join('')}
- L.forEach((u,i)=>{const b=e.children[i];if(!b)return;const p=u.uc>0?Math.max(0,1-u.uc/(Q.UCD*Q.stat(u.t).c)):1;b.querySelector('i').style.width=(p*100).toFixed(0)+'%';b.classList.toggle('rd',p>=1);b.classList.toggle('on',fsel==u)});$('wgo').hidden=!WREADY||!$('wend').hidden||!!DRW||!!open}
+let wpK='';function widePt(){wideTalks();if(WSW){if($('wpt'))swCards();return}/* 오른쪽 아래 한 줄: 지신마다 작은 얼굴 + 배운 스킬 카드. 쿨타임은 위에서부터 걷히는 그늘과 남은 초. 누르면 그 지신을 고른다 */
+ const e=$('wpt');if(!e)return;const L=[...Q.placed()].sort((a,b)=>Q.S.m.pick.indexOf(a.t)-Q.S.m.pick.indexOf(b.t)),SK=u=>{const g=Q.BIGS[u.t],r=[Q.ulOf(u.t).n];if(g&&Q.S.lv[u.t]>=Q.BIGU&&Q.skHas(u.t,g.n))r.push(g.n);return r};
+ $('wui').style.display=HUBON?'none':'';e.classList.add('sweep');const NS=WT6?Q.shCap():Math.min(Q.shCap(),Q.S.m.got.length)/* 만난 지신 수만큼만 칸을 보인다 */,k=NS+'/'+L.map(u=>u.t+SK(u).map(n=>n+(SKC[n]?1:0)).join('')).join();
+ if(k!=wpK){wpK=k;e.innerHTML=L.map(u=>`<div>${SK(u).map((n,i)=>`<button data-t="${u.t}" data-k="${i}" aria-label="${Q.TY[u.t].n} ${n}"><img src="${SKC[n]||PF[u.t]}" alt=""><em></em></button>`).join('')}<img class="fc" src="${PF[u.t]}" alt=""></div>`).join('')+(L.length<NS?'<button data-t="" class="em" aria-label="지신 넣기">+</button>':'')}
+ L.forEach((u,i)=>{const d=e.children[i];if(!d)return;d.classList.toggle('on',fsel==u);d.classList.toggle('bl',u.bld>0);[...d.querySelectorAll('button')].forEach((b,q)=>{const c=Math.max(0,(q?u.bc:u.uc)||0),m=q?Q.bigCd(u):Q.UCD*Q.stat(u.t).c,p=c>0?Math.max(0,1-c/m):1,t=c>0?Math.ceil(c)+'':'',x=b.querySelector('em');b.style.setProperty('--p',(p*100).toFixed(0)+'%');b.classList.toggle('rd',p>=1&&!WREADY);if(x.textContent!=t)x.textContent=t})});
+ $('wgo').hidden=!WREADY||!$('wend').hidden||!!DRW||!!open}
 
 /* ───── 판마다 적 체력 배수, 합류, 대사 ───── */
-const WHPS={5:1.3,6:1.1,7:1.5,8:1,9:.5,10:.4,11:.5,12:1.1,13:.65,14:.62,15:.4,16:.4,17:.65,18:.4,19:.3,20:.28,21:.27}/* 자동 플레이(자리만 잘 잡고 안 옮김)로 맞춘 값: 보통 판은 돌이 반 넘게, 보스 판은 3할 넘게 남는다 */;
+const WHPS={5:1.3,6:1.25,7:1.9,8:1,9:.5,10:.37,11:.5,12:1.15,13:.73,14:.75,15:.42,16:.35,17:.8,18:.5,19:.27,20:.28,21:.3}/* 자동 플레이(자리만 잘 잡고 안 옮김)로 맞춘 값: 보통 판은 돌이 반 넘게, 보스 판은 3할 넘게 남는다 */;
 const WJOIN=[[2,5],[1,7],[10,12]]/* [지신, 함께 싸우기 시작하는 판(안쪽 번호)]: 호랑이 1-4, 소 1-6, 개 1-11 */;
 const WLVS=N=>{/* 개발자 판 바로 가기: 그 판을 시작할 즈음의 레벨 (토끼, 호랑이, 소, 개) */const a=13+Math.round((N-7)*.85);return[a,a-2,a-3,a-3]};
 function wideJoin(quiet){/* 이야기대로 지신이 늘어난다. 새로 온 지신은 가장 높은 지신보다 세 단계 아래에서 시작 */const S=Q.S,m=S.m,st=Q.MS().st;if(!m.got)m.got=[3];for(const[t,s]of WJOIN){if(st<s||m.got.includes(t))continue;const top=Math.max(...m.got.map(g=>S.lv[g]||0));m.got.push(t);if(!m.pick.includes(t))m.pick.push(t);S.lv[t]=Math.max(S.lv[t]||0,top-3);m.xp[t]=0}}
@@ -83,9 +87,9 @@ async function cut13W(u){/* 1-3: 맵은 완전히 까맣게, 도깨비불과 토
  if(!CUTSKIP){const t0=performance.now();while(!CUTSKIP&&DKM>0){DKM=1-Math.min(1,(performance.now()-t0)/900);await wait(16)}}DKM=0;
  CUTH=-1;showU(u,s1);await wait(300);Q.FX.on('sgglow',{});await wait(500);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function cut14W(u){/* 화면 1-3: 맵을 넓게 보여 줌 → 왼쪽에서 짚단 셋이 걸어 나오고 덩치가 뒤따라와 발로 참 → 날아가는 동안 화면이 맵으로 당겨짐 → 쿵 → 넷 더 날아옴 → 시작 */const f=STF();f.c13t=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);blk(1);camOff();
- const PT=Q.P().PT,end=PT[PT.length-1],L=Q.P().R[0].LEN*Q.KU;Q.sit(u,nearCell(352,132));
+ const PT=Q.P().PT,end=PT[PT.length-1],L=Q.P().R[0].LEN*Q.KU;Q.sit(u,nearCell(368,132));
  const fly=async(e,dur)=>{const t0=performance.now();while(!CUTSKIP&&e.tw){const v=Math.min(1,(performance.now()-t0)/dur),w=e.tw;w.q=v;e.x=w.x0+(w.x1-w.x0)*v;e.y=w.y0+(w.y1-w.y0)*v;if(v>=1)break;await wait(16)}Q.twLand(e)};
- if(!CUTSKIP){WVIEW=1.5;size();const XL=-OXV/* 화면 왼쪽 끝의 맵 좌표 */,z=42;await wait(150);blk(0,600);await wait(1200);
+ if(!CUTSKIP){WVIEW=1.5;size();const XL=-OXV/* 화면 왼쪽 끝의 맵 좌표 */,z=54/* 넓어진 길 한가운데 */;await wait(150);blk(0,600);await wait(1200);
   /* 짚단 셋이 먼저 걸어 나온다 → 덩치가 뒤따라 나온다 → 발로 뻥 차서 맵 안으로 날린다 */
   const ST=[0,1,2].map(i=>({x:XL-20-i*26,z:z+(i-1)*9}));SSR={x:XL-90,z,f:8,dc:1,st:ST};let t0=performance.now();
   while(!CUTSKIP){const t=(performance.now()-t0)/1000,v=Math.min(1,t/1.5);ST.forEach((s,i)=>{s.x=XL-20-i*26+(160+i*4)*v});if(v>=1)break;await wait(16)}

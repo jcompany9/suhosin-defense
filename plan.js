@@ -125,5 +125,5 @@ import MWIDE from './maps_wide.json' with {type:'json'};
 export const WID0=900;
 function rounded(P,r){/* 꺾이는 곳을 둥글게: 모서리마다 짧은 점 여섯 개로 휜다 */const O=[P[0]];for(let i=1;i<P.length-1;i++){const[a,b,c]=[P[i-1],P[i],P[i+1]],u=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l,(q[1]-p[1])/l]},A=u(b,a),B=u(b,c),s=[b[0]+A[0]*r,b[1]+A[1]*r],e=[b[0]+B[0]*r,b[1]+B[1]*r];for(let k=0;k<=6;k++){const t=k/6,m=1-t;O.push([m*m*s[0]+2*m*t*b[0]+t*t*e[0],m*m*s[1]+2*m*t*b[1]+t*t*e[1]])}}O.push(P[P.length-1]);return O}
 export const wideHop=st=>((MWIDE['1-'+st]||{}).hop||[]).map(h=>h.map(v=>v*32))/* 뛰는 적이 길을 가로질러 넘는 곳: [뜨는 곳 x,y, 내리는 곳 x,y] */;
-export function wideMap(st){/* 1-st 판 (안쪽 번호 1~21. 화면에는 3을 건너뛰어 1-1~1-20) */const n=Math.max(1,Math.min(21,st)),id=WID0+n;if(!C[id]){const q=MWIDE['1-'+n],W=q.size[0]*32,H=q.size[1]*32,P=q.road.map(([x,y])=>[x*32,y*32]);P[P.length-1]=q.end;
-  addMap(id,[rounded(P,16)],q.seats.map(([x,z,k])=>[x,z,k||'',0]),W,H,{on:180,L0:q.L0?[q.L0+256]:null,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:W,TH:H}})}return id}
+export function wideMap(st){/* 1-st 판 (안쪽 번호 1~21. 화면에는 3을 건너뛰어 1-1~1-20) */const n=Math.max(1,Math.min(21,st)),id=WID0+n;if(!C[id]){const q=MWIDE['1-'+n],W=q.size[0]*32,H=q.size[1]*32,P=q.road.map(([x,y])=>[x*32+16,y*32+16])/* 길은 폭 두 칸 (적힌 칸 + 오른쪽·아래 한 칸): 적은 그 한가운데를 따라 걷는다 */;P[P.length-1]=q.end;
+  addMap(id,[rounded(P,28)],q.seats.map(([x,z,k])=>[x,z,k||'',0]),W,H,{on:180,L0:q.L0?[q.L0+256]:null,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:W,TH:H}})}return id}
