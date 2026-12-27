@@ -552,6 +552,7 @@ html.wide #bossbar{top:44px}
 #wpt img{width:42px;height:42px;object-fit:cover;image-rendering:pixelated;display:block;margin-top:-4px}
 #wpt s{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:#0b0605;text-decoration:none}#wpt s i{display:block;height:100%;width:0;background:#5a9ad8}#wpt .rd s i{background:#ffd070}
 /* 쓸기 시험: 오른쪽 아래 스킬 카드 한 줄. 쿨이 도는 동안 어두웠다가 아래에서부터 밝아지고, 차면 금빛 */
+#wpt.sweep>div.bl>button{filter:grayscale(1) brightness(.45)}
 #wpt.sweep{left:auto;right:calc(8px + env(safe-area-inset-right));top:auto;bottom:max(5px,env(safe-area-inset-bottom));transform:none;flex-direction:row;gap:9px}
 #wpt.sweep div{position:relative;display:flex;gap:3px}#wpt.sweep div.on{box-shadow:0 0 0 3px #fff}
 #wpt.sweep button{width:40px;height:40px;touch-action:manipulation}#wpt.sweep button img{width:38px;height:38px;margin:0}
