@@ -87,22 +87,8 @@ async function tigerHunt(tg,tx,ty,L){/* 1-4 끝: 호랑이는 안 보이는 채�
  tg.x=tx;tg.y=ty;tg.f=1;shake=Math.max(shake||0,.5);burst(tx,6,ty,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');await wait(450);im.remove();tg.hidT=0;await wait(350)}
 
 /* 가로판 대사: 화면에 보이는 걸 설명하지 않는다. 한 줄씩 짧게 (토끼 = 욱하는 농부, 호랑이 = 뻔뻔한 이웃) */
-if(WD)Object.assign(STL,{c11a:[['토끼','잘 컸다, 내 새끼들.','h']],c11b:[['토끼','……','o'],['토끼','어떻게 키웠는데!','a']],c11c:[['토끼','너네 다 이리 와.','a']],
- c12a:[['토끼','어디까지 도망가나 보자.','a'],['토끼','잠깐, 저 위는 수호물인데?','o']],
+if(WD)Object.assign(STL,{c12a:[['토끼','어디까지 도망가나 보자.','a'],['토끼','잠깐, 저 위는 수호물인데?','o']],
  c13a:[['토끼','후, 끝.','z']],c13b:[['토끼','끊임없이 몰려오는데?!','o']],
  c14a:[['토끼','뭐...뭐야?!','o']],c14L:[['토끼','당근도 못 지키고…','w'],['토끼','이것도 못 지키나.','w']],
  c14t:[['호랑이','여긴 도깨비냐?!'],['토끼','무슨 소리야?!','o']],c14u:[['호랑이','일단 저놈들부터 막자고.']]});
-async function cut11W(u){/* 1-1: 제목 → 당근밭을 돌보는 토끼 → 도깨비불 떼가 밭을 태우며 지나감 → 맨 앞줄만 살아남음 → 욱해서 활을 들고 자리에 섬 → 바로 시작 */const S=Q.S,f=STF();f.c1o=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);blk(1);hideU(u);camOff();
- const X=stX(),Z=sty(),rn=(a,b)=>a+Math.random()*(b-a);FBX=-1e9;RSIT={x:X,z:Z-19,dir:0};const fp=scr(X,0,Z-8);camTo(fp,1.8,0);
- await chTitle('제1장','춘화산');blk(0,CUTSKIP?1:600);await wait(900);await say('c11a');await wait(250);
- if(!CUTSKIP){/* 왼쪽에서 날아와 밭 위를 지나 오른쪽 산으로 */const W=wispLine(11,(e,k)=>{e.x=X-150-k*17-rn(0,10);e.zz=Z-34+(k*5%11)*5.4;e.y=e.zz;e.sp=rn(4.4,5)});RSIT.dir=2;sfx('fire');let front=-1e9,snd=0;
-  const iv=setInterval(()=>{for(const e of W)if(!e.dead){e.x+=e.sp;e.y=e.zz+Math.sin(e.x/16)*3;front=Math.max(front,e.x)}const x0=X-50,x1=X+50;if(front>x0){const p=FBX;FBX=Math.min(x1+10,Math.max(FBX,front-14));if(p<x1){for(let i=0;i<3;i++)burst(Math.min(x1,FBX)-rn(0,16),4,Z-30+rn(0,26),4,46,['#ffb040','#ff6a2a','#9ae0ff','#3a80ff'],{g:-60,t:.55});if(++snd%5==0)sfx('fire');shake=Math.max(shake||0,.12)}if(front>X&&RSIT)RSIT.dir=6}},33);
-  await wait(2700);clearInterval(iv);for(const e of W)e.dead=1;if(Q.B)Q.B.es=Q.B.es.filter(e=>!W.includes(e));
-  for(let i=0;i<5;i++)burst(X+rn(-40,40),4,Z-28+rn(0,22),3,16,['#6a6a72','#3a3a42','#8a8a92'],{g:-26,t:1});await wait(700)}
- FBX=null;await say('c11b');
- let s0=0,m=1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i],d=Math.hypot(x-320,z-164)/* 밭이 안 닿는 오른쪽 자리: 밭이 맞으면 옮기는 걸 배운다 */;if(d<m){m=d;s0=i}}
- camTo(null,1,CUTSKIP?0:.7);const R0=Q.P().R[0],on=R0.on*Q.KU,LEN=R0.LEN*Q.KU;for(let k=0;k<9;k++){Q.spawn('f');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)continue;e.d=k<3?LEN*(.74+k*.035):on+10+(k-3)*(LEN*.36/6)/* 셋은 벌써 밭 가까이 */;const p=Q.at(Q.PR(e),e.d);e.x=p[0];e.y=p[1]}/* 또 몰려온다 */
- await wait(500);RSIT=null;showU(u,s0);u.f=-1;await wait(250);await say('c11c');camOff();blk(0,1);skipBtn(0);CUTSKIP=0;CUT=0;f.lv0=S.lv[3];f.s0=s0;STY=0;
- tutRun([{t:'지신을 클릭합니다.',on:()=>{fsel=null},at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
-  {t:'원 안에 들어온 적을 공격합니다.',on:()=>{fsel=u},off:()=>{fsel=null},at:()=>wpt(u.x,u.y,0),r:()=>{const a=wpt(u.x,u.y,0),b=wpt(u.x+Q.rng(u),u.y,0);return a&&b?Math.abs(b[0]-a[0]):60},tap:1}],()=>{f.t11a=1})}
 async function moreCome(){/* 1-4 끝: 화면이 물러나면 길 왼쪽에서 새 무리가 온다 → "일단 저놈들부터" */if(!CUTSKIP){camTo(null,1,.8);const R0=Q.P().R[0],KU=Q.KU,on=R0.on*KU,W=wispLine(10,(e,k)=>{e.d=on-(k*17)*KU;e.ox=(Math.random()-.5)*8*KU;e.oy=(Math.random()-.5)*14*KU});const mv=()=>{for(const e of W){e.d+=1.5*KU;const p=Q.at(Q.PR(e),Math.max(0,e.d));e.x=p[0]+e.ox-Math.max(0,-e.d);e.y=p[1]+e.oy}};mv();const iv=setInterval(mv,33);sfx('fire');await wait(1000);await say('c14u');setTimeout(()=>clearInterval(iv),1100)}}

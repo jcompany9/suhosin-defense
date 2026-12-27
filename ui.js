@@ -323,7 +323,7 @@ let CR0=null;function camTo(P,s,dur){/* 연출 카메라: 맵 그림(캔버스)�
 const camOff=()=>{cvs.style.transition='';cvs.style.transform='';cvs.style.transformOrigin='';CR0=null};
 let CUTSKIP=0;const wait=ms=>new Promise(r=>setTimeout(r,CUTSKIP?0:ms)),say=id=>CUTSKIP?(STF()[id]=1,Promise.resolve()):new Promise(r=>storyShow(id,()=>{STY=1;r()}));
 function skipBtn(on){/* 연출 건너뛰기 단추 (오른쪽 위) */let b=$('cskip');if(!b){b=document.createElement('button');b.id='cskip';b.textContent='건너뛰기 ▶▶';b.onclick=e=>{e.stopPropagation();CUTSKIP=1;b.hidden=true;const st=$('story');if(st&&!st.hidden&&STEND)STEND()};document.body.appendChild(b)}b.hidden=!on}
-async function cut11(u){if(WD)return cut11W(u);/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당근밭(부드럽게 감싼 빛)과 윗줄에 쭈그려 앉은 토끼 → 대사 → 화면이 조금 물러남(어둠) → 어둠 속 도깨비불 → 줄줄이 → '도깨비불?!' → 어둠이 걷히며 맵 전체 → 도깨비불이 당근밭으로 움직이기 시작 → '안 돼! 내 당근!' → 전투 */const S=Q.S,f=STF();f.c1o=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);const end=[stX(),sty()-22];RSIT={x:end[0],z:end[1]+3,dir:0};camOff();
+async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당근밭(부드럽게 감싼 빛)과 윗줄에 쭈그려 앉은 토끼 → 대사 → 화면이 조금 물러남(어둠) → 어둠 속 도깨비불 → 줄줄이 → '도깨비불?!' → 어둠이 걷히며 맵 전체 → 도깨비불이 당근밭으로 움직이기 시작 → '안 돼! 내 당근!' → 전투 */const S=Q.S,f=STF();f.c1o=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);const end=[stX(),sty()-22];RSIT={x:end[0],z:end[1]+3,dir:0};camOff();
  const fp=scr(end[0],0,end[1]+14),R0=Q.P().R[0],on=R0.on*Q.KU,LEN=R0.LEN||600,sp0=Q.at(R0,on+60),sp=scr(sp0[0],0,sp0[1])/* 원래 크기 기준 화면 자리 */;camTo(fp,1.8,0);cutMask(1,1400);CMASK.t0=performance.now()+3400/* 제목이 지나간 뒤 당근밭이 밝아진다 */;await chTitle('제1장','춘화산');if(CUTSKIP)CMASK.t0=0;
  await wait(2800);await say('c1o1');await wait(900);
  camTo([(fp[0]+sp[0])/2,(fp[1]+sp[1])/2],1.12,CUTSKIP?0:1.6,1)/* 화면이 조금 물러나 길 입구까지 (아직 어둠) */;await wait(1900);
