@@ -550,12 +550,11 @@ html.wide #bossbar{top:44px}
 #wpt button{all:unset;position:relative;width:46px;height:min(52px,calc((100vh - 40px)/6));box-sizing:border-box;background:#1a140c;box-shadow:0 0 0 2px #0b0805,inset 0 0 0 2px #6a4224;overflow:hidden;cursor:pointer;color:#c8a060;font:22px G11B,G11;display:flex;align-items:center;justify-content:center}
 #wpt img{width:42px;height:42px;object-fit:cover;image-rendering:pixelated;display:block;margin-top:-4px}
 #wpt s{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:#0b0605;text-decoration:none}#wpt s i{display:block;height:100%;width:0;background:#5a9ad8}#wpt .rd s i{background:#ffd070}
-/* 쓸기 시험: 오른쪽 아래 스킬 카드 한 줄. 쿨이 도는 동안 어두웠다가 아래에서부터 밝아지고, 차면 금빛. 숫자 = 나가는 순서 */
+/* 쓸기 시험: 오른쪽 아래 스킬 카드 한 줄. 쿨이 도는 동안 어두웠다가 아래에서부터 밝아지고, 차면 금빛 */
 #wpt.sweep{left:auto;right:calc(8px + env(safe-area-inset-right));top:auto;bottom:max(5px,env(safe-area-inset-bottom));transform:none;flex-direction:row;gap:9px}
 #wpt.sweep div{position:relative;display:flex;gap:3px}#wpt.sweep div.on{box-shadow:0 0 0 3px #fff}
 #wpt.sweep button{width:40px;height:40px;touch-action:manipulation}#wpt.sweep button img{width:38px;height:38px;margin:0}
 #wpt.sweep .fc{position:absolute;left:50%;top:-11px;width:20px;height:20px;margin:0 0 0 -10px;box-shadow:0 0 0 1px #0b0805;background:#1a140c;pointer-events:none}
-#wpt.sweep b{position:absolute;left:1px;top:1px;min-width:13px;text-align:center;font:11px/13px G11B,G11;color:#2a1808;background:#ffd070;z-index:2}#wpt.sweep b:empty{display:none}
 #wpt.sweep button[data-k]::after{content:'';position:absolute;left:1px;right:1px;top:1px;height:calc(100% - var(--p,100%));background:rgba(6,8,12,.76);pointer-events:none}
 #wpt.sweep .rd{animation:swr 1s ease-in-out infinite}@keyframes swr{50%{box-shadow:0 0 0 1px #0b0805,0 0 0 2px #ffe090,0 0 9px 2px rgba(255,208,112,.8)}}
 html.swp #utip{display:none!important}html.swp #pn.idle:not(.dopen) #dtab{display:none}
