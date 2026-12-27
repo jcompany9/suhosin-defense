@@ -18,8 +18,9 @@ function ydPaintW(){/* 마당 바탕: 타일로 깐 풀밭 한 장 */const el=$(
 
 /* ───── 판 준비: 지신 여섯, 레벨은 늘 같게 (자리와 조합만 겨루게) ───── */
 const WLV=WSW?9:13,WAT={3:[32,164],2:[32,228],6:[128,132],1:[32,100],9:[128,68],10:[256,164]}/* ?wide6 처음 앉는 곳 (일부러 입구 쪽에 몰아 둠) */,GRIDV=4/* 자리 칸이 바뀌면 올린다: 예전 자리 번호는 버린다 */;
+function wno(st){/* 화면에 보이는 판 번호: 가로판 이야기는 안쪽 3번을 건너뛰어 4번이 1-3이다 */return WD&&!WT6&&st>=4?st-1:st}
 function nearCell(x,z){let b=0,m=1e9;Q.seats().forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-z);if(d<m){m=d;b=i}});return b}
-function wideInit(){const S=Q.S,m=S.m;if(m.gv!=GRIDV){m.gv=GRIDV;m.us=null}if(!WT6){/* 이야기대로: 기록 그대로 이어서 */m.mode='idle';m.map=0;const q=m.maps[0];q.st=Math.max(1,Math.min(WEND,q.st));q.farm=0;m.unl={spd:1};S.lab=null;Q.setWHP(1);return}m.mode='idle';m.map=0;m.maps[0].st=6;m.maps[0].farm=0;m.got=WSW?[3,2,6,1,9,10]:[...Array(12).keys()];const old=m.us;if(!old||!m.pick||m.pick.length<2){m.pick=Object.keys(WAT).map(Number);m.us={};for(const t in WAT)m.us[t]=nearCell(...WAT[t])}S.lv=Array(12).fill(WLV);m.xp=Array(12).fill(0);S.gold=0;S.tut=0;S.lab=null;m.unl={spd:1};S.spd=1;const f=STF();for(const k in DEVF)for(const x of DEVF[k])f[x]=1;f.c1t=f.c15r=f.c1r=1;Q.setWHP(WHPV)}
+function wideInit(){const S=Q.S,m=S.m;if(m.gv!=GRIDV){m.gv=GRIDV;m.us=null}if(!WT6){/* 이야기대로: 기록 그대로 이어서 */m.mode='idle';m.map=0;const q=m.maps[0];q.st=Math.max(1,Math.min(WEND,q.st));if(q.st==3)q.st=4;q.farm=0;m.unl={spd:1};S.lab=null;Q.setWHP(1);return}m.mode='idle';m.map=0;m.maps[0].st=6;m.maps[0].farm=0;m.got=WSW?[3,2,6,1,9,10]:[...Array(12).keys()];const old=m.us;if(!old||!m.pick||m.pick.length<2){m.pick=Object.keys(WAT).map(Number);m.us={};for(const t in WAT)m.us[t]=nearCell(...WAT[t])}S.lv=Array(12).fill(WLV);m.xp=Array(12).fill(0);S.gold=0;S.tut=0;S.lab=null;m.unl={spd:1};S.spd=1;const f=STF();for(const k in DEVF)for(const x of DEVF[k])f[x]=1;f.c1t=f.c15r=f.c1r=1;Q.setWHP(WHPV)}
 let WHPV=globalThis.WHPT||(WSW?6.5:12);
 function wideSeat(){/* 기억한 자리에 그대로 앉힌다 (자동 자리 정하기가 섞어 놓지 않게) */const m=Q.S.m,st=Q.MS().st;if(!WT6&&st>=5&&m.usm!=st){/* 새 판: 앞 판의 자리 번호는 뜻이 없다. 1-5는 무난한 자리에, 1-6부터는 입구에 세워 두고 직접 고르게 */m.usm=st;m.us={};Q.placed().forEach((u,i)=>{m.us[u.t]=nearCell(...(st==5?[[160,132],[288,164]]:[[32,164],[32,228]])[i%2])})}const us=m.us||{},L=Q.placed(),bz=new Set();for(const u of L){const s=us[u.t];if(s!=null&&Q.seats()[s]&&!bz.has(s)){bz.add(s);u._w=s}else u._w=-1}for(const u of L){if(u._w<0){u._w=Q.seats().findIndex((_,i)=>!bz.has(i));bz.add(u._w)}Q.sit(u,u._w);delete u._w}}
 function wideGo(){wideUI();if(WT6){const t=$('title');t&&t.remove();running=1;wideSetup()}else A2.play()}
@@ -27,9 +28,9 @@ function wideSetup(){/* 판에 들어섬: 1-6부터는 자리를 먼저 고르�
 function wideKeep(){/* 앉은 자리 기억 */const S=Q.S;S.m.us={};for(const u of Q.placed())S.m.us[u.t]=u.s}
 function wideStart(){if(!Q.placed().length){sfx('fail');return}wideKeep();WREADY=0;DRW=0;if(DIN)close();drwApply();fsel=null;tipK='';sfx('great');save();hud(1)}
 function wideEnd(w){wideKeep();sfx(w?'win':'lose');fsel=null;const B=Q.B,st=Q.MS().st,en=B.en/B.enm,wv=Math.min(Q.WVN(),B.h+1),more=w&&!WT6&&st<WEND,gd=Q.ROADM()?'길목':'수호물';
- if(WT6)wideInit();else if(more){Q.idleDay(1);Q.MS().farm=0}/* 이기면 다음 판. 지면 그 판을 다시 (앞 판으로 물러나지 않는다) */
- Q.idleUnits();Q.setB(null);setMap();size();if(more){wideSetup();save();banner('1-'+Q.MS().st,'',1500);return}
- wideSeat();WREADY=1;const e=$('wend');e.querySelector('b').textContent=w?'지켜냈다!':'무너졌다';e.querySelector('i').textContent=w?`${gd} ${Math.round(100*en)}%`:`1-${st} 웨이브 ${wv}/${Q.WVN()}`;e.classList.toggle('no',!w);$('why').hidden=WT6&&!WSW;if(WSW)$('why').textContent='나가기';e.hidden=false;save();hud(1)}
+ if(WT6)wideInit();else if(more){Q.idleDay(1);if(Q.MS().st==3)Q.MS().st=4/* 옛 1-3 판은 건너뛴다 (그 장면은 다음 판 첫머리로 옮김) */;Q.MS().farm=0}/* 이기면 다음 판. 지면 그 판을 다시 (앞 판으로 물러나지 않는다) */
+ Q.idleUnits();Q.setB(null);setMap();size();if(more){wideSetup();save();banner('1-'+wno(Q.MS().st),'',1500);return}
+ wideSeat();WREADY=1;const e=$('wend');e.querySelector('b').textContent=w?'지켜냈다!':'무너졌다';e.querySelector('i').textContent=w?`${gd} ${Math.round(100*en)}%`:`1-${wno(st)} 웨이브 ${wv}/${Q.WVN()}`;e.classList.toggle('no',!w);$('why').hidden=WT6&&!WSW;if(WSW)$('why').textContent='나가기';e.hidden=false;save();hud(1)}
 /* 왼쪽 지신 줄: 얼굴 여섯, 아래 막대는 스킬 준비 정도. 누르면 그 지신을 고른다. 빈 칸을 누르면 지신 창 */
 function wideUI(){const w=$('w'),d=document.createElement('div');d.id='wui';d.innerHTML='<div id="wpt"></div><button id="wgo">시작</button><div id="wend" hidden><div><b></b><i></i><p><button id="wre">다시</button><button id="why">마당</button></p></div></div>';w.appendChild(d);
  $('wgo').onclick=wideStart;$('wre').onclick=()=>{sfx('put');wideSetup()};$('why').onclick=()=>{sfx('put');$('wend').hidden=true;showHub()};
@@ -77,10 +78,10 @@ async function cut14W(u){/* 1-4: 앞으로 커질 맵을 넓게 보여 줌 → �
  if(!CUTSKIP){WVIEW=1.5;size();const XL=-OXV/* 화면 왼쪽 끝의 맵 좌표 */,z=42;await wait(150);blk(0,600);await wait(1200);
   const x0=XL-50,x1=XL+78;let t0=performance.now();while(!CUTSKIP){const v=Math.min(1,(performance.now()-t0)/1300);SSR={x:x0+(x1-x0)*v,z,f:Math.floor((performance.now()-t0)/110)%8};if(v>=1)break;await wait(16)}
   if(!CUTSKIP){SSR.f=8;sfx('thud');await wait(600)}
-  if(!CUTSKIP){SSR.f=9;shake=Math.max(shake||0,.25);sfx('swd');const e=Q.throwIn('g',L*.8,SSR.x+40,SSR.z-70,1.8,130),p=fly(e,1800);await wait(450);
+  if(!CUTSKIP){SSR.f=9;shake=Math.max(shake||0,.25);sfx('swd');const e=Q.potIn(L*.8,SSR.x+40,SSR.z-70,1.8,130),p=fly(e,1800);await wait(450);
    /* 넓은 그림을 1-4 크기까지 당긴다: 다 당기면 평소 화면과 똑같은 자리 */const r=box.getBoundingClientRect(),k=VW/WV0[0];cvs.style.transformOrigin='0 0';cvs.style.transition='transform 1.3s cubic-bezier(.45,0,.35,1)';cvs.style.transform=`translate(${-(VW-WV0[0])/VW*r.width*k}px,${-(VH-WV0[1])/2/VH*r.height*k}px) scale(${k})`;await p;await wait(150)}}
  SSR=null;WVIEW=0;size();camOff();blk(0,1);await wait(300);await say('c14a');
- if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.throwIn('g',d,x,y,1,100);P.push(fly(e,900));await wait(260)}await Promise.all(P)}
+ if(!CUTSKIP){const P=[];for(let k=0;k<4;k++){const[d,x,y]=Q.throwPick(),e=Q.potIn(d,x,y,1,100);P.push(fly(e,900));await wait(260)}await Promise.all(P)}
  await wait(500);skipBtn(0);CUTSKIP=0;CUT=0;STY=0}
 async function tigerHunt(tg,tx,ty,L){/* 1-4 끝: 호랑이는 안 보이는 채로 인게임과 똑같은 피의 사냥이 먼저 터진다 → 적이 다 쓰러진 뒤 호랑이가 날아와 착지 */
  const hx=tg.x,hy=tg.y;tg.x=tx;tg.y=ty;const go=Q.cutHunt(tg,L);tg.x=hx;tg.y=hy/* 큰 호랑이만 착지할 자리에 뜨고 지신은 아직 화면 밖 */;
