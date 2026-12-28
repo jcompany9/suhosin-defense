@@ -1145,7 +1145,7 @@ function reward(){const s=S.stage,c=clearOf(s),q=questOf(s),ok=q.ok(run);S.gold+
 
 // ───── 레벨: 경험치가 차면 오른다. 레벨은 영원히 남는다 ─────
 let XPM=10,XPC=25,XPE=1.25;const setX=(m,c,e)=>{XPM=m;XPC=c;XPE=e};const LVMAX=60,need=l=>Math.round(XPC*(l+1)**XPE);
-function hrGain(e){/* 적 하나를 잡은 몫의 혼불 */const w=(hrW(e.sw||(e.red==2?'y':'z'))*(e.spb?.4:1))/hrTot();B.gf=(B.gf||0)+w*HRG(MS().st);const g=Math.floor(B.gf);B.gf-=g;return g}
+function hrGain(e){if(e.cutW)return 0/* 첫 장면의 도깨비불은 혼불을 안 준다 */;/* 적 하나를 잡은 몫의 혼불 */const w=(hrW(e.sw||(e.red==2?'y':'z'))*(e.spb?.4:1))/hrTot();B.gf=(B.gf||0)+w*HRG(MS().st);const g=Math.floor(B.gf);B.gf-=g;return g}
 function gainXP(x){if(HR)return;if(B&&B.cutH)return/* 연출로 잡은 적은 경험치 없음 */;const P=placed();if(!P.length)return;if(S.m.map==0&&S.m.mode!='boss'&&MS().st<=5)x*=(WD?TUTXW:TUTX)[MS().st];run.xp=(run.xp||0)+x;const q=x/P.length;for(const u of P){const t=u.t;S.m.xp[t]+=q;while(S.lv[t]<LVMAX-1&&S.m.xp[t]>=need(S.lv[t])){S.m.xp[t]-=need(S.lv[t]);S.lv[t]++;FX.on('lvup',t)}}}
 // ───── 방치: 고른 지신이 한 명씩 선다 ─────
 // 보스전 자리 놓기: 빈자리면 앉히고, 다른 지신이면 자리를 바꾸고, 같은 지신 같은 등급이면 합친다

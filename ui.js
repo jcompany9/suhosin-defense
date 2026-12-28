@@ -326,17 +326,19 @@ let CR0=null;function camTo(P,s,dur){/* 연출 카메라: 맵 그림(캔버스)�
 const camOff=()=>{cvs.style.transition='';cvs.style.transform='';cvs.style.transformOrigin='';CR0=null};
 let CUTSKIP=0;const wait=ms=>new Promise(r=>setTimeout(r,CUTSKIP?0:ms)),say=id=>CUTSKIP?(STF()[id]=1,Promise.resolve()):new Promise(r=>storyShow(id,()=>{STY=1;r()}));
 function skipBtn(on){/* 연출 건너뛰기 단추 (오른쪽 위) */let b=$('cskip');if(!b){b=document.createElement('button');b.id='cskip';b.textContent='건너뛰기 ▶▶';b.onclick=e=>{e.stopPropagation();CUTSKIP=1;b.hidden=true;const st=$('story');if(st&&!st.hidden&&STEND)STEND()};document.body.appendChild(b)}b.hidden=!on}
-async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당근밭(부드럽게 감싼 빛)과 윗줄에 쭈그려 앉은 토끼 → 대사 → 화면이 조금 물러남(어둠) → 어둠 속 도깨비불 → 줄줄이 → '도깨비불?!' → 어둠이 걷히며 맵 전체 → 도깨비불이 당근밭으로 움직이기 시작 → '안 돼! 내 당근!' → 전투 */const S=Q.S,f=STF();f.c1o=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);const end=[stX(),sty()-22];RSIT={x:end[0],z:end[1]+3,dir:0};camOff();
+const wait0=ms=>wait(ms),say0=k=>say(k);
+async function cut11(u){/* 1-1 첫 장면 (천천히): 제목 → 어둠 속 당근밭(부드럽게 감싼 빛)과 윗줄에 쭈그려 앉은 토끼 → 대사 → 화면이 조금 물러남(어둠) → 어둠 속 도깨비불 → 줄줄이 → '도깨비불?!' → 어둠이 걷히며 맵 전체 → 도깨비불이 당근밭으로 움직이기 시작 → '안 돼! 내 당근!' → 전투 */const S=Q.S,f=STF(),HRC=WD&&Q.HR,wait=ms=>wait0(HRC?ms*.6:ms),say=async k=>{if(!HRC)return say0(k);/* 가로판: 대사 대신 머리 위 표시 */const m={c1o2:'?',c1o3:'!',c1o4:'!!'}[k];if(m&&!CUTSKIP&&RSIT){markUp(RSIT.x,RSIT.z,34,m);await wait0(800)}};f.c1o=1;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);hideU(u);const end=[stX(),sty()-22];RSIT={x:end[0],z:end[1]+3,dir:0};camOff();
  const fp=scr(end[0],0,end[1]+14),R0=Q.P().R[0],on=R0.on*Q.KU,LEN=R0.LEN||600,sp0=Q.at(R0,on+60),sp=scr(sp0[0],0,sp0[1])/* 원래 크기 기준 화면 자리 */;camTo(fp,1.8,0);cutMask(1,1400);CMASK.t0=performance.now()+3400/* 제목이 지나간 뒤 당근밭이 밝아진다 */;await chTitle('제1장','춘화산');if(CUTSKIP)CMASK.t0=0;
  await wait(2800);await say('c1o1');await wait(900);
  camTo([(fp[0]+sp[0])/2,(fp[1]+sp[1])/2],1.12,CUTSKIP?0:1.6,1)/* 화면이 조금 물러나 길 입구까지 (아직 어둠) */;await wait(1900);
- const wisp=d=>{Q.spawn('n');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)return null;e.d=d;e.cutL=1;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+(Math.random()-.5)*12;e.y=p[1]+(Math.random()-.5)*12;if(!CUTSKIP){burst(e.x,12,e.y,14,70,['#9ae0ff','#3a80ff','#ffffff'],{g:-30,t:.6});sfx('fire')}return e};
+ const wisp=d=>{Q.spawn('n');const e=Q.B&&Q.B.es[Q.B.es.length-1];if(!e)return null;e.wsp=1;e.cutW=1;e.d=d;e.cutL=1;const p=Q.at(Q.PR(e),e.d);e.x=p[0]+(Math.random()-.5)*12;e.y=p[1]+(Math.random()-.5)*12;if(!CUTSKIP){burst(e.x,12,e.y,14,70,['#9ae0ff','#3a80ff','#ffffff'],{g:-30,t:.6});sfx('fire')}return e};
  const w0=wisp(on+60);if(w0)RSIT.dir=rcDir(w0.x-RSIT.x,w0.y-RSIT.z)/* 고개를 그쪽으로 */;await wait(1200);await say('c1o2');await wait(700);
  const N=10;for(let k=0;k<N;k++){wisp(on+20+k*(LEN*.78/N))/* 당근밭 가까이까지 늘어선다: 금방 당근밭에 닿아 '지키러 옮기기'가 레벨업보다 먼저 */;if(!CUTSKIP)shake=Math.max(shake||0,.1);await wait(230)}/* 다다다닥 */
  await wait(900);await say('c1o3');await wait(500);
  cutMask(0,CUTSKIP?1:1800);camTo(null,1,CUTSKIP?0:1.8)/* 어둠이 걷히고 맵 전체 */;await wait(2000);camOff();for(const e of Q.B.es)e.cutL=0;
  STY=0;await wait(1600)/* 도깨비불이 당근밭 쪽으로 움직이기 시작 */;STY=1;await say('c1o4');
  let s0=-1,m=-1e9;for(const i of openSeats()){const[x,z]=Q.seats()[i];const v=WD?-Math.hypot(x-190,z-172)/* 가로 1-1: 아래 길 위쪽 */:z;if(v>m){m=v;s0=i}}/* 아래쪽 자리 (도깨비불이 오는 쪽)에 선다 */RSIT=null;if(CMASK){CMASK=null;$('cutm').hidden=true}camOff();showU(u,s0)/* 벌떡 일어나 당근밭 옆 자리에 선다 */;skipBtn(0);CUTSKIP=0;await wait(500);CUT=0;f.lv0=S.lv[3];STY=0;
+ if(HRC){if(S1TUT())hrTut0();hud(1);return}
  f.s0=s0;tutRun([/* 자리 옮기기는 수호물이 맞을 때 한 번만 가르친다 */
     {t:'지신을 클릭합니다.',on:()=>{fsel=null}/* 앞에서 눌러 둔 선택은 지움 */,at:()=>wpt(u.x,u.y,26),r:34,until:()=>fsel==u},
     {t:'원 안에 들어온 적을 공격합니다.',on:()=>{fsel=u},off:()=>{fsel=null}/* 넘어가면 선택 해제 */,at:()=>wpt(u.x,u.y,0),r:()=>{const a=wpt(u.x,u.y,0),b=wpt(u.x+Q.rng(u),u.y,0);return a&&b?Math.abs(b[0]-a[0]):60}/* 사거리 원 크기 그대로 */,tap:1}],()=>{f.t11a=1})}
