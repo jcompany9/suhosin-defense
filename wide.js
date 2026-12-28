@@ -94,9 +94,9 @@ let wpK='';function widePt(){wideTalks();if(WSW){if($('wpt'))swCards();return}co
 
 /* ───── 판마다 적 체력 배수, 합류, 대사 ───── */
 const WHPS={1:7.25,2:10.5,4:15,5:9.3,6:6.5,7:8,8:11,9:6.2,10:6.8,11:4.75,12:14,13:12.5,14:8.4,15:9.2,16:8.3,17:11.5,18:6.6,19:5.6,20:6.3,21:3.7}/* 자동 플레이로 맞춘 값 (2026-12-28, 맵을 전부 키우고 걸음을 0.75배로 늦춘 뒤): 지형 자리를 쓰면 돌이 4~9할 남는다. 맵이나 웨이브를 바꾸면 다시 맞춘다 */;
-const WJOIN=[[2,1],[1,5],[8,7],[10,12],[11,17],[4,22]]/* [지신, 열리는 판(안쪽 번호)]: 처음 토끼·호랑이, 1-3 깨면 소, 1-5 깨면 원숭이, 1-10 개, 1-15 돼지, 1-20 용 */;
+const WJOIN=[[2,4]/* 호랑이는 1-2 싸움 중에 나타난다 (tigerCome). 여기는 놓쳤을 때를 위한 것 */,[1,5],[8,7],[10,12],[11,17],[4,22]]/* [지신, 열리는 판(안쪽 번호)]: 처음 토끼·호랑이, 1-3 깨면 소, 1-5 깨면 원숭이, 1-10 개, 1-15 돼지, 1-20 용 */;
 const WLVS=()=>[0,0,0,0];
-function wideJoin(){/* 판을 깨면 지신이 하나씩 열린다. 새로 열린 지신 번호를 돌려준다 */const m=Q.S.m,st=Math.max(m.wmx||1,Q.MS().st),o=m.got||[3],g=[3,...WJOIN.filter(([,s])=>st>=s||0).map(q=>q[0])];if(STF().ch1&&!g.includes(4))g.push(4)/* 1-20을 깨면 용 */;const n=g.find(t=>!o.includes(t));m.got=g;return n==null?null:n}
+function wideJoin(){/* 판을 깨면 지신이 하나씩 열린다. 새로 열린 지신 번호를 돌려준다 */const m=Q.S.m,st=Math.max(m.wmx||1,Q.MS().st),o=m.got||[3],g=[3,...WJOIN.filter(([t,s])=>st>=s||t==2&&STF().tg12).map(q=>q[0])];if(STF().ch1&&!g.includes(4))g.push(4)/* 1-20을 깨면 용 */;const n=g.find(t=>!o.includes(t));m.got=g;return n==null?null:n}
 async function wideTalk(k){/* 대사 한 묶음: 한 번만 */if(!STL[k]||STF()[k])return;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);await say(k);skipBtn(0);CUTSKIP=0;CUT=0;STY=0;save()}
 function wideTalks(){if(Q.HR){hrTick();return}/* 때맞춰 나오는 대사: 판 첫머리(a), 몇 번째 웨이브(h숫자), 보스가 나타났을 때(b) */if(WT6||HUBON||CUT||STY||WTK||!running||open)return;const st=Q.MS().st,f=STF(),B=Q.B,go=k=>STL[k]&&!f[k]?(wideTalk(k),1):0;
  if(!B){if(WREADY&&$('wend').hidden)go('w'+st+'a');return}if(B.over)return;if(B.h>=0&&go('w'+st+'h'+B.h))return;if(B.es.some(e=>!e.dead&&'WMKJ'.includes(e.sw||'-')&&!e.tw&&e.x>40*K))go('w'+st+'b')/* 보스가 화면에 들어선 뒤에 */}
@@ -105,7 +105,17 @@ function wideTalks(){if(Q.HR){hrTick();return}/* 때맞춰 나오는 대사: 판
 function markUp(x,z,h,t='!'){/* 머리 위 느낌표 (scene.js의 EMO) */SCEL.push({x,z,up:h,id:t,t:.9,t0:performance.now()});sfx('charge')}
 function cut11W(u){/* 1-1 첫 장면: 원래 연출 그대로 (어둠 속 당근밭 → 도깨비불 → 어둠이 걷힘). 대사 대신 물음표·느낌표. 끝나면 그대로 싸움이 이어진다 */STF().hr0=1;save();if(u.t!=3){Q.S.m.hero=3;Q.S.m.pick=[3];Q.idleUnits();u=Q.placed()[0]}WREADY=0;Q.begin();return cut11(u)}
 function hrTut0(){/* 판에 들어온 뒤 안내 (scenes.json "1|tut"). 자리 옮기기 → 시작 */if(!TUTS&&scHas('tut'))scRun('tut')}
-function hrTick(){/* 싸움 중 안내: 혼불이 모이면 지신을 눌러 레벨을 올린다 */const f=STF(),B=Q.B;if(HUBON||open||TUTS||WREADY||CUT||STY||!B||B.over)return;if(B.h>=0){/* 만든 장면: 시작한 뒤, 몇 번째 웨이브 전 */if(scHas('start')){f.hr3=1;scRun('start');return}if(B.h>0&&scHas('w'+(B.h+1))){scRun('w'+(B.h+1));return}}if(Q.MS().st==4&&!f.hr3&&B.h>=0){/* 1-3 처음 한 번: 화면이 넓어지며 덩치가 짚단을 차 넣는다 (대사 없음) */f.hr3=1;save();cut14W(Q.placed()[0]);return}/* 처음 레벨을 올릴 수 있을 때, 처음 다른 지신을 부를 수 있을 때, 수호물이 처음 맞았을 때 (scenes.json) */const u=Q.placed()[0];
+async function tigerCome(){/* 1-2 세 번째 웨이브: 토끼 혼자 버티는데 호랑이가 화면 밖에서 뛰어들어 도깨비들을 쓸어 버리고 함께 싸운다 (처음 한 번, 공짜) */const f=STF(),B=Q.B,rb=Q.placed()[0];f.tg12=1;fsel=null;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);
+ if(rb&&!CUTSKIP){markUp(rb.x/K,rb.y/K,46);await wait(700)}
+ const tg=Q.storyJoin(2);if(tg){/* 토끼 가까운 빈 자리에 */const T=Q.seats(),used=Q.placed().filter(u=>u!=tg).map(u=>u.s);let b=-1,m=1e9;T.forEach(([x,z],i)=>{if(used.includes(i)||!rb)return;const d=Math.hypot(x-rb.x,z-rb.y);if(d>=50*Q.KU&&d<m){m=d;b=i}});if(b>=0)Q.sit(tg,b);const tx=tg.x,ty=tg.y;
+  if(!CUTSKIP){tg.hidT=1e9;tg.x=tg.y=-9e5;roarSnd();const im=document.createElement('img');im.src=TIGER_PNG;im.style.cssText='position:fixed;z-index:57;image-rendering:pixelated;pointer-events:none;transform-origin:50% 90%';document.body.appendChild(im);const t0=performance.now(),D=600;
+   while(!CUTSKIP){const p=scr(tx,0,ty),q=scr(tx+K,0,ty),sc=p&&q?Math.abs(q[0]-p[0]):1,v=Math.min(1,(performance.now()-t0)/D);if(p){im.style.left=p[0]-innerWidth*.7*(1-v)+'px';im.style.top=p[1]-innerHeight*.45*(4*v*(1-v))-(1-v)*innerHeight*.15+'px';im.style.transform=`translate(-50%,-90%) scale(${sc})`}if(v>=1)break;await wait(16)}
+   im.remove();tg.x=tx;tg.y=ty;tg.hidT=0;shake=Math.max(shake||0,.5);burst(tx/K,6,ty/K,26,110,['#d8c8a8','#8a7050','#fff'],{g:20,t:.5});sfx('thud');await wait(CUTSKIP?0:250)}
+  const L=B.es.filter(e=>!e.dead&&!e.tw);if(!CUTSKIP&&L.length&&Q.cutHunt(tg,L)){let last=performance.now(),end=.45;while(!CUTSKIP){const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;if(Q.cutStep(dt))end=.45;else if((end-=dt)<=0)break;await wait(16)}}
+  tg.tc=null;tg.hold=0;tg.hidT=0;tg.x=tx;tg.y=ty;for(const e of L)if(!e.dead){e.dead=1;e.gone=1}}
+ B.nq=[];B.tfx=[];B.rake=[];B.cutH=0;if(tg&&rb&&!CUTSKIP){markUp(tg.x/K,tg.y/K,46,':반짝');await wait(500)}skipBtn(0);CUTSKIP=0;CUT=0;STY=0;save();hud(1)}
+function hrTick(){/* 싸움 중 안내: 혼불이 모이면 지신을 눌러 레벨을 올린다 */const f=STF(),B=Q.B;if(HUBON||open||TUTS||WREADY||CUT||STY||!B||B.over)return;if(B.h>=0){/* 만든 장면: 시작한 뒤, 몇 번째 웨이브 전 */if(scHas('start')){f.hr3=1;scRun('start');return}if(B.h>0&&scHas('w'+(B.h+1))){scRun('w'+(B.h+1));return}}if(Q.MS().st==2&&!f.tg12&&!MY&&B.h>=2&&!Q.S.m.got.includes(2)&&B.es.filter(e=>!e.dead&&!e.tw&&e.d>Q.PR(e).on*Q.KU+40*Q.KU).length>=3){tigerCome();return}
+ if(Q.MS().st==4&&!f.hr3&&B.h>=0){/* 1-3 처음 한 번: 화면이 넓어지며 덩치가 짚단을 차 넣는다 (대사 없음) */f.hr3=1;save();cut14W(Q.placed()[0]);return}/* 처음 레벨을 올릴 수 있을 때, 처음 다른 지신을 부를 수 있을 때, 수호물이 처음 맞았을 때 (scenes.json) */const u=Q.placed()[0];
  if(u&&scHas('lvok')&&Q.lvCost(u.t)&&Q.S.gold>=Q.lvCost(u.t)){f.hr1=1;fsel=null;scRun('lvok');return}
  if(u&&!scHas('lvok')&&scHas('callok')){if(Q.S.m.pick.length>1){f['x'+Q.MS().st+'_callok']=1;return}if(Q.S.gold>=Q.sumCost()&&Q.S.m.got.length>Q.S.m.pick.length){f.hr1b=1;scRun('callok');return}}
  if(B.en<B.enm&&scHas('hurt'))scRun('hurt')}
