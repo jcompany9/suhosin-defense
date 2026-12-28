@@ -22,7 +22,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffd070;outline-offs
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
 #zm{position:absolute;right:6px;bottom:6px;display:flex;gap:3px}#zm button{background:#33261bd0}
 #say{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:92%;padding:6px 12px;border-radius:6px;background:#1c140ef0;border:1px solid #57402b;pointer-events:none}#say:empty{display:none}#say.bad{color:#ffb8a0;border-color:#a8462f}
-dialog{margin:auto;width:min(520px,92vw);background:#241a12;color:inherit;border:1px solid #ffd070;border-radius:8px;padding:16px}dialog::backdrop{background:#000a}
+#mm{height:64px!important;margin-bottom:6px}dialog textarea[hidden]{display:none}dialog{margin:auto;width:min(520px,92vw);background:#241a12;color:inherit;border:1px solid #ffd070;border-radius:8px;padding:16px}dialog::backdrop{background:#000a}
 dialog p{margin-bottom:10px}dialog textarea{width:100%;height:110px;background:#120d09;color:#cfe;border:1px solid #6b4f33;border-radius:6px;padding:8px;font:11px/1.3 monospace;user-select:text;-webkit-user-select:text}
 dialog .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 @media(orientation:portrait){body{grid-template:auto 1fr auto/1fr;grid-template-areas:"top" "map" "tool"}#top{overflow-x:auto}#tool{display:flex;overflow-x:auto;border:0;border-top:1px solid #3a2b1e}#tool button{flex:none}#tool hr{width:1px;height:38px;border:0;border-left:1px solid #4a3726;margin:0 3px;flex:none}}
@@ -31,7 +31,7 @@ dialog .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 <div id="top"></div>
 <div id="tool"></div>
 <div id="map"><canvas id="cv"></canvas><div id="zm"></div><div id="say" role="status"></div></div>
-<dialog id="dlg"><p id="dt"></p><textarea id="tx" readonly aria-label="맵 글자"></textarea><div class="r"><button id="dn">아니오</button><button id="dy">확인</button></div></dialog>
+<dialog id="dlg"><p id="dt"></p><textarea id="mm" aria-label="바라는 점" placeholder="바라는 점 (안 써도 됩니다)"></textarea><textarea id="tx" readonly aria-label="맵 글자"></textarea><div class="r"><button id="dn">아니오</button><button id="dy">확인</button></div></dialog>
 <script>
 __ICONS__
 /* ═════ 맵 만들기 ═════ 칸은 32점. 길·자리는 칸 가운데(32의 배수)에 놓인다. 나무는 점 단위 */
@@ -152,10 +152,13 @@ function putTest(){/* 지금 맵을 게임이 읽을 수 있게 적어 둔다 */
 $('go').onclick=()=>{const w=check();if(w){say(w,1,5000);return}store();if(putTest())location.href='./?wide&my'};
 const TC={pink:'p',deep:'d',wood:'w',bush0:'b',bush1:'c',rock0:'r'},b36=n=>Math.max(0,Math.min(1295,n)).toString(36).padStart(2,'0');
 function pack(s){const r=out(s),L=(s==4?14:MR)*T;r.st=s;r.obj=r.obj.map(([n,x,y])=>TC[n]+b36(x+L)+b36(y+V*T)).join('');return r}
-let dlgF=null;function ask(t,f,yes,txt){$('dt').textContent=t;$('tx').hidden=!txt;$('tx').value=txt||'';$('dn').hidden=!!txt;$('dy').textContent=yes||'확인';dlgF=f;$('dlg').showModal()}
+let dlgF=null;function ask(t,f,yes,txt){$('dt').textContent=t;$('mm').hidden=!txt;$('tx').hidden=!txt;$('tx').value=txt||'';$('dn').hidden=!!txt;$('dn').textContent='아니오';$('dy').textContent=yes||'확인';dlgF=f;$('dlg').showModal()}
 $('dn').onclick=()=>$('dlg').close();$('dy').onclick=()=>{$('dlg').close();dlgF&&dlgF()};
 $('cp').onclick=async()=>{store();const L=Object.keys(SAVE).map(Number).sort((a,b)=>a-b);if(!L.length){say('고친 맵이 없습니다',1);return}const o=M,os=st,bad=[];for(const s of L){st=s;M=SAVE[s];old(M,s);const w=check();if(w)bad.push(no(s)+': '+w)}st=os;M=o;if(bad.length){say(bad[0],1,6000);return}
- const t='SGDMAP1 '+JSON.stringify(L.map(pack));let ok=0;try{await navigator.clipboard.writeText(t);ok=1}catch(e){}ask(ok?`${L.map(no).join(', ')} 복사했습니다. Claude에게 붙여넣으세요.`:'모두 골라 복사한 다음 Claude에게 붙여넣으세요.',null,'닫기',t);if(!ok){$('tx').focus();$('tx').select()}};
+ /* 사람이 읽는 설명과 바라는 점이 먼저, 게임에 넣는 글자가 맨 끝 */const D=L.map(mread).join('\n\n'),P=JSON.stringify(L.map(pack)),up=()=>{$('tx').value=`수호신 디펜스 맵\n\n바라는 점: ${$('mm').value.trim()||'이대로 게임에 넣어줘'}\n\n${D}\n\n아래는 게임에 넣는 글자\nSGDMAP1 ${P}`};ask(`${L.map(no).join(', ')} 맵`,null,'글 복사',' ');$('dn').hidden=false;$('dn').textContent='닫기';$('mm').oninput=up;up();
+ dlgF=async()=>{let ok=0;try{await navigator.clipboard.writeText($('tx').value);ok=1}catch(e){}if(!ok){$('dlg').showModal();$('tx').focus();$('tx').select();try{ok=document.execCommand('copy')}catch(e){}if(ok)$('dlg').close()}say(ok?'복사했습니다. Claude에게 붙여넣으세요':'글을 모두 골라 복사하세요',!ok)}};
+function mread(s){/* 맵을 말로: 칸은 왼쪽·위에서부터 센다 */const r=out(s),[W,H]=r.size,P=r.road,C=([x,y])=>`가로 ${x}, 세로 ${y}`,a=P[0],from=a[0]<0?`왼쪽 세로 ${a[1]}`:a[0]>W?`오른쪽 세로 ${a[1]}`:a[1]<0?`위쪽 가로 ${a[0]}`:`아래쪽 가로 ${a[0]}`,G=P.slice(1).map((q,i)=>{const o=i?P[i]:[Math.max(0,Math.min(W,a[0])),Math.max(0,Math.min(H,a[1]))],dx=q[0]-o[0],dy=q[1]-o[1];return dx||dy?(dx?dx>0?'오른쪽 ':'왼쪽 ':dy>0?'아래 ':'위 ')+Math.abs(dx||dy)+'칸':''}).filter(Boolean),N={js:'장승',sd:'솟대',dt:'돌탑'},K={},st1=r.stone||r.end;for(const[n]of r.obj)K[n]=(K[n]||0)+1;const c=k=>K[k]||0;
+ return[`[${no(s)} 맵] 가로 ${W}칸, 세로 ${H}칸`,`- 길: ${from}에서 들어와 ${G.join(', ')}`,s==2?'':`- 수호물: ${C(st1.map(v=>Math.round(v/T)))}`,`- 지신 자리 ${r.pick.length+(r.rock||[]).length}개: ${r.pick.map(q=>`(${q[0]}, ${q[1]})${q[2]=='high'?' 언덕':''}`).join(' ')}${(r.rock||[]).map(q=>` (${Math.round(q[0]/T)}, ${Math.round(q[1]/T)}) 언덕`).join('')}`,r.prop.length?`- 지형: ${r.prop.map(([k,x,y])=>`${N[k]} (${x}, ${y})`).join(', ')}`:'',`- 숲: 연분홍 ${c('pink')}, 진분홍 ${c('deep')}, 초록 ${c('wood')}, 덤불 ${c('bush0')+c('bush1')}, 돌 ${c('rock0')}`].filter(Boolean).join('\n')}
 /* ── 단추 ── */
 $('un').onclick=()=>{if(!UN.length)return;RE.push(JSON.stringify(M));M=JSON.parse(UN.pop());ground=null;store();tell();szUp();fit()};
 $('re').onclick=()=>{if(!RE.length)return;UN.push(JSON.stringify(M));M=JSON.parse(RE.pop());ground=null;store();tell();szUp();fit()};
