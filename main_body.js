@@ -1260,6 +1260,7 @@ function draw0(dt){if(!MAP)return;const B=Q.B,q=calm?0:Math.max(shake>0?Math.min
    const r=c.r;for(const k of i%2?[0]:[]){const rx=x+r[k]*g,rz=z+r[k+1]*g-2,s=r[k+2];px(rx-s/2-1,rz-s/2-1,s+2,s+1,'#1c1010');px(rx-s/2,rz-s/2,s,s-1,'#8a6a48');px(rx-s/2,rz-s/2,s,1,'#d8b890')}
    if(c.s){const[h0,w,tl,sd]=c.s,up=Math.min(1,ag/.1),h=h0*up,bx=x+sd*11,bz=z+2;for(let j=0;j<h;j++){const e=w*(1-j/h*.5),sx=bx+j*tl;px(sx-e-1,bz-j,e*2+2,1,'#1c1010');px(sx-e,bz-j,e,1,'#a8825e');px(sx,bz-j,e,1,'#6e4c3c')}px(bx+h*tl-w*.45,bz-h,w*.9,1,'#e0c8a0')}
    G.globalAlpha=1;if(ag<dt*1.5){burst(x,3,z,5,90,['#8a6a48','#5a3a2a','#d8c0a0'],{g:320});if(i%3==0)shake=Math.max(shake,.07)}})}
+ if(WD)aimDraw();
  if(WD&&ghost&&ghost.seat>=0&&ghost.u&&Q.seats()[ghost.seat]){/* 끄는 동안: 그 자리에 앉으면 닿는 범위. 바위 위는 넓어지고 금빛 */const q=Q.seats()[ghost.seat],hi=q[3]=='high',R=Q.rng({...ghost.u,on:1,s:ghost.seat})/K;rangeW(q[0],q[1],R,hi);pushW(ghost.u,q[0],q[1])}else if(WD&&!ghost){const u=fsel&&fsel.on&&Q.S.units.includes(fsel)?fsel:selT>=0&&Q.S.units.find(u=>u.on&&u.t==selT);if(u&&u.x>-1e5){rangeW(wx(u),wz(u),Q.rng(u)/K,(Q.seats()[u.s]||[])[3]=='high');pushW(u,wx(u),wz(u))}}
  if(ghost&&ghost.nw){G.globalAlpha=.75;put(spk(ghost.u)+'_0',0,1,ghost.x,ghost.z-8,'#fff',0);G.globalAlpha=1}
  if(DKM>0){/* 까만 무대: 맵만 완전히 가리고 캐릭터는 그 위에 그린다 */G.save();G.setTransform(1,0,0,1,0,0);G.globalAlpha=Math.min(1,DKM);G.fillStyle='#000';G.fillRect(0,0,VW,VH);G.restore()}
