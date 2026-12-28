@@ -13,22 +13,22 @@ const HRV={
  2:['fff','z.zz','ffzzff','zzz.fff','zzzz.ffff','zzz.ff.zzzfff'],
  4:['zzz','p..zz','zzpzz','zzzz.pp','pp.zzzzz','zzzz.ppp','zzzpp.zzzzpp'],
  5:['zzzz','D..zzz','zzDzz','zzpp.zz','Dzzzz.pp','zzz.DzzzD','zzzzpp.Dzzz','zzDzz.zzDzzpp'],
- 6:['zzX..zz','zzzX..zz','zzD.X..zz','zzDz.X..zzz','zz.W..zzz','zzzDzzz','zzzz.zDzzz','zzD.W..zzzDzz'],
+ 6:['zzX..zz','zzzX..zz','zzD.X..zz','zzDz.X..zzz','zz.W..zzz','zzzz.zDzzz','zzD.W..zzzDzz'],
  7:['zzzz','S..zzz','zzSzzz','zzzS.zzSzz','SS.zzzzz','zzSzz.zSzzz'],
  8:['zzzz','H..zzz','zzHzz','HH.zzzz','zzzHzz.H','HHzz.zzHzzH'],
- 9:['HH','S..HH','HDH','SHHS','DHHH.S','HHS.DHH','SS.HHHH','SHDH.HSHHD'],
+ 9:['HH','S..HH','HDH','SHHS','HHS.DHH','SS.HHHH','SHDH.HSHHD'],
  10:['zzzz','T..zz','zzpp','T.zzz.pp','ppzzzz','zzT.zzz.T','pppp.zzzz','zzT.pp.zzT.zzz'],
- 11:['zzzz','zzSzz','Dzzzz','zSzzDzz','SSzzz.zzz','zDzz.zSzzS','zzzzz.DzzzD','SzzSzz.Dzz','zzDSzz.M..zzzSzz.zzDzz'],
+ 11:['zzzz','zzSzz','Dzzzz','zSzzDzz','SSzzz.zzz','zzzzz.DzzzD','SzzSzz.Dzz','zzDSzz.M..zzzSzz.zzDzz'],
  12:['zzzz','E..zzz','zzEzz','zzzE.zzE','EE.zzzzz','zEzz.zzEzzE'],
  13:['zzHzz','zzE.HH','HHzz.E','zzzE.zHzH','EE.HHzzz','HzzH.zEzzE','zHHE.zzz.EHHzz'],
  14:['zzzzz','B..zzz','zzBzzz','zzz.BzzB','zzzzzz.B','BB.zzzzz','zzBzz.zBzzzB'],
  15:['ppp','B..pp','Dppp','BppB','pp.D.ppp','BB.Dpp','pppp.BpD','BDpp.pppBpp'],
- 16:['zzzz','HHzzz','zBzzH','zzzzHH','Bzzz.BzzH','HHH.zzzz','zzBzzB.HH','zzzzz.HBzzH','zHBzz.K..zzHHzz.Bzz'],
+ 16:['zzzz','HHzzz','zBzzH','zzzzHH','HHH.zzzz','zzBzzB.HH','zzzzz.HBzzH','zHBzz.K..zzHHzz.Bzz'],
  17:['zzzzz','pppp','zzzzzzz','ppzzzzpp','zzzzzzzz','pppp.zzzzzz.pppp'],
  18:['zzzz','T.zzz','zEzzE','T.zzE.zz','EE.zzzz.T','zzT.zzT.E','zEzzE.T.zzzEz.T'],
  19:['zzzz','Szzz','Bzzz.S','zSzzB','SS.zzzB','zzBzzS.zz','BB.SzzzS','zSBzz.zzSBzz.B'],
- 20:['HHH','E.HH','DHHH','HHE.HD','EE.HHH','HDHH.EH','HHHH.E.DH','EHHD.HEHH','DHEH.HHHE.HDHH'],
- 21:['HHH','SHH','E.HHS','HHHE','SS.HH','EHHS.H','HHE.SHH','SHHE.HHS','HSH.J..EHHS.HHESH']};
+ 20:['HHH','E.HH','DHHH','HHE.HD','EE.HHH','HHHH.E.DH','EHHD.HEHH','DHEH.HHHE.HDHH'],
+ 21:['HHH','SHH','E.HHS','HHHE','SS.HH','HHE.SHH','SHHE.HHS','HSH.J..EHHS.HHESH']};
 const HRGAP=c=>c=='.'?1:'WMKJX'.includes(c)?1.6:'DSBHE'.includes(c)?.95:c=='T'?.8:'fp'.includes(c)?.42:.6/* 다음 적까지 띄우는 시간: 큰 적일수록 넓게 */;
 let HRT=0;const hrTot=()=>{/* 이 판 적들의 몫 합계: 적 수가 달라도 한 판에 얻는 경험치·혼불은 정해져 있다 */if(HRT)return HRT;let n=0;const st=MS().st;for(let h=0;h<WVN();h++)for(const c of waveOf(S.stage,h))n+=c=='T'?6:c=='X'?3:c=='.'?0:hrW(c);return HRT=Math.max(1,n)},hrW=c=>c=='D'||c=='S'||c=='B'||c=='E'||c=='H'?1.6:'WMKJ'.includes(c)?6:c=='y'?3:1;
 function lvBuy(t){/* 혼불을 내고 바로 한 단계 */const c=lvCost(t);if(!HR||!c||S.gold<c)return 0;S.gold-=c;S.lv[t]++;FX.on('lvup',t);return 1}
@@ -302,7 +302,7 @@ const ANT=[1.15,1.2,1.1,.95,1.35,1.3,1.05,1.3,1.1,1.2,1.0,1.2],HITT=[.48,.42,.41
 function enter(s){const same=chOf(S.stage)==chOf(s),Z=plan(mapOf(s)).spots;S.stage=s;S.best=Math.max(S.best,s);run=newRun();B=null;S.units.forEach(u=>{u.an=u.ul=u.w8=u.ch=u.sk=u.st=u.slow=0;if(!same||!(u.s>=0)||u.s>=Z.length)u.on=0;else if(u.on)sit(u,u.s)});seat()}
 // 새 단계: 지신, 강화, 골드는 처음부터. 무기와 도감은 그대로
 function newStage(c){S.nd=0;S.units=[];S.lv=Array(12).fill(0);S.gold=GOLD0+c*100;S.tic=0;S.lose=0;S.au.b=0;enter(c*DAYS+1)}
-function begin(){HRT=0;for(const u of S.units)u.bld=0;run.xp=0;CARDQ=0;HL=(S.m.mode!='boss'&&S.m.map==0&&MS().st==1)?6:9;if(HR)HL=MS().st==1?11:MS().st==6?20:15/* 다 못 잡아도 이만큼 지나면 다음 웨이브 */;const enm=ROADM()?ROADL:enMax();B={en:enm,enm,gs:S.gold,life:LIFE,h:-1,q:[],gap:0,iv:1,es:[],sh:[],ul:[],tg:{},uq:2,t:0,over:0,laps:0};run.kills=run.lost=0}
+function begin(){HRT=0;for(const u of S.units)u.bld=0;run.xp=0;CARDQ=0;HL=(S.m.mode!='boss'&&S.m.map==0&&MS().st==1)?6:9;if(HR)HL=MS().st==1?15:20/* 다 못 잡아도 이만큼 지나면 다음 웨이브 */;const enm=ROADM()?ROADL:enMax();B={en:enm,enm,gs:S.gold,life:LIFE,h:-1,q:[],gap:0,iv:1,es:[],sh:[],ul:[],tg:{},uq:2,t:0,over:0,laps:0};run.kills=run.lost=0}
 /* ───── 1장 6~8판: 3번 칸 기습(1-6~) · 2번 칸 출발(1-7~) · 어둑시니가 도깨비를 던짐(1-8) ───── */
 const B5=.25;const EZ68=[.7,.85,1];let YW=8;const AMB=()=>0&&S.m.mode!='boss'&&S.m.map==0&&!S.lab&&MS()&&(MS().st==4||MS().st>=6&&MS().st<=8)?MS().st:0/* 1-4부터 기습 (1-5는 감투 보스라 없음) */;
 function dAtX(X){/* 길에서 가로 위치 X에 처음 닿는 거리 */const R=P().R[0];for(let d=R.on*KU;d<R.LEN*KU;d+=4){if(at(R,d)[0]>=X)return d}return R.LEN*KU*.7}

@@ -5,7 +5,7 @@ import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from tilemap import nodes, T
 # 안쪽 판 번호 → 자리 수, 지형 (hi 언덕, js 장승, sd 솟대, dt 돌탑). 새 지형은 한 판에 하나씩 처음 보여 준다
-N = {1: 6, 2: 6, 3: 6, 4: 6, 5: 7, 6: 8, 7: 8, 8: 8, 9: 9, 10: 9, 11: 10, 12: 9, 13: 9, 14: 10, 15: 12, 16: 12, 17: 10, 18: 12, 19: 12, 20: 12, 21: 12}
+N = {1: 6, 2: 7, 3: 6, 4: 8, 5: 9, 6: 12, 7: 10, 8: 10, 9: 11, 10: 11, 11: 11, 12: 11, 13: 11, 14: 12, 15: 12, 16: 12, 17: 12, 18: 12, 19: 12, 20: 12, 21: 12}
 K = {4: 'js', 5: 'js', 6: 'hi js sd', 7: 'hi js', 8: 'sd js', 9: 'sd js hi', 10: 'dt hi js', 11: 'dt js hi', 12: 'sd dt js', 13: 'sd hi js', 14: 'js dt sd', 15: 'sd hi js dt', 16: 'js sd hi dt',
      17: 'dt hi js', 18: 'hi sd js dt', 19: 'dt js sd', 20: 'sd js hi dt', 21: 'hi js sd dt'}
 FIX = {6: [[2, 10], [1, 6], [5, 4], [8, 10], [9, 8], [13, 8], [18, 9], [16, 7], [11, 6], [12, 2], [17, 4]]}  # 1-5 (큰 맵 시험판 22x12, 2026-12-28): 바위까지 열두 자리
@@ -23,7 +23,7 @@ def main():
         def ok(i, j):
             x, y = i * T, j * T
             if not (1 <= i < W and 1 <= j < H) or (i, j) in R: return False
-            if j == 1 and i < 5 or i > W - 2 and j > H - 3: return False
+            if j == 1 or j == 2 and i < 6 or j > H - 2 or i > W - 2 and j > H - 3: return False  # 위쪽 글자·체력바, 아래 카드에 가리는 줄
             if m.get('statue') and abs(x - ex) < 60 and ey - 124 < y < ey + 40: return False
             if any(abs(x - a) < c + 10 and abs(y - b) < e + 6 for a, b, c, e in m.get('keep', [])): return False
             return not any(abs(x - a) < 60 and b - 40 < y < b + 38 for a, b in rocks)
