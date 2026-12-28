@@ -146,7 +146,8 @@ function out(s){/* 게임이 읽는 모양으로 */const o=M,os=st;M=s==st?M:SAV
  const pick=[],rock=[];for(const k in M.seat){const[i,j]=k.split(',').map(Number);if(M.seat[k]=='rock')rock.push([i*T,j*T+2]);else{const n=kindOf(k);pick.push(n?[i,j,n]:[i,j])}}
  const c=stoneP(),r={size:[M.W,M.H],road,end,stone:c&&!same(c,end)?c:null,pick,prop:M.prop,rock,obj:M.obj};if(same(road,MAPS['1-'+s].road)&&MAPS['1-'+s].hop)r.hop=MAPS['1-'+s].hop;M=o;st=os;return r}
 function png(){const L=mL(),c=document.createElement('canvas');c.width=(M.W+L+MR)*T;c.height=(M.H+2*V)*T;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(paintGround(),0,0);g.translate(L*T,V*T);things(g,0);return c.toDataURL('image/png')}
-$('go').onclick=()=>{const w=check();if(w){say(w,1,5000);return}store();const r=out(st),m={size:r.size,road:r.road,end:r.end,stone:r.stone,prop:r.prop,seats:[...r.pick.map(q=>[q[0]*T,q[1]*T+4,...q.slice(2)]),...r.rock.map(q=>[...q,'high'])].sort((a,b)=>a[1]-b[1]||a[0]-b[0])};if(r.hop)m.hop=r.hop;try{localStorage.setItem('sgd-test',JSON.stringify({st,m,png:png()}))}catch(e){say('이 기기에 저장할 자리가 없어서 해볼 수 없습니다.',1,5000);return}location.href='./?wide&my'};
+function putTest(){/* 지금 맵을 게임이 읽을 수 있게 적어 둔다 */const r=out(st),m={size:r.size,road:r.road,end:r.end,stone:r.stone,prop:r.prop,seats:[...r.pick.map(q=>[q[0]*T,q[1]*T+4,...q.slice(2)]),...r.rock.map(q=>[...q,'high'])].sort((a,b)=>a[1]-b[1]||a[0]-b[0])};if(r.hop)m.hop=r.hop;try{localStorage.setItem('sgd-test',JSON.stringify({st,m,png:png()}))}catch(e){say('이 기기에 저장할 자리가 없어서 해볼 수 없습니다.',1,5000);return 0}return 1}
+$('go').onclick=()=>{const w=check();if(w){say(w,1,5000);return}store();if(putTest())location.href='./?wide&my'};
 const TC={pink:'p',deep:'d',wood:'w',bush0:'b',bush1:'c',rock0:'r'},b36=n=>Math.max(0,Math.min(1295,n)).toString(36).padStart(2,'0');
 function pack(s){const r=out(s),L=(s==4?14:MR)*T;r.st=s;r.obj=r.obj.map(([n,x,y])=>TC[n]+b36(x+L)+b36(y+V*T)).join('');return r}
 let dlgF=null;function ask(t,f,yes,txt){$('dt').textContent=t;$('tx').hidden=!txt;$('tx').value=txt||'';$('dn').hidden=!!txt;$('dy').textContent=yes||'확인';dlgF=f;$('dlg').showModal()}
@@ -164,7 +165,7 @@ function tools(){const e=$('tool');e.innerHTML='';for(const[k,n,ic]of TOOLS){con
  const w=(n,f)=>{const b=document.createElement('button');b.className='w';b.textContent=n;b.onclick=f;e.appendChild(b)};
  w('길 다시 그리기',()=>{snap();M.path=LOCK[st]?M.path.slice(0,2):[];tool='road';ground=null;tools();store();if(LOCK[st])tell();else say('화면 가장자리 칸을 눌러 입구를 정해 주세요.');paint()});
  {const d=document.createElement('div');d.id='sz';d.innerHTML='<span></span><button aria-label="맵 작게">−</button><button aria-label="맵 크게">+</button>';const[a,b]=d.querySelectorAll('button'),go=k=>{const h=M.H+k;if(h<HMIN||h>HMAX)return;$('say').classList.remove('bad');snap();resize(h);store();fit();tell();szUp()};a.onclick=()=>go(-1);b.onclick=()=>go(1);e.appendChild(d);szUp()}
- w('숲 채우기',()=>{snap();forest();store();tell();paint()});w('나무 다 지우기',()=>{snap();M.obj=M.obj.filter(o=>!TREE.includes(o[0]));store();tell();paint()});w('게임으로',()=>{store();location.href='./?wide'})}
+ w('숲 채우기',()=>{snap();forest();store();tell();paint()});w('나무 다 지우기',()=>{snap();M.obj=M.obj.filter(o=>!TREE.includes(o[0]));store();tell();paint()});w('장면 만들기',()=>{store();let q='';if(SAVE[st]&&!check()&&putTest())q='&my';location.href='./?wide&cut='+st+q});w('게임으로',()=>{store();location.href='./?wide'})}
 addEventListener('resize',()=>M&&fit());addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();(e.shiftKey?$('re'):$('un')).click()}});
 im.onload=()=>{tools();const h=+location.hash.slice(1);load(STS.includes(h)?h:1)};im.src='__ATLAS__';
 </script></body></html>
