@@ -67,7 +67,7 @@ let wpK='';function widePt(){wideTalks();if(WSW){if($('wpt'))swCards();return}co
  L.forEach((u,i)=>{const b=e.children[i];if(!b)return;const p=u.uc>0?Math.max(0,1-u.uc/(Q.UCD*Q.stat(u.t).c)):1;b.querySelector('i').style.width=(p*100).toFixed(0)+'%';b.classList.toggle('rd',p>=1);b.classList.toggle('on',fsel==u)});$('wgo').hidden=!WREADY||!$('wend').hidden||!!DRW||!!open}
 
 /* ───── 판마다 적 체력 배수, 합류, 대사 ───── */
-const WHPS={1:6,2:5.5,4:3,5:.8,6:1.5,7:1.6,8:1.2,9:.43,10:.31,11:.46,12:.75,13:.37,14:.31,15:.22,16:.22,17:.44,18:.2,19:.17,20:.11,21:.1}/* 자동 플레이로 맞춘 값 (2026-12-28, 새 규칙): 지형 자리를 쓰면 돌이 3~7할 남고, 지형을 안 쓰면 여러 판에서 진다. 자리는 안 옮기고 혼불은 부르기 → 고루 레벨업에 쓴다 */;
+const WHPS={1:4,2:6,4:8,5:8,6:5,7:7,8:10,9:6.3,10:5,11:5.2,12:12,13:8,14:9.5,15:7.8,16:6.4,17:10,18:4.8,19:6,20:4,21:2.9}/* 자동 플레이로 맞춘 값 (2026-12-28, 적 정리 뒤): 지형 자리를 쓰면 돌이 4~9할 남는다. 자리는 안 옮기고 혼불은 부르기 → 고루 레벨업에 쓴다 */;
 const WJOIN=[[2,1],[1,5],[8,7],[10,12],[11,17],[4,22]]/* [지신, 열리는 판(안쪽 번호)]: 처음 토끼·호랑이, 1-3 깨면 소, 1-5 깨면 원숭이, 1-10 개, 1-15 돼지, 1-20 용 */;
 const WLVS=()=>[0,0,0,0];
 function wideJoin(){/* 판을 깨면 지신이 하나씩 열린다. 새로 열린 지신 번호를 돌려준다 */const m=Q.S.m,st=Q.MS().st,o=m.got||[3],g=[3,...WJOIN.filter(([,s])=>st>=s||0).map(q=>q[0])];if(STF().ch1&&!g.includes(4))g.push(4)/* 1-20을 깨면 용 */;const n=g.find(t=>!o.includes(t));m.got=g;return n==null?null:n}
