@@ -77,7 +77,7 @@ function wideTalks(){if(Q.HR){hrTick();return}/* 때맞춰 나오는 대사: 판
  if(!B){if(WREADY&&$('wend').hidden)go('w'+st+'a');return}if(B.over)return;if(B.h>=0&&go('w'+st+'h'+B.h))return;if(B.es.some(e=>!e.dead&&'WMKJ'.includes(e.sw||'-')&&!e.tw&&e.x>40*K))go('w'+st+'b')/* 보스가 화면에 들어선 뒤에 */}
 
 /* ───── 1-1 안내: 자리 옮기기, 레벨 올리기. 혼불로 지신 부르기. 이 셋뿐이다 (2026-12-28) ───── */
-function markUp(x,z,h,t='!'){/* 머리 위 느낌표 */const p=scr(x,h,z);if(!p)return;const e=document.createElement('div');e.className='wmark';e.textContent=t;e.style.left=p[0]+'px';e.style.top=p[1]+'px';document.body.appendChild(e);sfx('charge');setTimeout(()=>e.remove(),900)}
+function markUp(x,z,h,t='!'){/* 머리 위 느낌표 (scene.js의 EMO) */SCEL.push({x,z,up:h,id:t,t:.9,t0:performance.now()});sfx('charge')}
 function cut11W(u){/* 1-1 첫 장면: 원래 연출 그대로 (어둠 속 당근밭 → 도깨비불 → 어둠이 걷힘). 대사 대신 물음표·느낌표. 끝나면 그대로 싸움이 이어진다 */STF().hr0=1;save();if(u.t!=3){Q.S.m.hero=3;Q.S.m.pick=[3];Q.idleUnits();u=Q.placed()[0]}WREADY=0;Q.begin();return cut11(u)}
 function hrTut0(){/* 판에 들어온 뒤 안내 (scenes.json "1|tut"). 자리 옮기기 → 시작 */if(!TUTS&&scHas('tut'))scRun('tut')}
 function hrTick(){/* 싸움 중 안내: 혼불이 모이면 지신을 눌러 레벨을 올린다 */const f=STF(),B=Q.B;if(HUBON||open||TUTS||WREADY||CUT||STY||!B||B.over)return;if(B.h>=0){/* 만든 장면: 시작한 뒤, 몇 번째 웨이브 전 */if(scHas('start')){f.hr3=1;scRun('start');return}if(B.h>0&&scHas('w'+(B.h+1))){scRun('w'+(B.h+1));return}}if(Q.MS().st==4&&!f.hr3&&B.h>=0){/* 1-3 처음 한 번: 화면이 넓어지며 덩치가 짚단을 차 넣는다 (대사 없음) */f.hr3=1;save();cut14W(Q.placed()[0]);return}/* 처음 레벨을 올릴 수 있을 때, 처음 다른 지신을 부를 수 있을 때, 수호물이 처음 맞았을 때 (scenes.json) */const u=Q.placed()[0];
