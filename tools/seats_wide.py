@@ -15,7 +15,7 @@ def main():
     A = json.load(open('maps_wide.json'))
     for st in range(1, 22):
         if A[f'1-{st}'].get('hand'): print(f'1-{st} 손으로 만든 맵: 그대로 둠'); continue
-        m = A[f'1-{st}']; W, H = m['size']; road = m['road']; ex, ey = m['end']; R = nodes(road)
+        m = A[f'1-{st}']; W, H = m['size']; road = m['road']; ex, ey = m.get('stone') or m['end']; R = nodes(road)
         path = []
         for (a, b), (c, d) in zip(road, road[1:]):
             n = max(abs(c - a), abs(d - b)); path += [(a + (c - a) * k / n, b + (d - b) * k / n) for k in range(n)]
