@@ -17,7 +17,7 @@ function ydWide(el){const st=el.querySelector('#ydst');st.style.width=YW+'px';st
 function ydPaintW(){/* 마당 바탕: 타일로 깐 풀밭 한 장 */const el=$('yard'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const s=Math.min(W/YW,H/YH),k=1.3*s,c=$('ydbg');c.width=Math.ceil(W/k);c.height=Math.ceil(H/k);const g=c.getContext('2d'),ox=(W-YW*s)/2/k,oy=(H-YH*s)/2/k;g.fillStyle='#24492f';g.fillRect(0,0,c.width,c.height);const m=WIM[0];if(m.complete&&m.width)g.drawImage(m,Math.round(ox-224),Math.round(oy-128));$('ydst').style.transform=`translate(${(W-YW*s)/2}px,${(H-YH*s)/2}px) scale(${s})`}
 
 /* ───── 판 준비: 지신 여섯, 레벨은 늘 같게 (자리와 조합만 겨루게) ───── */
-const WLV=WSW?9:13,WAT={3:[32,164],2:[32,228],6:[128,132],1:[32,100],9:[128,68],10:[256,164]}/* ?wide6 처음 앉는 곳 (일부러 입구 쪽에 몰아 둠) */,GRIDV=6/* 자리 칸이 바뀌면 올린다: 예전 자리 번호는 버린다 */;
+const WLV=WSW?9:13,WAT={3:[32,164],2:[32,228],6:[128,132],1:[32,100],9:[128,68],10:[256,164]}/* ?wide6 처음 앉는 곳 (일부러 입구 쪽에 몰아 둠) */,GRIDV=7/* 자리 칸이 바뀌면 올린다: 예전 자리 번호는 버린다 */;
 function wno(st){/* 화면에 보이는 판 번호: 가로판 이야기는 안쪽 3번을 건너뛰어 4번이 1-3이다 */return WD&&!WT6&&st>=4?st-1:st}
 function nearCell(x,z){let b=0,m=1e9;Q.seats().forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-z);if(d<m){m=d;b=i}});return b}
 function wideInit(){const S=Q.S,m=S.m;if(m.gv!=GRIDV){m.gv=GRIDV;m.us=null}if(!WT6){/* 이야기대로: 기록 그대로 이어서 */m.mode='idle';m.map=0;const q=m.maps[0];q.st=Math.max(1,Math.min(WEND,q.st));if(q.st==3)q.st=4;q.farm=0;m.unl={spd:1};S.lab=null;Q.setHR(1);if(S.tut==null)S.tut=1/* 안내는 1-1에서만, 묻지 않고 바로 */;Q.setWHP(1);wideJoin(1);wideReset();return}m.mode='idle';m.map=0;m.maps[0].st=6;m.maps[0].farm=0;m.got=WSW?[3,2,6,1,9,10]:[...Array(12).keys()];const old=m.us;if(!old||!m.pick||m.pick.length<2){m.pick=Object.keys(WAT).map(Number);m.us={};for(const t in WAT)m.us[t]=nearCell(...WAT[t])}S.lv=Array(12).fill(WLV);m.xp=Array(12).fill(0);S.gold=0;S.tut=0;S.lab=null;m.unl={spd:1};S.spd=1;const f=STF();for(const k in DEVF)for(const x of DEVF[k])f[x]=1;f.c1t=f.c15r=f.c1r=1;Q.setWHP(WHPV)}
@@ -67,7 +67,7 @@ let wpK='';function widePt(){wideTalks();if(WSW){if($('wpt'))swCards();return}co
  L.forEach((u,i)=>{const b=e.children[i];if(!b)return;const p=u.uc>0?Math.max(0,1-u.uc/(Q.UCD*Q.stat(u.t).c)):1;b.querySelector('i').style.width=(p*100).toFixed(0)+'%';b.classList.toggle('rd',p>=1);b.classList.toggle('on',fsel==u)});$('wgo').hidden=!WREADY||!$('wend').hidden||!!DRW||!!open}
 
 /* ───── 판마다 적 체력 배수, 합류, 대사 ───── */
-const WHPS={1:4,2:6,4:8,5:8,6:5,7:7,8:10,9:6.3,10:5,11:5.2,12:12,13:8,14:9.5,15:7.8,16:6.4,17:10,18:4.8,19:6,20:4,21:2.9}/* 자동 플레이로 맞춘 값 (2026-12-28, 적 정리 뒤): 지형 자리를 쓰면 돌이 4~9할 남는다. 자리는 안 옮기고 혼불은 부르기 → 고루 레벨업에 쓴다 */;
+const WHPS={1:4,2:6,4:8,5:8,6:6.8,7:7,8:10,9:6.3,10:5,11:5.2,12:12,13:8,14:9.5,15:7.8,16:6.4,17:10,18:4.8,19:6,20:4,21:2.9}/* 자동 플레이로 맞춘 값 (2026-12-28, 적 정리 뒤): 지형 자리를 쓰면 돌이 4~9할 남는다. 자리는 안 옮기고 혼불은 부르기 → 고루 레벨업에 쓴다 */;
 const WJOIN=[[2,1],[1,5],[8,7],[10,12],[11,17],[4,22]]/* [지신, 열리는 판(안쪽 번호)]: 처음 토끼·호랑이, 1-3 깨면 소, 1-5 깨면 원숭이, 1-10 개, 1-15 돼지, 1-20 용 */;
 const WLVS=()=>[0,0,0,0];
 function wideJoin(){/* 판을 깨면 지신이 하나씩 열린다. 새로 열린 지신 번호를 돌려준다 */const m=Q.S.m,st=Q.MS().st,o=m.got||[3],g=[3,...WJOIN.filter(([,s])=>st>=s||0).map(q=>q[0])];if(STF().ch1&&!g.includes(4))g.push(4)/* 1-20을 깨면 용 */;const n=g.find(t=>!o.includes(t));m.got=g;return n==null?null:n}

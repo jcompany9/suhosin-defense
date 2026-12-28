@@ -302,7 +302,7 @@ const ANT=[1.15,1.2,1.1,.95,1.35,1.3,1.05,1.3,1.1,1.2,1.0,1.2],HITT=[.48,.42,.41
 function enter(s){const same=chOf(S.stage)==chOf(s),Z=plan(mapOf(s)).spots;S.stage=s;S.best=Math.max(S.best,s);run=newRun();B=null;S.units.forEach(u=>{u.an=u.ul=u.w8=u.ch=u.sk=u.st=u.slow=0;if(!same||!(u.s>=0)||u.s>=Z.length)u.on=0;else if(u.on)sit(u,u.s)});seat()}
 // 새 단계: 지신, 강화, 골드는 처음부터. 무기와 도감은 그대로
 function newStage(c){S.nd=0;S.units=[];S.lv=Array(12).fill(0);S.gold=GOLD0+c*100;S.tic=0;S.lose=0;S.au.b=0;enter(c*DAYS+1)}
-function begin(){HRT=0;for(const u of S.units)u.bld=0;run.xp=0;CARDQ=0;HL=(S.m.mode!='boss'&&S.m.map==0&&MS().st==1)?6:9;if(HR)HL=MS().st==1?11:15/* 다 못 잡아도 이만큼 지나면 다음 웨이브 */;const enm=ROADM()?ROADL:enMax();B={en:enm,enm,gs:S.gold,life:LIFE,h:-1,q:[],gap:0,iv:1,es:[],sh:[],ul:[],tg:{},uq:2,t:0,over:0,laps:0};run.kills=run.lost=0}
+function begin(){HRT=0;for(const u of S.units)u.bld=0;run.xp=0;CARDQ=0;HL=(S.m.mode!='boss'&&S.m.map==0&&MS().st==1)?6:9;if(HR)HL=MS().st==1?11:MS().st==6?20:15/* 다 못 잡아도 이만큼 지나면 다음 웨이브 */;const enm=ROADM()?ROADL:enMax();B={en:enm,enm,gs:S.gold,life:LIFE,h:-1,q:[],gap:0,iv:1,es:[],sh:[],ul:[],tg:{},uq:2,t:0,over:0,laps:0};run.kills=run.lost=0}
 /* ───── 1장 6~8판: 3번 칸 기습(1-6~) · 2번 칸 출발(1-7~) · 어둑시니가 도깨비를 던짐(1-8) ───── */
 const B5=.25;const EZ68=[.7,.85,1];let YW=8;const AMB=()=>0&&S.m.mode!='boss'&&S.m.map==0&&!S.lab&&MS()&&(MS().st==4||MS().st>=6&&MS().st<=8)?MS().st:0/* 1-4부터 기습 (1-5는 감투 보스라 없음) */;
 function dAtX(X){/* 길에서 가로 위치 X에 처음 닿는 거리 */const R=P().R[0];for(let d=R.on*KU;d<R.LEN*KU;d+=4){if(at(R,d)[0]>=X)return d}return R.LEN*KU*.7}
