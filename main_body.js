@@ -800,7 +800,7 @@ if(k=='splpop'){burst(a.x/K,14,a.y/K,18,80,['#c890ff','#7a3aff','#ffffff'],{g:-3
  if(k=='recast'){/* 재시전: 지신 몸에 푸른 빛이 번쩍 + 맑은 소리 */const X=wx(a),Z=wz(a);ring(X,Z,30,'#9fe8ff',.5);ring(X,Z,18,'#ffffff',.3);burst(X,30,Z,16,90,['#9fe8ff','#ffffff','#6ab8ff'],{g:-40});star(X,Z-34,12,'#d8f4ff');sfx('up',pan(a))}
  if(k=='wavegold'){sfx('coin',0)}
  if(k=='wtype'){const t={h:['큰 무리가 몰려온다!','#ff9080'],f:['여우 떼가 달려온다!','#ffb060'],a:['솥뚜껑 행렬이 온다!','#9ad0ff']}[a];if(t){sfx(a=='h'?'boss':'charge',0);if(a=='h')shake=Math.max(shake,.2)}if(Q.FARMM()&&(a=='h'||a=='f'))banner(a=='h'?'도깨비불 무리!':'빠른 도깨비불!','',1300)/* 1-1: 무리가 올 때 알림 */}
- if(k=='twslam'||k=='twup'||k=='twshot'||k=='twroot'||k=='twbless'){twFx(k,a,b);return}
+ if(k=='twslam'||k=='twup'||k=='twshot'||k=='twroot'||k=='twbless'||k=='twhit'){twFx(k,a,b);return}
  if(k=='hrsoul'){soulFly(a.x/K,a.y/K,b);return}
  if(k=='newfoe'){if(Q.FARMM()||Q.ROADM())return/* 1장 길잡이 판은 이야기로 알려 준다 */;const n=Q.EN[a.k].name[a.v]||Q.EN[a.k].name[0],tag={'북 치는 도깨비':'둘레 요괴가 빨라진다. 먼저 잡자','외다리 도깨비':'폴짝폴짝 빠르다','도깨비불':'아주 빠르다'}[n]||{n:'',f:'빠르다',a:'단단하다',s:'세다'}[a.k];toast(`새 요괴: ${n}${tag?' · '+tag:''}`,2000)}
  if(k=='called'){pop(150,40,110,`일찍 불렀다! +${a}혼불`,'#ffe08a',16,1.2);sfx('coin',0)}

@@ -1,0 +1,459 @@
+{
+  "format": "RGBA PNG",
+  "origin": "top left, positive Y down",
+  "indexBase": 0,
+  "margin": 0,
+  "spacing": 0,
+  "units": "pixels and milliseconds",
+  "actors": [
+    {
+      "id": "01",
+      "name": "Cheonha Daejanggun",
+      "ko": "천하대장군",
+      "sourceIndex": 1,
+      "sheet": "sheets/01.png",
+      "size": [
+        64,
+        96
+      ],
+      "pivot": [
+        32,
+        96
+      ],
+      "columns": 10,
+      "rows": 1,
+      "clips": {
+        "idle": {
+          "files": [
+            "frames/01_idle_0.png",
+            "frames/01_idle_1.png",
+            "frames/01_idle_2.png",
+            "frames/01_idle_3.png"
+          ],
+          "firstColumn": 0,
+          "count": 4,
+          "frameMs": [
+            340,
+            260,
+            100,
+            300
+          ],
+          "loop": true,
+          "next": "idle"
+        },
+        "attack": {
+          "files": [
+            "frames/01_attack_0.png",
+            "frames/01_attack_1.png",
+            "frames/01_attack_2.png",
+            "frames/01_attack_3.png",
+            "frames/01_attack_4.png",
+            "frames/01_attack_5.png"
+          ],
+          "firstColumn": 4,
+          "count": 6,
+          "frameMs": [
+            140,
+            70,
+            120,
+            110,
+            80,
+            150
+          ],
+          "loop": false,
+          "next": "idle",
+          "role": "attack",
+          "cue": {
+            "effect": "slam",
+            "frame": 3,
+            "timeMs": 330,
+            "space": "local",
+            "point": [
+              32,
+              95
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "02",
+      "name": "Jiha Yeojanggun",
+      "ko": "지하여장군",
+      "sourceIndex": 2,
+      "sheet": "sheets/02.png",
+      "size": [
+        64,
+        96
+      ],
+      "pivot": [
+        32,
+        96
+      ],
+      "columns": 10,
+      "rows": 1,
+      "clips": {
+        "idle": {
+          "files": [
+            "frames/02_idle_0.png",
+            "frames/02_idle_1.png",
+            "frames/02_idle_2.png",
+            "frames/02_idle_3.png"
+          ],
+          "firstColumn": 0,
+          "count": 4,
+          "frameMs": [
+            340,
+            260,
+            100,
+            300
+          ],
+          "loop": true,
+          "next": "idle"
+        },
+        "attack": {
+          "files": [
+            "frames/02_attack_0.png",
+            "frames/02_attack_1.png",
+            "frames/02_attack_2.png",
+            "frames/02_attack_3.png",
+            "frames/02_attack_4.png",
+            "frames/02_attack_5.png"
+          ],
+          "firstColumn": 4,
+          "count": 6,
+          "frameMs": [
+            100,
+            90,
+            80,
+            80,
+            70,
+            130
+          ],
+          "loop": false,
+          "next": "idle",
+          "role": "attack",
+          "cue": {
+            "effect": "talisman",
+            "frame": 3,
+            "timeMs": 270,
+            "space": "local",
+            "point": [
+              44,
+              73
+            ],
+            "onHit": "talisman_hit",
+            "direction": [
+              1,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "03",
+      "name": "Root Jangseung",
+      "ko": "뿌리 장승",
+      "sourceIndex": 3,
+      "sheet": "sheets/03.png",
+      "size": [
+        64,
+        96
+      ],
+      "pivot": [
+        32,
+        96
+      ],
+      "columns": 10,
+      "rows": 1,
+      "clips": {
+        "idle": {
+          "files": [
+            "frames/03_idle_0.png",
+            "frames/03_idle_1.png",
+            "frames/03_idle_2.png",
+            "frames/03_idle_3.png"
+          ],
+          "firstColumn": 0,
+          "count": 4,
+          "frameMs": [
+            340,
+            260,
+            100,
+            300
+          ],
+          "loop": true,
+          "next": "idle"
+        },
+        "attack": {
+          "files": [
+            "frames/03_attack_0.png",
+            "frames/03_attack_1.png",
+            "frames/03_attack_2.png",
+            "frames/03_attack_3.png",
+            "frames/03_attack_4.png",
+            "frames/03_attack_5.png"
+          ],
+          "firstColumn": 4,
+          "count": 6,
+          "frameMs": [
+            130,
+            70,
+            130,
+            110,
+            170,
+            140
+          ],
+          "loop": false,
+          "next": "idle",
+          "role": "attack",
+          "cue": {
+            "effect": "roots",
+            "frame": 3,
+            "timeMs": 330,
+            "space": "target feet",
+            "point": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "04",
+      "name": "Grandfather Jangseung",
+      "ko": "할아버지 장승",
+      "sourceIndex": 5,
+      "sheet": "sheets/04.png",
+      "size": [
+        64,
+        96
+      ],
+      "pivot": [
+        32,
+        96
+      ],
+      "columns": 10,
+      "rows": 1,
+      "clips": {
+        "idle": {
+          "files": [
+            "frames/04_idle_0.png",
+            "frames/04_idle_1.png",
+            "frames/04_idle_2.png",
+            "frames/04_idle_3.png"
+          ],
+          "firstColumn": 0,
+          "count": 4,
+          "frameMs": [
+            340,
+            260,
+            100,
+            300
+          ],
+          "loop": true,
+          "next": "idle"
+        },
+        "attack": {
+          "files": [
+            "frames/04_attack_0.png",
+            "frames/04_attack_1.png",
+            "frames/04_attack_2.png",
+            "frames/04_attack_3.png",
+            "frames/04_attack_4.png",
+            "frames/04_attack_5.png"
+          ],
+          "firstColumn": 4,
+          "count": 6,
+          "frameMs": [
+            130,
+            140,
+            130,
+            180,
+            100,
+            180
+          ],
+          "loop": false,
+          "next": "idle",
+          "role": "blessing",
+          "cue": {
+            "effect": "blessing",
+            "frame": 3,
+            "timeMs": 400,
+            "space": "local",
+            "point": [
+              32,
+              62
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "effects": {
+    "slam": {
+      "sheet": "sheets/slam.png",
+      "size": [
+        128,
+        64
+      ],
+      "pivot": [
+        64,
+        34
+      ],
+      "columns": 6,
+      "rows": 1,
+      "files": [
+        "effects/slam_0.png",
+        "effects/slam_1.png",
+        "effects/slam_2.png",
+        "effects/slam_3.png",
+        "effects/slam_4.png",
+        "effects/slam_5.png"
+      ],
+      "frameMs": [
+        60,
+        60,
+        80,
+        80,
+        90,
+        100
+      ],
+      "mode": "once"
+    },
+    "talisman": {
+      "sheet": "sheets/talisman.png",
+      "size": [
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        8
+      ],
+      "columns": 4,
+      "rows": 1,
+      "files": [
+        "effects/talisman_0.png",
+        "effects/talisman_1.png",
+        "effects/talisman_2.png",
+        "effects/talisman_3.png"
+      ],
+      "frameMs": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "mode": "loop"
+    },
+    "talisman_hit": {
+      "sheet": "sheets/talisman_hit.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        16
+      ],
+      "columns": 5,
+      "rows": 1,
+      "files": [
+        "effects/talisman_hit_0.png",
+        "effects/talisman_hit_1.png",
+        "effects/talisman_hit_2.png",
+        "effects/talisman_hit_3.png",
+        "effects/talisman_hit_4.png"
+      ],
+      "frameMs": [
+        50,
+        60,
+        60,
+        70,
+        80
+      ],
+      "mode": "once"
+    },
+    "roots": {
+      "sheet": "sheets/roots.png",
+      "size": [
+        48,
+        40
+      ],
+      "pivot": [
+        24,
+        36
+      ],
+      "columns": 8,
+      "rows": 1,
+      "files": [
+        "effects/roots_0.png",
+        "effects/roots_1.png",
+        "effects/roots_2.png",
+        "effects/roots_3.png",
+        "effects/roots_4.png",
+        "effects/roots_5.png",
+        "effects/roots_6.png",
+        "effects/roots_7.png"
+      ],
+      "frameMs": [
+        80,
+        90,
+        100,
+        110,
+        120,
+        110,
+        100,
+        100
+      ],
+      "mode": "hold",
+      "intro": [
+        0,
+        1,
+        2
+      ],
+      "hold": [
+        3,
+        4,
+        5
+      ],
+      "release": [
+        6,
+        7
+      ]
+    },
+    "blessing": {
+      "sheet": "sheets/blessing.png",
+      "size": [
+        48,
+        48
+      ],
+      "pivot": [
+        24,
+        24
+      ],
+      "columns": 6,
+      "rows": 1,
+      "files": [
+        "effects/blessing_0.png",
+        "effects/blessing_1.png",
+        "effects/blessing_2.png",
+        "effects/blessing_3.png",
+        "effects/blessing_4.png",
+        "effects/blessing_5.png"
+      ],
+      "frameMs": [
+        100,
+        110,
+        120,
+        130,
+        140,
+        160
+      ],
+      "mode": "once"
+    }
+  }
+}

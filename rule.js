@@ -181,9 +181,9 @@ const twIn=(t,o,m)=>Math.hypot(o.x-t.x,o.y-t.y)<=(TWK[t.k].R+(m||0))*KU;
 const twNear=u=>{/* 원 안에 앉은 지신이 받는 힘. 여럿이면 종류마다 가장 센 것 */if(!u.on)return null;let r=null;for(const t of twAll())if(twIn(t,u,4)){const k=TWK[t.k],q=t.l-1;for(const[a,b]of[['atk',k.atk],['spd',k.spd],['cd',k.cdr]])if(b){r=r||{n:'장승'};r[a]=Math.max(r[a]||1,b[q])}}return r};
 function jsStep(dt){for(const t of twAll()){t.at+=dt;t.cd-=dt;const k=TWK[t.k],q=t.l-1;if(t.k=='ro')for(const e of B.es)if(onP(e)&&twIn(t,e)){/* 뿌리: 원 안에 있는 동안 느리다. 큰 적은 덜 */e.rkt=B.t+.15;e.rkv=e.k=='b'||e.k=='s'?(1+k.sl[q])/2:k.sl[q]}
   if(t.cd>0)continue;const L=B.es.filter(e=>onP(e)&&twIn(t,e));if(!L.length)continue;t.cd=k.cd;t.at=0;
-  if(t.k=='ch')later(.26,()=>{if(!B||!twAll().includes(t))return;FX.on('twslam',t);for(const e of B.es)if(onP(e)&&twIn(t,e,8)){strike(e,k.A[q],2,null);if(!e.dead)e.sq=.2}});
-  else if(t.k=='ji'){const e=L.reduce((a,b)=>LR(b)-b.d<LR(a)-a.d?b:a)/* 가장 앞선 적 */;FX.on('twshot',t,e);later(.24,()=>{if(B&&!e.dead)strike(e,k.A[q],2,null)})}
-  else FX.on(t.k=='ro'?'twroot':'twbless',t,L)}}
+  if(t.k=='ch')later(.33/* 그림에서 땅에 닿는 때 */,()=>{if(!B||!twAll().includes(t))return;FX.on('twslam',t);for(const e of B.es)if(onP(e)&&twIn(t,e,8)){strike(e,k.A[q],2,null);if(!e.dead)e.sq=.2}});
+  else if(t.k=='ji'){const pk=()=>{const L=B?B.es.filter(e=>onP(e)&&twIn(t,e,10)):[];return L.length?L.reduce((a,b)=>LR(b)-b.d<LR(a)-a.d?b:a):null}/* 가장 앞선 적 */;t.tx=pk().x;later(.27,()=>{const e=pk();if(!e||!twAll().includes(t))return;FX.on('twshot',t,e);later(.2,()=>{if(!B)return;FX.on('twhit',e);if(!e.dead)strike(e,k.A[q],2,null)})})}
+  else later(t.k=='ro'?.33:.4,()=>{if(twAll().includes(t))FX.on(t.k=='ro'?'twroot':'twbless',t)})}}
 const twSoul=e=>{let m=0;for(const t of twAll())if(t.k=='gr'&&twIn(t,e,6))m=Math.max(m,TWK.gr.up[t.l-1]);return m};
 function stSpawn(c){const n0=B.es.length,q=stSpawn0(c);if(HR&&MS().st==1)for(const e of B.es.slice(n0)){if(B.h==1)e.spm=1.5;if(B.h==3&&c=='f')e.spm=.45/* 큰 불 뒤를 따라온다 */}return q}
 function stSpawn0(c){/* 가로판 이야기 판: 새 도깨비 글자를 알아듣는다 */if(c=='.')return;if(c=='X'){/* 입구 덩치가 나와 짚단을 차 넣는다 */if(!B.pk)B.pk={t:0};return}if('TDSBHWKEMJ'.includes(c))return swSpawn(c);if(c=='z'){spawn('n');const q=B.es[B.es.length-1];q.v=6;q.zp=1/* 짚단: 도깨비불 그림으로 바꾸지 않는다 */;q.tn='';return q}const z=spawn(c),q=B.es[B.es.length-1];if(q&&(c=='f'||c=='p'||c=='q'))q.wsp=1/* 도깨비불 그림으로 */;return z}
