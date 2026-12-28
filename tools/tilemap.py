@@ -5,9 +5,9 @@ pick 은 자리로 쓸 칸 [가로, 세로]. 길 바로 옆 칸을 모두 적는
 seats 는 이 도구가 pick 으로 채운다 [x, 발 y, 'high'면 바위]. 발은 칸 한가운데. (손으로 고치지 말 것)
 쓰는 법: python3 tools/tilemap.py [1-3 ...]"""
 import json, os, random, sys
-from PIL import Image
+from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
-import tiles
+import tiles, props
 from tiles import T
 M, V = 7, 4
 S = None
@@ -39,14 +39,16 @@ def cells(m):
             if any((abs(x - a) < 54 and b - 124 < y < b - 24) or (abs(x - a) < 20 and b - 30 < y < b + 10) for a, b in m.get('big', [])): continue
             if d == 2 and r.random() < .22: bush.append((x, y)); continue
             out.append([x, y + 4])
-    pick = [[i * T, j * T + 4] for i, j in m.get('pick', [])]
-    for q in pick: assert q in out, ('앉을 수 없는 칸', q)
+    pick = [[q[0] * T, q[1] * T + 4] + q[2:] for q in m.get('pick', [])]
+    pr = [(a * T, b * T) for _, a, b in m.get('prop', [])]
+    mo = [q for q in pick if len(q) > 2 and q[2] == 'high']  # 낮은 언덕
+    bush = [b for b in bush if all(abs(b[0] - a) + abs(b[1] - c) > 40 for a, c in pr) and all(abs(b[0] - a) > 56 or not c - 40 < b[1] < c + 56 for a, c, _ in mo) and all(abs(b[0] - q[0]) + abs(b[1] - q[1]) > 20 for q in pick)]
     hi = [[a, b, 'high'] for a, b in m.get('rock', [])]
     return sorted(pick + hi, key=lambda q: (q[1], q[0])), bush, out + hi
 
 
 def build(m, seed=5):
-    global S; S = S or tiles.main(); r = random.Random(seed); W, H = m['size']; st = m.get('statue')
+    global S; S = S or {**tiles.main(), **props.all_props()}; r = random.Random(seed); W, H = m['size']; st = m.get('statue')
     M = m.get('left', globals()['M'])  # 왼쪽 여백 (칸). 1-4는 연출에서 넓게 보여 주려고 더 넓다
     im = Image.new('RGBA', ((W + M + globals()['M']) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
     R, Q = nodes(m.get('pre', []) + m['road'][1:] if m.get('pre') else m['road']), nodes(m['water']) if m.get('water') else set()
@@ -77,17 +79,19 @@ def build(m, seed=5):
         if st and x + w / 2 > ex - 44 and x - w / 2 < ex + 44 and y > ey - 80 and y - h < ey + 40: return False
         return not any(abs(a - x) < (w + c) * .36 and abs(b - y) < 20 for _, a, b, c in O)
     for a, b, *k in m['seats']:
-        if k: im.alpha_composite(S['hill'], (a - 52 + ox, b - 24 + oy))
+        if k and k[0] == 'high' and [a, b] in m.get('rock', []): im.alpha_composite(S['hill'], (a - 52 + ox, b - 24 + oy))
+        elif k and k[0] == 'high': im.alpha_composite(S['mound'], (a - 36 + ox, b - 18 + oy))
     # 자리는 맵에 그리지 않는다: 지신을 옮길 때만 게임이 칸으로 보여 준다
     for a, b in m.get('big', []):  # 큰 벚나무와 그 아래 꽃잎
         O.append(('bigtree', a, b, 104))
         for _ in range(60):
             for _ in range(5): x, y = a + int(r.gauss(0, 30)), b - 14 + int(r.gauss(0, 9))
             if not near(x, y, R, 22): im.putpixel((x + ox, y + oy), tiles.PK[r.choice((3, 4))] + (255,)); im.putpixel((x + ox + 1, y + oy), tiles.PK[2] + (255,))
+    for k, i, j in m.get('prop', []): O.append((k, i * T, j * T + 6, 34))  # 장승·솟대·돌탑
     for x, y in m.get('bush', []): O.append((r.choice(('bush0', 'bush1', 'rock0', 'rock0')), x, y + 8, 30))
     for _ in range(9000 + (M - 7) * 500):
         x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
-        n = r.choice(('tree0', 'tree1', 'tree2', 'tree0', 'tree1', 'tree3'))
+        n = r.choice((('deep' if m.get('deep') else 'pink'),) * 5 + ('wood',))
         w, h = S[n].size
         if ok(x, y, int(w * .8), int(h * .92)): O.append((n, x, y, w))
     return im, S, sorted(O, key=lambda o: o[2]), ox, oy
@@ -96,12 +100,13 @@ def build(m, seed=5):
 def draw(name, m):
     im, S, O, ox, oy = build(m); W, H = m['size']
     for n, x, y, w in O:
-        t = S[n]; q = Image.new('RGBA', im.size); q.paste(t, (x - t.width // 2 + ox, y - t.height + 6 + oy)); im = Image.alpha_composite(im, q)
-    im.convert('RGB').quantize(128, dither=0).save(f"hub/wide_{name.replace('-', '_')}.png")
+        t = S[n]; q = Image.new('RGBA', im.size)
+        if n in props.SHADOW: ImageDraw.Draw(q).ellipse((x - t.width * .38 + ox, y - 3 + oy, x + t.width * .38 + ox, y + 9 + oy), fill=(18, 34, 24, 120)); im = Image.alpha_composite(im, q); q = Image.new('RGBA', im.size)
+        q.paste(t, (x - t.width // 2 + ox, y - t.height + 6 + oy)); im = Image.alpha_composite(im, q)
+    im.convert('RGB').quantize(256, dither=0).save(f"hub/wide_{name.replace('-', '_')}.png")
     im = im.crop((ox - 2 * T, oy, ox + (W + 2) * T, oy + H * T))
     if m.get('statue'):
         g = Image.open('hub/sg_statue.png').convert('RGBA'); ex, ey = m['end']; im.alpha_composite(g, (ex - 47 + 2 * T, max(0, ey + 24 - 91)))
-    from PIL import ImageDraw
     d = ImageDraw.Draw(im)
     for a, b, *k in m['seats']: d.ellipse((a - 14 + 2 * T, b - 9, a + 14 + 2 * T, b + 9), outline=(255, 230, 90))  # 미리보기에만: 앉을 수 있는 칸
     im.save(f'/tmp/wm_{name}.png')
