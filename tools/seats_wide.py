@@ -39,7 +39,7 @@ def main():
             # 꺾이는 곳 바깥: 들어온 방향으로 한 칸 더 간 칸
             B = []
             for (a, b), (c, d), (e, g) in zip(road, road[1:], road[2:]):
-                if c < 1: continue
+                if not (0 < c < W and 0 < d < H): continue
                 s = lambda v: (v > 0) - (v < 0); u, v = s(c - a), s(d - b); w, z = s(e - c), s(g - d)
                 B.append(((c + u, d + v), (c - u + w, d - v + z)))
             if 'hi' in kinds:  # 낮은 언덕: 옆 칸이 비어 있어야 놓인다. 길을 가장 많이 내려다보는 곳
@@ -50,8 +50,9 @@ def main():
                 else: print(f'1-{st}: 언덕 놓을 데 없음')
             for q, _ in B:
                 if q in C and far(q, 2) and len(pick) < 1 + round(n * .45): pick.append(list(q)); back.append(list(q))
-            e = [q for q in C if q[0] <= 3 and prog(q) < .4 and far(q, 2)]
-            if e and len(pick) < n: pick.append(list(min(e, key=lambda q: (prog(q), abs(q[0] - 2)))))
+            ins = next(k for k, (a, b) in enumerate(path) if 0 <= a <= W and 0 <= b <= H) / L  # 길이 화면에 들어오는 곳 (입구는 네 방향 다 된다)
+            e = [q for q in C if prog(q) < ins + .15 and far(q, 2)]
+            if e and len(pick) < n: pick.append(list(min(e, key=lambda q: abs(prog(q) - ins - 2 / L))))
             for _, q in B:
                 if q in C and far(q, 2.2) and len(pick) < n - 1: pick.append(list(q))
             while len(pick) < n:  # 남은 자리: 아직 덜 덮인 길 옆
