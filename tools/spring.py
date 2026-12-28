@@ -16,4 +16,4 @@ def load():
     for d in range(1, 16): S[f'water{d:02d}'] = cell(W, key(d)); S[f'cliff{d:02d}'] = cell(F, key(d))
     for i, sh in enumerate((A, B, C, W)): S[f'grass{i}'] = cell(sh, 15)
     for n, f in dict(sd='07_Sotdae', dt='08_Stone_Cairn', bigtree='12_Ancient_Cherry', bush0='13_Bush', bush1='13_Bush', rock0='14_Mossy_Rocks', rock1='14_Mossy_Rocks', flower='15_Wildflowers', tall='16_Tall_Grass', petals='17_Petals', lantern='18_Stone_Lantern', logh='19_Log_EW', logv='20_Log_NS', stump='21_Stump', hill='06_Granite_Ledge', fall='11_Waterfall', brh='09_Bridge_EW', brv='10_Bridge_NS').items(): S[n] = trim(png(f))
-    return S
+    S['cliff15'] = S['grass0']; return S

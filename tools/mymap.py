@@ -3,11 +3,11 @@
 import json, os, subprocess, sys
 t = open(sys.argv[1], encoding='utf8').read(); t = t[t.index('SGDMAP1') + 7:].strip(); L, _ = json.JSONDecoder().raw_decode(t)
 A = json.load(open('maps_wide.json')); HF = 'art/map_hand.json'; HAND = json.load(open(HF)) if os.path.exists(HF) else {}
-N = dict(p='pink', d='deep', w='wood', b='bush0', c='bush1', r='rock0', B='bigtree', L='lantern', S='stump', H='logh', V='logv', f='flower', t='tall', e='petals'); go = []
+N = dict(p='pink', d='deep', w='wood', b='bush0', c='bush1', r='rock0', B='bigtree', L='lantern', S='stump', H='logh', V='logv', f='flower', t='tall', e='petals', i='brh', j='brv', F='fall'); go = []
 for q in L:
     n = f"1-{q['st']}"; m = A[n]; left = (14 if q['st'] == 4 else 7) * 32; o = q['obj']
     for k in ('size', 'road', 'end', 'pick', 'prop'): m[k] = q[k]
-    for k in ('rock', 'hop', 'stone', 'road2'):
+    for k in ('rock', 'hop', 'stone', 'road2', 'area', 'tile'):
         if q.get(k): m[k] = q[k]
         else: m.pop(k, None)
     m['spring'] = 1; m.pop('deco', None)  # 소품도 나무처럼 글자에 들어 있다

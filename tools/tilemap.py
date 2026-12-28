@@ -55,19 +55,23 @@ def build(m, seed=5):
     M = m.get('left', globals()['M'])  # 왼쪽 여백 (칸). 1-4는 연출에서 넓게 보여 주려고 더 넓다
     im = Image.new('RGBA', ((W + M + globals()['M']) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
     R, Q = nodes(m.get('pre', []) + m['road'][1:]) if m.get('pre') else roads(m), nodes(m['water']) if m.get('water') else set()
+    AR = {k: {tuple(q) for q in v} for k, v in m.get('area', {}).items()}; RD, Q, CL = R | AR.get('d', set()), Q | AR.get('w', set()), AR.get('c', set())  # 맵 만들기에서 칠한 흙·물·높은 땅
+    TL = {(x, y): n for x, y, n in m.get('tile', [])}  # 한 칸씩 골라 깐 타일
     mk = lambda N, x, y: sum(1 << k for k, (a, b) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))) if (x + a, y + b) in N)
     for y in range(-V, H + V):
         for x in range(-M, W + globals()['M']):
-            d, w = mk(R, x, y), mk(Q, x, y); at = (x * T + ox, y * T + oy)
+            d, w, c = mk(RD, x, y), mk(Q, x, y), mk(CL, x, y); at = (x * T + ox, y * T + oy)
             im.paste(S[f'grass{r.choice((0, 1, 2, 3))}'], at)
+            if (x, y) in TL: im.paste(S[TL[x, y]], at); continue
+            if 0 < c < 15: im.paste(S[f'cliff{15 - c:02d}'], at)
             if w: im.paste(S[f'water{w:02d}'], at)
             if d:
                 t = S[f'dirt{d:02d}' + r.choice(('', 'b', 'c'))]
-                if w:
+                if w or 0 < c < 15:
                     f = tiles.corner_field(d)[3:-3, 3:-3] > .5
                     im.paste(t, at, Image.fromarray((f * 255).astype('uint8')))
                 else: im.paste(t, at)
-            elif not w and r.random() < (.09 if sp else .16): im.alpha_composite(S[r.choice(('white', 'yellow', 'petal'))], at)
+            elif not w and not 0 < c < 15 and r.random() < (.09 if sp else .16): im.alpha_composite(S[r.choice(('white', 'yellow', 'petal'))], at)
     for bx, by, br, bn in m.get('bloom', []):  # 꽃이 모여 핀 자리 [가운데 x, y, 넓이, 송이]. 길 위는 피한다
         for _ in range(bn):
             x, y = int(r.gauss(bx, br * .5)), int(r.gauss(by, br * .32))
@@ -126,6 +130,10 @@ def build(m, seed=5):
             for n in dc.sample(('tall', 'tall', 'flower', 'bush0', 'rock0'), dc.choice((1, 2, 2, 3))):
                 a, b = x + dc.randint(-26, 26), y + dc.randint(-13, 13)
                 if ok(a, b, 28, 22) and not near(a, b, R, 28): O.append((n, a, b, 24))
+    if m.get('obj'):
+        for n, x, y in m['obj']:  # 다리는 바닥이다: 나무보다 먼저
+            if n in ('brh', 'brv'): im.alpha_composite(S[n], (max(0, x - S[n].width // 2 + ox), max(0, y - S[n].height + 6 + oy)))
+        m['obj'] = [q for q in m['obj'] if q[0] not in ('brh', 'brv')]
     if m.get('obj'): return im, S, sorted([o for o in O if o[0] in ('js', 'sd', 'dt') or [o[0], o[1], o[2]] in m.get('deco', [])] + [(n, x, y, S[n].width) for n, x, y in m['obj']], key=lambda o: o[2]), ox, oy  # 손으로 만든 맵: 적힌 나무 그대로
     for _ in range(9000 + (M - 7) * 500):
         x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
@@ -163,7 +171,7 @@ if __name__ == '__main__':
     for n, o in HAND.items(): A[n]['obj'] = o
     for n in sys.argv[1:] or A:
         q = draw(n, A[n]); print(n, '자리', len(A[n]['seats']))
-        if n != 'yard': OBJ[n] = [[k, x, y] for k, x, y, _ in q if k not in ('js', 'sd', 'dt')]
+        if n != 'yard': OBJ[n] = [q for q in HAND.get(n, []) if q[0] in ('brh', 'brv')] + [[k, x, y] for k, x, y, _ in q if k not in ('js', 'sd', 'dt')]
     json.dump(OBJ, open(OF, 'w'), separators=(',', ':'))
     F = lambda v: json.dumps(v, ensure_ascii=False)
     open('maps_wide.json', 'w').write('{\n' + ',\n'.join(f' "{n}": {{' + ',\n  '.join(f'"{k}": {F(v)}' for k, v in m.items() if k not in ('clear', 'obj')) + '}' for n, m in A.items()) + '\n}\n')
