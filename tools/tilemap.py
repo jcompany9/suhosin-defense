@@ -105,7 +105,7 @@ def build(m, seed=5):
             for n in dc.sample(('tall', 'tall', 'flower', 'bush0', 'rock0'), dc.choice((1, 2, 2, 3))):
                 a, b = x + dc.randint(-26, 26), y + dc.randint(-13, 13)
                 if ok(a, b, 28, 22) and not near(a, b, R, 36): O.append((n, a, b, 24))
-    if m.get('obj'): return im, S, sorted([o for o in O if o[0] in ('js', 'sd', 'dt')] + [(n, x, y, S[n].width) for n, x, y in m['obj']], key=lambda o: o[2]), ox, oy  # 손으로 만든 맵: 적힌 나무 그대로
+    if m.get('obj'): return im, S, sorted([o for o in O if o[0] in ('js', 'sd', 'dt') or [o[0], o[1], o[2]] in m.get('deco', [])] + [(n, x, y, S[n].width) for n, x, y in m['obj']], key=lambda o: o[2]), ox, oy  # 손으로 만든 맵: 적힌 나무 그대로
     for _ in range(9000 + (M - 7) * 500):
         x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
         n = r.choice(('pink',) * 5 + ('wood',))
