@@ -7,7 +7,7 @@ N = dict(p='pink', d='deep', w='wood', b='bush0', c='bush1', r='rock0', B='bigtr
 for q in L:
     n = f"1-{q['st']}"; m = A[n]; left = (14 if q['st'] == 4 else 7) * 32; o = q['obj']
     for k in ('size', 'road', 'end', 'pick', 'prop'): m[k] = q[k]
-    for k in ('rock', 'hop', 'stone', 'road2', 'area', 'tile', 'foe'):
+    for k in ('rock', 'hop', 'stone', 'road2', 'area', 'tile', 'foe', 'plot'):
         if q.get(k): m[k] = q[k]
         else: m.pop(k, None)
     m['spring'] = 1; m.pop('deco', None)  # 소품도 나무처럼 글자에 들어 있다

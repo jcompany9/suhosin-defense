@@ -43,7 +43,7 @@ def cells(m):
             if d == 2 and r.random() < .22: bush.append((x, y)); continue
             out.append([x, y + 4])
     pick = [[q[0] * T, q[1] * T + 4] + q[2:] for q in m.get('pick', [])]
-    pr = [(a * T, b * T) for _, a, b in m.get('prop', [])]
+    pr = [(a * T, b * T) for a, b in [q[1:3] for q in m.get('prop', [])] + m.get('plot', [])]  # 장승 터도 비워 둔다
     mo = [q for q in pick if len(q) > 2 and q[2] == 'high']  # 낮은 언덕
     bush = [b for b in bush if all(abs(b[0] - a) + abs(b[1] - c) > 40 for a, c in pr) and all(abs(b[0] - a) > 56 or not c - 40 < b[1] < c + 56 for a, c, _ in mo) and all(abs(b[0] - q[0]) + abs(b[1] - q[1]) > 20 for q in pick)]
     hi = [[a, b, 'high'] for a, b in m.get('rock', [])]
