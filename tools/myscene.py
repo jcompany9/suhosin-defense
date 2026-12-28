@@ -3,7 +3,7 @@
 import json, sys
 t = open(sys.argv[1], encoding='utf8').read(); t = t[t.index('SGDSCENE1') + 9:].strip(); N, _ = json.JSONDecoder().raw_decode(t)
 A = json.load(open('scenes.json'))
-OK = {'put', 'move', 'face', 'act', 'out', 'mark', 'cam', 'dark', 'shake', 'flash', 'snd', 'wait', 'talk', 'tut'}
+OK = {'put', 'move', 'face', 'act', 'out', 'mark', 'cam', 'dark', 'shake', 'flash', 'snd', 'wait', 'talk', 'tut', 'title'}
 for k, L in N.items():
     st, tr = k.split('|'); assert 1 <= int(st) <= 21 and all(s['a'] in OK for s in L), k
     if L: A[k] = L

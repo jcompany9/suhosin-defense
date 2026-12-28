@@ -65,6 +65,11 @@ def build(m, seed=5):
                     im.paste(t, at, Image.fromarray((f * 255).astype('uint8')))
                 else: im.paste(t, at)
             elif not w and r.random() < .16: im.alpha_composite(S[r.choice(('white', 'yellow', 'petal'))], at)
+    for bx, by, br, bn in m.get('bloom', []):  # 꽃이 모여 핀 자리 [가운데 x, y, 넓이, 송이]. 길 위는 피한다
+        for _ in range(bn):
+            x, y = int(r.gauss(bx, br * .5)), int(r.gauss(by, br * .32))
+            if any(abs(a * T - x) < 34 and abs(b * T - y) < 30 for a, b in R): continue
+            im.alpha_composite(S[r.choice(('white', 'yellow', 'petal', 'petal'))], (max(0, min(im.width - T, x - 16 + ox)), max(0, min(im.height - T, y - 16 + oy))))
     # 길·물·자리·수호물에 겹치지 않게 물건을 놓는다
     def near(x, y, N, d): return any(abs(a * T - x) < d and abs(b * T - y) < d for a, b in N)
     ex, ey = m.get('stone') or m['end']; O = []
