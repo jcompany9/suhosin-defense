@@ -4,7 +4,7 @@ road 는 칸 [가로, 세로] 를 이은 줄, rock 은 바위 자리 [x, 발 y],
 pick 은 자리로 쓸 칸 [가로, 세로]. 길 바로 옆 칸을 모두 적는다 (촘촘한 자리, 2026-12-27).
 seats 는 이 도구가 pick 으로 채운다 [x, 발 y, 'high'면 바위]. 발은 칸 한가운데. (손으로 고치지 말 것)
 쓰는 법: python3 tools/tilemap.py [1-3 ...]"""
-import json, os, random, sys
+import json, math, os, random, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
 import tiles, props
@@ -48,7 +48,7 @@ def cells(m):
 
 
 def build(m, seed=5):
-    global S; S = S or {**tiles.main(), **props.all_props()}; r = random.Random(seed); W, H = m['size']; st = m.get('statue')
+    global S; S = S or {**tiles.main(), **props.all_props()}; r = random.Random(seed); dr = random.Random(seed + 1); W, H = m['size']; st = m.get('statue')
     M = m.get('left', globals()['M'])  # 왼쪽 여백 (칸). 1-4는 연출에서 넓게 보여 주려고 더 넓다
     im = Image.new('RGBA', ((W + M + globals()['M']) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
     R, Q = nodes(m.get('pre', []) + m['road'][1:] if m.get('pre') else m['road']), nodes(m['water']) if m.get('water') else set()
@@ -91,7 +91,9 @@ def build(m, seed=5):
     for x, y in m.get('bush', []): O.append((r.choice(('bush0', 'bush1', 'rock0', 'rock0')), x, y + 8, 30))
     for _ in range(9000 + (M - 7) * 500):
         x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
-        n = r.choice((('deep' if m.get('deep') else 'pink'),) * 5 + ('wood',))
+        n = r.choice(('pink',) * 5 + ('wood',))
+        # 진분홍 섞기: deep = 진분홍 비율(0~1). 무리 지어 섞이게 자리마다 부드럽게 오르내리는 값을 더한다
+        if n == 'pink' and dr.random() < m.get('deep', 0) + .32 * math.sin(x / 74 + seed) * math.cos(y / 61 + x / 190) * (m.get('deep', 0) > 0): n = 'deep'
         w, h = S[n].size
         if ok(x, y, int(w * .8), int(h * .92)): O.append((n, x, y, w))
     return im, S, sorted(O, key=lambda o: o[2]), ox, oy
