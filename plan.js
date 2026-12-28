@@ -42,7 +42,7 @@ export const RTS={},WID={},HGT={},META={};
 export function addMap(pi,routes,seats,w,h,meta){RTS[pi]=routes;PATHS[pi]=routes[0];SEAT[pi]=seats;WID[pi]=w;HGT[pi]=h;META[pi]=meta;delete C[pi]}
 export function plan(pi){if(C[pi])return C[pi];const W=WID[pi]||300,H=HGT[pi],M=META[pi]||{},R=(RTS[pi]||[PATHS[pi]]).map((p,i)=>{const r=route(p,pi,W,H);r.SPD=(M.L0?r.LEN/M.L0[i]:1)*(M.spd||1)/* 맵마다 걷는 빠르기 */;if(M.on!=null)r.on=M.on;return r}),m=R[0];
  const pathD=(x,z)=>{let mm=1e9;for(const r of R)for(const[a,b,,l]of r.SG){const t=Math.max(0,Math.min(1,((x-a[0])*(b[0]-a[0])+(z-a[1])*(b[1]-a[1]))/(l*l)));mm=Math.min(mm,Math.hypot(x-a[0]-t*(b[0]-a[0]),z-a[1]-t*(b[1]-a[1])))}return mm};
- return C[pi]={...m,R,W,H,G:M.G,pathD,spots:SEAT[pi].map(([x,z0,k0,rw])=>{const z=SQ(z0,pi);const d=pathD(x,z);return[x,z,d,k0!=null?k0:pi>=7&&pi<10?(d<34?'near':d>=60?'high':''):'',!!rw]})}}
+ return C[pi]={...m,R,W,H,G:M.G,ST:M.ST||null/* 수호물 자리 [x,y]. 없으면 길 끝 */,pathD,spots:SEAT[pi].map(([x,z0,k0,rw])=>{const z=SQ(z0,pi);const d=pathD(x,z);return[x,z,d,k0!=null?k0:pi>=7&&pi<10?(d<34?'near':d>=60?'high':''):'',!!rw]})}}
 
 // ───── 타일 맵: 한 화면짜리 타일을 가로·세로 격자로 붙인다 ─────
 // 설계는 타일 하나 300×360칸으로 하고, 실제 너비(TW)는 화면 비율에 맞춰 300~370칸으로 옆으로만 펼친다 (그림은 안 늘어나고 땅만 넓어진다)
@@ -127,4 +127,4 @@ export const WID0=900;
 function rounded(P,r){/* 꺾이는 곳을 둥글게: 모서리마다 짧은 점 여섯 개로 휜다 */const O=[P[0]];for(let i=1;i<P.length-1;i++){const[a,b,c]=[P[i-1],P[i],P[i+1]],u=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l,(q[1]-p[1])/l]},A=u(b,a),B=u(b,c),s=[b[0]+A[0]*r,b[1]+A[1]*r],e=[b[0]+B[0]*r,b[1]+B[1]*r];for(let k=0;k<=6;k++){const t=k/6,m=1-t;O.push([m*m*s[0]+2*m*t*b[0]+t*t*e[0],m*m*s[1]+2*m*t*b[1]+t*t*e[1]])}}O.push(P[P.length-1]);return O}
 export const wideHop=st=>((MWIDE['1-'+st]||{}).hop||[]).map(h=>h.map(v=>v*32))/* 뛰는 적이 길을 가로질러 넘는 곳: [뜨는 곳 x,y, 내리는 곳 x,y] */;
 export function wideMap(st){/* 1-st 판 (안쪽 번호 1~21. 화면에는 3을 건너뛰어 1-1~1-20) */const n=Math.max(1,Math.min(21,st)),id=WID0+n;if(!C[id]){const q=MWIDE['1-'+n],W=q.size[0]*32,H=q.size[1]*32,P=q.road.map(([x,y])=>[x*32,y*32]);P[P.length-1]=q.end;
-  addMap(id,[rounded(P,16)],q.seats.map(([x,z,k])=>[x,z,k||'',0]),W,H,{on:180,L0:q.L0?[q.L0+256]:null,spd:q.spd,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:W,TH:H}});}return id}
+  addMap(id,[rounded(P,16)],q.seats.map(([x,z,k])=>[x,z,k||'',0]),W,H,{on:180,L0:q.L0?[q.L0+256]:null,spd:q.spd,ST:q.stone||null,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:W,TH:H}});}return id}

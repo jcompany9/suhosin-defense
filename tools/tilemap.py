@@ -23,7 +23,7 @@ def nodes(P):
 
 def cells(m):
     """바둑판 자리: 칸 가운데가 32의 배수라 길 칸과 딱 맞물린다. 발은 칸 가운데(4 아래). 돌려주는 것: 고른 자리, 덤불, 나무가 피할 풀밭 전체"""
-    W, H = m['size']; R = nodes(m['road']); ex, ey = m['end']; out = []; bush = []; r = random.Random(3)
+    W, H = m['size']; R = nodes(m['road']); ex, ey = m.get('stone') or m['end']; out = []; bush = []; r = random.Random(3)
     if not m.get('grid', 1): return [], [], []
     for j in range(1, H):
         for i in range(1, W):
@@ -67,7 +67,7 @@ def build(m, seed=5):
             elif not w and r.random() < .16: im.alpha_composite(S[r.choice(('white', 'yellow', 'petal'))], at)
     # 길·물·자리·수호물에 겹치지 않게 물건을 놓는다
     def near(x, y, N, d): return any(abs(a * T - x) < d and abs(b * T - y) < d for a, b in N)
-    ex, ey = m['end']; O = []
+    ex, ey = m.get('stone') or m['end']; O = []
     PR = nodes(m['pre']) if m.get('pre') else set()
     def ok(x, y, w, h):
         for j in range(0, h, 12):
@@ -109,7 +109,7 @@ def draw(name, m):
     im.convert('RGB').quantize(256, dither=0).save(f"hub/wide_{name.replace('-', '_')}.png")
     im = im.crop((ox - 2 * T, oy, ox + (W + 2) * T, oy + H * T))
     if m.get('statue'):
-        g = Image.open('hub/sg_statue.png').convert('RGBA'); ex, ey = m['end']; im.alpha_composite(g, (ex - 47 + 2 * T, max(0, ey + 24 - 91)))
+        g = Image.open('hub/sg_statue.png').convert('RGBA'); ex, ey = m.get('stone') or m['end']; im.alpha_composite(g, (ex - 47 + 2 * T, max(0, ey + 24 - 91)))
     d = ImageDraw.Draw(im)
     for a, b, *k in m['seats']: d.ellipse((a - 14 + 2 * T, b - 9, a + 14 + 2 * T, b + 9), outline=(255, 230, 90))  # 미리보기에만: 앉을 수 있는 칸
     im.save(f'/tmp/wm_{name}.png')

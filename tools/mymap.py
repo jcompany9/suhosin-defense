@@ -7,7 +7,7 @@ N = dict(p='pink', d='deep', w='wood', b='bush0', c='bush1', r='rock0'); go = []
 for q in L:
     n = f"1-{q['st']}"; m = A[n]; left = (14 if q['st'] == 4 else 7) * 32; o = q['obj']
     for k in ('size', 'road', 'end', 'pick', 'prop'): m[k] = q[k]
-    for k in ('rock', 'hop'):
+    for k in ('rock', 'hop', 'stone'):
         if q.get(k): m[k] = q[k]
         else: m.pop(k, None)
     m['hand'] = 1  # seats_wide.py 가 자리를 다시 고르지 않게
