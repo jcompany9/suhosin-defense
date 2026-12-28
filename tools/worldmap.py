@@ -37,7 +37,7 @@ def main(seed=11):
             if d <= l: return a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l
             d -= l
         return P[-1]
-    ST = [on(86 + (tot - 100) * i / 19) for i in range(20)]; ST = [(round(x), round(y)) for x, y in ST]
+    ST = [[round(v) for v in on(d)] + [round(d)] for d in (86 + (tot - 100) * i / 19 for i in range(20))]  # [x, y, 길 처음부터 걸은 거리]
     O = []; near = lambda x, y, N, d: any(abs(a * T - x) < d and abs(b * T - y) < d for a, b in N)
     edge = {(x, y) for x, y in HIGH if (x, y + 1) not in HIGH or (x + 1, y) not in HIGH or (x - 1, y) not in HIGH}
     foot = {(x, y) for x, y in HIGH if (x, y + 1) not in HIGH}
@@ -70,7 +70,25 @@ def main(seed=11):
         if n in SH:
             q = Image.new('RGBA', (t.width + 8, 14)); ImageDraw.Draw(q).ellipse((4 + t.width * .12, 1, 4 + t.width * .88, 13), fill=(18, 34, 24, 120)); lay(im, q, x - q.width // 2 + ox, y - 4 + oy)
         lay(im, t, x - t.width // 2 + ox, y - t.height + 6 + oy)
-    im.convert('RGB').save('hub/world1.webp', lossless=True, quality=100, method=6); json.dump(ST, open('hub/world1.json', 'w')); print(im.size, os.path.getsize('hub/world1.webp'), ST)
+    im.convert('RGB').save('hub/world1.webp', lossless=True, quality=100, method=6); json.dump({'st': ST, 'road': P}, open('hub/world1.json', 'w')); plates(); print(im.size, os.path.getsize('hub/world1.webp'), ST)
+
+
+def plates():
+    """판 발판: 가로로 긴 돌 발판, 두 발이 딱 올라간다. 칸 64x32, 가운데 (32,14). 줄 = 보통·보스, 칸 = 깬 판·지금 판·잠긴 판 → hub/plate.png"""
+    K = 8; sh = Image.new('RGBA', (192, 64))
+    PAL = [((255, 226, 150), (232, 184, 92), (176, 116, 48), (250, 240, 200)), ((255, 176, 120), (222, 84, 52), (150, 40, 30), (255, 226, 180)), ((150, 146, 138), (108, 104, 100), (72, 68, 68), (176, 172, 164))]
+    def el(w, h, cy):
+        m = Image.new('L', (64 * K, 32 * K)); ImageDraw.Draw(m).ellipse(((32 - w) * K, (cy - h) * K, (32 + w) * K - 1, (cy + h) * K - 1), fill=255); return m.resize((64, 32), Image.BOX).point(lambda v: 255 if v > 127 else 0)
+    for j, (w, h) in enumerate(((23, 8.5), (29, 11))):
+        for i, (lt, md, dk, hi) in enumerate(PAL):
+            c = Image.new('RGBA', (64, 32)); f = lambda col, m: c.paste(col + (255,), (0, 0), m)
+            sd = Image.new('RGBA', (64, 32), (18, 34, 24, 110)); c.paste(sd, (0, 0), el(w + 2, h + 1, 19))
+            for k in range(5): f((34, 20, 14), el(w + 1, h + 1, 14 + k))
+            for k in range(4): f(dk, el(w, h, 14 + k))
+            f(lt, el(w, h, 14)); f(md, el(w - 2, h - 1.5, 14.6)); f(dk, el(w - 5, h - 3, 14)); f(tuple(int(a * .55 + b * .45) for a, b in zip(md, dk)), el(w - 6, h - 3.8, 14.4))
+            for x, y in ((-w + 6, -4), (-w + 9, -6), (w - 8, 5)): c.putpixel((int(32 + x), 14 + y), hi + (255,))
+            sh.alpha_composite(c, (i * 64, j * 32))
+    sh.save('hub/plate.png')
 
 
 def lay(im, t, x, y):
