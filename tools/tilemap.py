@@ -7,10 +7,10 @@ seats 는 이 도구가 pick 으로 채운다 [x, 발 y, 'high'면 바위]. 발�
 import json, math, os, random, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
-import tiles, props
+import tiles, props, spring
 from tiles import T
 M, V = 7, 4
-S = None
+S = None; OLD = SPR = None
 
 
 def nodes(P):
@@ -48,7 +48,7 @@ def cells(m):
 
 
 def build(m, seed=5):
-    global S; S = S or {**tiles.main(), **props.all_props()}; r = random.Random(seed); dr = random.Random(seed + 1); W, H = m['size']; st = m.get('statue')
+    global S, OLD, SPR; OLD = OLD or {**tiles.main(), **props.all_props()}; SPR = SPR or {**OLD, **spring.load()}; sp = m.get('spring'); S = SPR if sp else OLD; r = random.Random(seed); dr = random.Random(seed + 1); W, H = m['size']; st = m.get('statue')
     M = m.get('left', globals()['M'])  # 왼쪽 여백 (칸). 1-4는 연출에서 넓게 보여 주려고 더 넓다
     im = Image.new('RGBA', ((W + M + globals()['M']) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
     R, Q = nodes(m.get('pre', []) + m['road'][1:] if m.get('pre') else m['road']), nodes(m['water']) if m.get('water') else set()
@@ -64,7 +64,7 @@ def build(m, seed=5):
                     f = tiles.corner_field(d)[3:-3, 3:-3] > .5
                     im.paste(t, at, Image.fromarray((f * 255).astype('uint8')))
                 else: im.paste(t, at)
-            elif not w and r.random() < .16: im.alpha_composite(S[r.choice(('white', 'yellow', 'petal'))], at)
+            elif not w and r.random() < (.09 if sp else .16): im.alpha_composite(S[r.choice(('white', 'yellow', 'petal'))], at)
     for bx, by, br, bn in m.get('bloom', []):  # 꽃이 모여 핀 자리 [가운데 x, y, 넓이, 송이]. 길 위는 피한다
         for _ in range(bn):
             x, y = int(r.gauss(bx, br * .5)), int(r.gauss(by, br * .32))
@@ -94,6 +94,17 @@ def build(m, seed=5):
             if not near(x, y, R, 22): im.putpixel((x + ox, y + oy), tiles.PK[r.choice((3, 4))] + (255,)); im.putpixel((x + ox + 1, y + oy), tiles.PK[2] + (255,))
     for k, i, j in m.get('prop', []): O.append((k, i * T, j * T + 6, 34))  # 장승·솟대·돌탑
     for x, y in m.get('bush', []): O.append((r.choice(('bush0', 'bush1', 'rock0', 'rock0')), x, y + 8, 30))
+    for n, x, y in m.get('deco', []): O.append((n, x, y, S[n].width))  # 손으로 놓은 소품 [이름, x, 발 y]
+    if sp:  # 풀, 들꽃, 덤불, 이끼 돌: 길에서 떨어진 곳에 무리 지어
+        dc = random.Random(seed + 7); cs = []
+        for _ in range(400):
+            if len(cs) >= W * H // 24: break
+            x, y = dc.randrange(10, W * T - 10), dc.randrange(30, H * T)
+            if not near(x, y, R, 46) and ok(x, y, 30, 24) and all(abs(a - x) + abs(b - y) > 90 for a, b in cs): cs.append((x, y))
+        for x, y in cs:
+            for n in dc.sample(('tall', 'tall', 'flower', 'bush0', 'rock0'), dc.choice((1, 2, 2, 3))):
+                a, b = x + dc.randint(-26, 26), y + dc.randint(-13, 13)
+                if ok(a, b, 28, 22) and not near(a, b, R, 36): O.append((n, a, b, 24))
     if m.get('obj'): return im, S, sorted([o for o in O if o[0] in ('js', 'sd', 'dt')] + [(n, x, y, S[n].width) for n, x, y in m['obj']], key=lambda o: o[2]), ox, oy  # 손으로 만든 맵: 적힌 나무 그대로
     for _ in range(9000 + (M - 7) * 500):
         x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
@@ -109,9 +120,11 @@ def draw(name, m):
     im, S, O, ox, oy = build(m); W, H = m['size']
     for n, x, y, w in O:
         t = S[n]; q = Image.new('RGBA', im.size)
-        if n in props.SHADOW: ImageDraw.Draw(q).ellipse((x - t.width * .38 + ox, y - 3 + oy, x + t.width * .38 + ox, y + 9 + oy), fill=(18, 34, 24, 120)); im = Image.alpha_composite(im, q); q = Image.new('RGBA', im.size)
+        if n in props.SHADOW or n in ('bush0', 'bush1', 'rock0', 'lantern', 'stump', 'logh', 'logv', 'bigtree') and SPR and S is SPR: ImageDraw.Draw(q).ellipse((x - t.width * .38 + ox, y - 3 + oy, x + t.width * .38 + ox, y + 9 + oy), fill=(18, 34, 24, 120)); im = Image.alpha_composite(im, q); q = Image.new('RGBA', im.size)
         q.paste(t, (x - t.width // 2 + ox, y - t.height + 6 + oy)); im = Image.alpha_composite(im, q)
-    im.convert('RGB').quantize(256, dither=0).save(f"hub/wide_{name.replace('-', '_')}.png")
+    sv = im.convert('RGB'); f = f"hub/wide_{name.replace('-', '_')}"
+    if m.get('spring'): sv.save(f + '.webp', lossless=True, quality=100, method=6)  # 봄 타일은 색이 많아서 줄이면 회색이 붉어진다. 색 그대로 작게
+    else: sv.quantize(256, dither=0).save(f + '.png')
     im = im.crop((ox - 2 * T, oy, ox + (W + 2) * T, oy + H * T))
     if m.get('statue'):
         g = Image.open('hub/sg_statue.png').convert('RGBA'); ex, ey = m.get('stone') or m['end']; im.alpha_composite(g, (ex - 47 + 2 * T, max(0, ey + 24 - 91)))
