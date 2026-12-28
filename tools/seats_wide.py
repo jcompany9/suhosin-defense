@@ -14,6 +14,7 @@ FIX = {6: [[2, 10], [1, 6], [5, 4], [8, 10], [9, 8], [13, 8], [18, 9], [16, 7], 
 def main():
     A = json.load(open('maps_wide.json'))
     for st in range(1, 22):
+        if A[f'1-{st}'].get('hand'): print(f'1-{st} 손으로 만든 맵: 그대로 둠'); continue
         m = A[f'1-{st}']; W, H = m['size']; road = m['road']; ex, ey = m['end']; R = nodes(road)
         path = []
         for (a, b), (c, d) in zip(road, road[1:]):

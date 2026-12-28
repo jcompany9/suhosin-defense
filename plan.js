@@ -122,6 +122,7 @@ export function tileMap(pi,spec){if(C[pi])return pi;const gy0=Math.min(...spec.m
 
 /* ───── 가로 맵 (?wide): 한 화면에 다 보이는 판. 길·자리·크기는 maps_wide.json 한 곳에만 적고, 그림(tools/tilemap.py)도 같은 파일을 읽는다 ───── */
 import MWIDE from './maps_wide.json' with {type:'json'};
+if(globalThis.MYMAP)MWIDE['1-'+globalThis.MYMAP.st]={...MWIDE['1-'+globalThis.MYMAP.st],...globalThis.MYMAP.m,hop:globalThis.MYMAP.m.hop||[]}/* 직접 만든 맵으로 해보기 */;
 export const WID0=900;
 function rounded(P,r){/* 꺾이는 곳을 둥글게: 모서리마다 짧은 점 여섯 개로 휜다 */const O=[P[0]];for(let i=1;i<P.length-1;i++){const[a,b,c]=[P[i-1],P[i],P[i+1]],u=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l,(q[1]-p[1])/l]},A=u(b,a),B=u(b,c),s=[b[0]+A[0]*r,b[1]+A[1]*r],e=[b[0]+B[0]*r,b[1]+B[1]*r];for(let k=0;k<=6;k++){const t=k/6,m=1-t;O.push([m*m*s[0]+2*m*t*b[0]+t*t*e[0],m*m*s[1]+2*m*t*b[1]+t*t*e[1]])}}O.push(P[P.length-1]);return O}
 export const wideHop=st=>((MWIDE['1-'+st]||{}).hop||[]).map(h=>h.map(v=>v*32))/* 뛰는 적이 길을 가로질러 넘는 곳: [뜨는 곳 x,y, 내리는 곳 x,y] */;

@@ -89,6 +89,7 @@ def build(m, seed=5):
             if not near(x, y, R, 22): im.putpixel((x + ox, y + oy), tiles.PK[r.choice((3, 4))] + (255,)); im.putpixel((x + ox + 1, y + oy), tiles.PK[2] + (255,))
     for k, i, j in m.get('prop', []): O.append((k, i * T, j * T + 6, 34))  # 장승·솟대·돌탑
     for x, y in m.get('bush', []): O.append((r.choice(('bush0', 'bush1', 'rock0', 'rock0')), x, y + 8, 30))
+    if m.get('obj'): return im, S, sorted([o for o in O if o[0] in ('js', 'sd', 'dt')] + [(n, x, y, S[n].width) for n, x, y in m['obj']], key=lambda o: o[2]), ox, oy  # 손으로 만든 맵: 적힌 나무 그대로
     for _ in range(9000 + (M - 7) * 500):
         x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
         n = r.choice(('pink',) * 5 + ('wood',))
@@ -112,11 +113,18 @@ def draw(name, m):
     d = ImageDraw.Draw(im)
     for a, b, *k in m['seats']: d.ellipse((a - 14 + 2 * T, b - 9, a + 14 + 2 * T, b + 9), outline=(255, 230, 90))  # 미리보기에만: 앉을 수 있는 칸
     im.save(f'/tmp/wm_{name}.png')
+    return O
 
 
 if __name__ == '__main__':
     A = json.load(open('maps_wide.json'))
     for n, m in A.items(): m['seats'], m['bush'], m['clear'] = cells(m) if n != 'yard' else ([], [], [])
-    for n in sys.argv[1:] or A: draw(n, A[n]); print(n, '자리', len(A[n]['seats']))
+    HF = 'art/map_hand.json'; HAND = json.load(open(HF)) if os.path.exists(HF) else {}  # 맵 만들기 화면에서 놓은 나무
+    OF = 'art/map_objs.json'; OBJ = json.load(open(OF)) if os.path.exists(OF) else {}  # 맵 만들기 화면이 처음에 보여 줄 나무
+    for n, o in HAND.items(): A[n]['obj'] = o
+    for n in sys.argv[1:] or A:
+        q = draw(n, A[n]); print(n, '자리', len(A[n]['seats']))
+        if n != 'yard': OBJ[n] = [[k, x, y] for k, x, y, _ in q if k not in ('js', 'sd', 'dt')]
+    json.dump(OBJ, open(OF, 'w'), separators=(',', ':'))
     F = lambda v: json.dumps(v, ensure_ascii=False)
-    open('maps_wide.json', 'w').write('{\n' + ',\n'.join(f' "{n}": {{' + ',\n  '.join(f'"{k}": {F(v)}' for k, v in m.items() if k != 'clear') + '}' for n, m in A.items()) + '\n}\n')
+    open('maps_wide.json', 'w').write('{\n' + ',\n'.join(f' "{n}": {{' + ',\n  '.join(f'"{k}": {F(v)}' for k, v in m.items() if k not in ('clear', 'obj')) + '}' for n, m in A.items()) + '\n}\n')
