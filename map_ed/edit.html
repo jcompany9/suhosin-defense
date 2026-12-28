@@ -36,7 +36,7 @@ dialog .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 __ICONS__
 /* ═════ 맵 만들기 ═════ 칸은 32점. 길·자리는 칸 가운데(32의 배수)에 놓인다. 나무는 점 단위 */
 const AT=__ATLASJ__,MAPS=__MAPS__,OBJS=__OBJS__,T=32,MR=7,V=4,$=i=>document.getElementById(i);
-$('top').innerHTML='<select id="st" aria-label="판"></select>'+ib('un','undo','되돌리기')+ib('re','redo','다시 하기')+ib('rs','reset','처음 맵으로')+'<i></i><span id="sz" data-tip="맵 크기 (클수록 캐릭터가 작게 보임)">'+ib('sm','minus','맵 작게')+'<output></output>'+ib('sb','plus','맵 크게')+'</span><span class="sp"></span>'+ib('ed','film','장면 만들기')+ib('hm','home','게임으로')+'<button id="cp">복사</button>'+ib('go','play','해보기');
+$('top').innerHTML='<select id="st" aria-label="판"></select>'+ib('un','undo','되돌리기')+ib('re','redo','다시 하기')+ib('rs','reset','처음 맵으로')+'<i></i><span id="sz" data-tip="맵 크기 (클수록 캐릭터가 작게 보임)">'+ib('sm','minus','맵 작게')+'<output></output>'+ib('sb','plus','맵 크게')+'</span><span class="sp"></span>'+'<button id="hm">마당</button><button id="ed">장면 만들기</button><i></i><button id="cp">복사</button>'+ib('go','play','해보기');
 $('zm').innerHTML=ib('zo','minus','작게 보기')+ib('zf','fit','전체 보기')+ib('zi','plus','크게 보기');tips();
 const STS=[1,2,4,5,...Array.from({length:16},(_,i)=>i+6)],no=s=>'1-'+(s>=4?s-1:s)/* 화면 번호: 안쪽 3은 없다 */;
 const LOCK={1:1,4:1,6:1}/* 장면이 왼쪽 입구에 맞춰진 판: 입구는 못 옮긴다 */,CAP=s=>s<=5?3:s<=9?4:s<=14?5:6;
