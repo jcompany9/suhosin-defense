@@ -5,7 +5,7 @@ let L;const WD=!!globalThis.WIDE/* 가로 시험판 */;let WHP=1;const setWHP=v=
 let BIGU=3/* 가로판(HR)이면 0 */;let HR=0;const setHR=v=>{HR=v;BIGU=v?0:3/* 가로판: 큰 스킬은 처음부터 (레벨이 아주 천천히 오르니까) */};const HRL=30/* 최고 레벨 */,TER={high:{n:'언덕',rng:1.4},js:{n:'장승',atk:1.8},sd:{n:'솟대',spd:1.7},dt:{n:'돌탑',cd:2}}/* 사거리, 공격력, 공격 빠르기, 스킬이 차는 빠르기 */,
  terOf=u=>HR&&u.on&&(twNear(u)||TER[slotKind(u)])||{},LVC=[20,30,40,55,70,90,110,135,160]/* 혼불로 한 단계 올리는 값 (레벨 1→2부터) */,SMC=[0,50,80,120,170,230]/* 몇 번째 지신을 부르는 값 */,lvCost=t=>0/* 혼불로는 못 올린다 */,
  CAPW=st=>st<=5?3:st<=9?4:st<=14?5:6/* 판마다 부를 수 있는 지신 수 (맵이 클수록 많이) */,mlv=t=>HR?(S.lv[t]>=9?2:S.lv[t]>=6?1:0):0/* 레벨 7, 10에 스킬이 눈에 띄게 커진다 */,
- HRN=l=>180+35*l/* 다음 레벨까지 필요한 경험치. 레벨은 다음 판에도 남고, 정말 천천히 오른다: 1장 스무 판을 다 깨면 레벨 8쯤 (2026-12-28 사용자) */,HRX=100/* 판 하나에서 나오는 경험치. 깬 판을 다시 하면 넷 중 하나 */,lvAt=n=>{/* 판 n개를 깼을 때의 레벨과 남은 경험치 */let x=n*HRX,l=0;while(l<HRL-1&&x>=HRN(l))x-=HRN(l++);return[l,x]},HRG=st=>Math.round(190+st*26)/* 판 하나에서 나오는 혼불 */;
+ HRN=l=>180+35*l/* 다음 레벨까지 필요한 경험치. 레벨은 다음 판에도 남고, 정말 천천히 오른다: 1장 스무 판을 다 깨면 레벨 8쯤 (2026-12-28 사용자) */,HRX=100/* 판 하나에서 나오는 경험치. 깬 판을 다시 하면 넷 중 하나 */,lvAt=n=>{/* 판 n개를 깼을 때의 레벨과 남은 경험치 */let x=n*HRX,l=0;while(l<HRL-1&&x>=HRN(l))x-=HRN(l++);return[l,x]},HRG=st=>Math.round(100+st*12)/* 판 하나에서 나오는 혼불. 잡을 때마다가 아니라 세 마리에 한 번쯤 떨어진다 (2026-12-28 사용자: 많이 주지 말 것) */;
 /* 가로판 1장 웨이브 (안쪽 판 번호. 3은 없다). 규칙: 새 적은 한 판에 하나, 한 판에 많아야 세 종류(보스 빼고), 첫 웨이브는 아는 적 → 새 적 하나만 → 섞기 → 마지막에 몰아치기.
    f 도깨비불, z 짚단, p 빨간 불(빠름), D 북, S 외눈박이, H 외다리, T 항아리, E 달걀귀신, B 빗자루, r 큰 불(1-1만), 보스 W 덩치 · M 대장장이 · K 두억시니 · J 장로, X 입구 덩치 발차기, 점 = 1초 쉼 */
 const HRV={
@@ -32,7 +32,7 @@ const HRV={
 const HRGAP=c=>c=='.'?1:MS().st==1&&B&&B.h==2?.24:'WMKJX'.includes(c)?1.6:'DSBHE'.includes(c)?.95:c=='T'?.8:'fp'.includes(c)?.42:.6/* 다음 적까지 띄우는 시간: 큰 적일수록 넓게 */;
 let HRT=0;const hrTot=()=>{/* 이 판 적들의 몫 합계: 적 수가 달라도 한 판에 얻는 경험치·혼불은 정해져 있다 */if(HRT)return HRT;let n=0;const st=MS().st;for(let h=0;h<WVN();h++)for(const c of waveOf(S.stage,h))n+=c=='T'?6:c=='X'?3:c=='.'?0:hrW(c);return HRT=Math.max(1,n)},hrW=c=>c=='D'||c=='S'||c=='B'||c=='E'||c=='H'?1.6:'WMKJ'.includes(c)?6:c=='y'?3:1;
 function lvBuy(t){/* 혼불을 내고 바로 한 단계 */const c=lvCost(t);if(!HR||!c||S.gold<c)return 0;S.gold-=c;S.lv[t]++;FX.on('lvup',t);return 1}
-const HRW=()=>{const n=WVN();return n<4||S.lab?1:.6+.55*Math.max(0,B.h)/(n-1)}/* 웨이브마다 적 체력: 지신이 적은 첫머리는 약하게, 다 모인 끝은 세게 (판 안에서 레벨이 안 오르니 차이를 줄임) */,HRS=st=>st<=1?0:st<=4?50:st<=9?130:st<=14?250:420/* 시작할 때 쥐여 주는 혼불: 둘째·셋째 지신을 부를 만큼 */;
+const HRW=()=>{const n=WVN();return n<4||S.lab?1:.6+.55*Math.max(0,B.h)/(n-1)}/* 웨이브마다 적 체력: 지신이 적은 첫머리는 약하게, 다 모인 끝은 세게 (판 안에서 레벨이 안 오르니 차이를 줄임) */,HRS=st=>st<=1?0:st<=4?50:st<=9?100:st<=14?160:220/* 시작할 때 쥐여 주는 혼불: 둘째·셋째 지신을 부를 만큼 */;
 const sumCost=()=>{const n=S.m.pick.length;return n>=shCap()?0:SMC[Math.min(n,SMC.length-1)]};
 // ───── 기획서에 나온 확정값 ─────
 let MAXP=10;const setP=v=>MAXP=v;const MAXS=50,LIFE=30,GR=['일반','희귀','영웅','전설','신화'],ODDS=[64,20,10,5,1],NEED=[3,3,3,2,2],BOSSX=20;
@@ -1184,7 +1184,7 @@ function reward(){const s=S.stage,c=clearOf(s),q=questOf(s),ok=q.ok(run);S.gold+
 
 // ───── 레벨: 경험치가 차면 오른다. 레벨은 영원히 남는다 ─────
 let XPM=10,XPC=25,XPE=1.25;const setX=(m,c,e)=>{XPM=m;XPC=c;XPE=e};const LVMAX=60,need=l=>Math.round(XPC*(l+1)**XPE);
-function hrGain(e){if(e.cutW)return 0/* 첫 장면의 도깨비불은 혼불을 안 준다 */;/* 적 하나를 잡은 몫의 혼불 */const w=(hrW(e.sw||(e.red==2?'y':'z'))*(e.spb?.4:1))/hrTot(),x=w*HRX*(MS().st<(S.m.wmx||1)?.25:1);/* 나와 있는 지신 모두 같은 경험치 (나눠 갖지 않는다) */for(const u of placed()){const t=u.t;S.m.xp[t]+=x;while(S.lv[t]<HRL-1&&S.m.xp[t]>=HRN(S.lv[t])){S.m.xp[t]-=HRN(S.lv[t]);S.lv[t]++;FX.on('lvup',t)}}B.gf=(B.gf||0)+w*HRG(MS().st);const g=Math.floor(B.gf);B.gf-=g;return g}
+function hrGain(e){if(e.cutW)return 0/* 첫 장면의 도깨비불은 혼불을 안 준다 */;/* 적 하나를 잡은 몫의 혼불 */const w=(hrW(e.sw||(e.red==2?'y':'z'))*(e.spb?.4:1))/hrTot(),x=w*HRX*(MS().st<(S.m.wmx||1)?.25:1);/* 나와 있는 지신 모두 같은 경험치 (나눠 갖지 않는다) */for(const u of placed()){const t=u.t;S.m.xp[t]+=x;while(S.lv[t]<HRL-1&&S.m.xp[t]>=HRN(S.lv[t])){S.m.xp[t]-=HRN(S.lv[t]);S.lv[t]++;FX.on('lvup',t)}}/* 혼불: 몫을 모아 두다가 가끔 한꺼번에 떨어뜨린다. 언제 떨어질지는 모르지만 운이 나빠도 다섯 마리 안에는 나온다. 큰 적은 늘 떨어뜨린다 */B.gf=(B.gf||0)+w*HRG(MS().st);const u=HRG(MS().st)/hrTot();B.gn=B.gn||u*(1.6+Math.random()*2.8);if(B.gf<B.gn-1e-6)return 0;B.gn=0;const g=Math.floor(B.gf);B.gf-=g;return g}
 function gainXP(x){if(HR)return;if(B&&B.cutH)return/* 연출로 잡은 적은 경험치 없음 */;const P=placed();if(!P.length)return;if(S.m.map==0&&S.m.mode!='boss'&&MS().st<=5)x*=(WD?TUTXW:TUTX)[MS().st];run.xp=(run.xp||0)+x;const q=x/P.length;for(const u of P){const t=u.t;S.m.xp[t]+=q;while(S.lv[t]<LVMAX-1&&S.m.xp[t]>=need(S.lv[t])){S.m.xp[t]-=need(S.lv[t]);S.lv[t]++;FX.on('lvup',t)}}}
 // ───── 방치: 고른 지신이 한 명씩 선다 ─────
 // 보스전 자리 놓기: 빈자리면 앉히고, 다른 지신이면 자리를 바꾸고, 같은 지신 같은 등급이면 합친다
