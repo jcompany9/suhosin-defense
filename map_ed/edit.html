@@ -90,6 +90,7 @@ function draw(){rq=0;const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,w=
  for(const k in M.seat){const[i,j]=k.split(',').map(Number),c=KC[kindOf(k)];G.globalAlpha=.35;G.fillStyle=c;G.beginPath();G.ellipse(i*T,j*T+4,14,8,0,0,7);G.fill();G.globalAlpha=1;G.strokeStyle='#1a1410';G.lineWidth=3.5;G.stroke();G.strokeStyle=c;G.lineWidth=1.8;G.stroke()}
  const P=M.path;if(P.length){const a=P[0],b=P[1],s1=side(a,b),dv=b?[b[0]-a[0],b[1]-a[1]]:s1?[-s1[0],-s1[1]]:[1,0];G.save();G.translate(a[0]*T,a[1]*T);G.rotate(Math.atan2(dv[1],dv[0]));G.fillStyle='#d8402c';G.strokeStyle='#ffe0a0';G.lineWidth=2;G.beginPath();G.moveTo(-10,-10);G.lineTo(12,0);G.lineTo(-10,10);G.closePath();G.fill();G.stroke();G.restore();if(tool=='road'){const e=P[P.length-1];G.strokeStyle='#ffd070';G.lineWidth=2.5;G.beginPath();G.arc(e[0]*T,e[1]*T,12,0,7);G.stroke()}}
  if(tool=='del1'&&HOV){const h=pickOne(HOV);if(h){G.strokeStyle='#1a1410';G.lineWidth=4;G.strokeRect(...h.box);G.strokeStyle='#ff5a40';G.lineWidth=2;G.strokeRect(...h.box)}}
+ {/* 게임 화면 밖은 어둡게 */const[x,y,a,b]=frame(),q=4000;G.fillStyle='rgba(10,8,6,.66)';G.fillRect(-q,-q,q*3,q+y);G.fillRect(-q,y+b,q*3,q);G.fillRect(-q,y,q+x,b);G.fillRect(x+a,y,q,b);G.strokeStyle='#ffd070';G.lineWidth=2/view.s;G.strokeRect(x,y,a,b)}
  G.strokeStyle='rgba(255,224,160,.35)';G.lineWidth=1;G.strokeRect(0,0,M.W*T,M.H*T)}
 /* ── 하나만 고르기: 손가락 밑에 있는 것 중 맨 앞에 보이는 것 ── */
 let HOV=null;const TOUCH1=matchMedia('(pointer:coarse)').matches;
@@ -99,7 +100,9 @@ function pickOne(p){const[x,y]=p,k0=key(...cell(p));if(k0 in M.seat){const[i,j]=
  if(!b)for(const k in M.seat){const[i,j]=k.split(',').map(Number),r=M.seat[k]=='rock'?46:M.seat[k]?32:15;if(Math.abs(i*T-x)<r&&Math.abs(j*T+4-y)<(M.seat[k]?22:12))b={k:'seat',id:k,y:0,box:[i*T-r,j*T-18,r*2,42]}}return b}
 function delOne(p){const h=pickOne(p);if(!h)return;if(h.k=='seat')delete M.seat[h.id];else(h.k=='obj'?M.obj:M.prop).splice(h.id,1)}
 const paint=()=>{if(!rq)rq=requestAnimationFrame(draw)};
-function fit(){const r=$('map').getBoundingClientRect(),x0=-1.6*T,x1=(M.W+1.6)*T,y0=-20,y1=M.H*T+28,s=Math.min(r.width/(x1-x0),r.height/(y1-y0));view={s,x:(r.width-(x0+x1)*s)/2,y:(r.height-(y0+y1)*s)/2};paint()}
+const SCR=(()=>{/* 게임을 하는 화면 크기: 폰이면 이 폰, PC면 흔한 폰 */const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);return matchMedia('(pointer:coarse)').matches&&a/b>1.7?[a,b]:[844,390]})();
+function frame(){/* 게임에서 보이는 네모 (main_body.js의 size와 같은 셈) */const[w,h]=SCR,s=Math.min((h-28)/(M.H*T),w/(M.W*T+104)),vw=w/s,vh=h/s;return[-(vw-M.W*T)/2,5,vw,vh]}
+function fit(){const r=$('map').getBoundingClientRect(),[x,y,w,h]=frame(),s=Math.min((r.width-12)/w,(r.height-12)/h);view={s,x:(r.width-w*s)/2-x*s,y:(r.height-h*s)/2-y*s};paint()}
 function zoom(k,cx,cy){const r=$('map').getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;const n=Math.max(.35,Math.min(5,view.s*k)),f=n/view.s;view.x=cx-(cx-view.x)*f;view.y=cy-(cy-view.y)*f;view.s=n;paint()}
 /* ── 알려 주기 ── */
 function say(t,bad,ms=2600){const e=$('say');e.textContent=t;e.classList.toggle('bad',!!bad);clearTimeout(sayT);if(bad)sayT=setTimeout(tell,ms)}
