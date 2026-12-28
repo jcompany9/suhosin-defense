@@ -3,13 +3,14 @@
 import json, os, subprocess, sys
 t = open(sys.argv[1], encoding='utf8').read(); t = t[t.index('SGDMAP1') + 7:].strip(); L, _ = json.JSONDecoder().raw_decode(t)
 A = json.load(open('maps_wide.json')); HF = 'art/map_hand.json'; HAND = json.load(open(HF)) if os.path.exists(HF) else {}
-N = dict(p='pink', d='deep', w='wood', b='bush0', c='bush1', r='rock0'); go = []
+N = dict(p='pink', d='deep', w='wood', b='bush0', c='bush1', r='rock0', B='bigtree', L='lantern', S='stump', H='logh', V='logv', f='flower', t='tall', e='petals'); go = []
 for q in L:
     n = f"1-{q['st']}"; m = A[n]; left = (14 if q['st'] == 4 else 7) * 32; o = q['obj']
     for k in ('size', 'road', 'end', 'pick', 'prop'): m[k] = q[k]
-    for k in ('rock', 'hop', 'stone'):
+    for k in ('rock', 'hop', 'stone', 'road2'):
         if q.get(k): m[k] = q[k]
         else: m.pop(k, None)
+    m['spring'] = 1; m.pop('deco', None)  # 소품도 나무처럼 글자에 들어 있다
     m['hand'] = 1  # seats_wide.py 가 자리를 다시 고르지 않게
     HAND[n] = [[N[o[i]], int(o[i + 1:i + 3], 36) - left, int(o[i + 3:i + 5], 36) - 128] for i in range(0, len(o), 5)]; go.append(n)
 json.dump(A, open('maps_wide.json', 'w'), ensure_ascii=False); json.dump(HAND, open(HF, 'w'), separators=(',', ':'))

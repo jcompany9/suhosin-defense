@@ -40,7 +40,7 @@ function route(PT0,pi,W,H){const PT=PT0.map(([x,y])=>[x,SQ(y,pi)]),SG=[];let LEN
 // 여러 갈래 길: RTS[pi] = [갈래1, 갈래2, ...] (모두 동상으로 모인다). 없으면 PATHS[pi] 하나
 export const RTS={},WID={},HGT={},META={};
 export function addMap(pi,routes,seats,w,h,meta){RTS[pi]=routes;PATHS[pi]=routes[0];SEAT[pi]=seats;WID[pi]=w;HGT[pi]=h;META[pi]=meta;delete C[pi]}
-export function plan(pi){if(C[pi])return C[pi];const W=WID[pi]||300,H=HGT[pi],M=META[pi]||{},R=(RTS[pi]||[PATHS[pi]]).map((p,i)=>{const r=route(p,pi,W,H);r.SPD=(M.L0?r.LEN/M.L0[i]:1)*(M.spd||1)/* 맵마다 걷는 빠르기 */;if(M.on!=null)r.on=M.on;return r}),m=R[0];
+export function plan(pi){if(C[pi])return C[pi];const W=WID[pi]||300,H=HGT[pi],M=META[pi]||{},R=(RTS[pi]||[PATHS[pi]]).map((p,i)=>{const r=route(p,pi,W,H);r.SPD=(M.L0?r.LEN/M.L0[i]:1)*(M.spd||1)/* 맵마다 걷는 빠르기 */;if(M.on!=null)r.on=M.on;if(i&&M.mg)r.mg=M.mg;return r}),m=R[0];
  const pathD=(x,z)=>{let mm=1e9;for(const r of R)for(const[a,b,,l]of r.SG){const t=Math.max(0,Math.min(1,((x-a[0])*(b[0]-a[0])+(z-a[1])*(b[1]-a[1]))/(l*l)));mm=Math.min(mm,Math.hypot(x-a[0]-t*(b[0]-a[0]),z-a[1]-t*(b[1]-a[1])))}return mm};
  return C[pi]={...m,R,W,H,G:M.G,ST:M.ST||null/* 수호물 자리 [x,y]. 없으면 길 끝 */,pathD,spots:SEAT[pi].map(([x,z0,k0,rw])=>{const z=SQ(z0,pi);const d=pathD(x,z);return[x,z,d,k0!=null?k0:pi>=7&&pi<10?(d<34?'near':d>=60?'high':''):'',!!rw]})}}
 
@@ -127,4 +127,5 @@ export const WID0=900;
 function rounded(P,r){/* 꺾이는 곳을 둥글게: 모서리마다 짧은 점 여섯 개로 휜다 */const O=[P[0]];for(let i=1;i<P.length-1;i++){const[a,b,c]=[P[i-1],P[i],P[i+1]],u=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l,(q[1]-p[1])/l]},A=u(b,a),B=u(b,c),s=[b[0]+A[0]*r,b[1]+A[1]*r],e=[b[0]+B[0]*r,b[1]+B[1]*r];for(let k=0;k<=6;k++){const t=k/6,m=1-t;O.push([m*m*s[0]+2*m*t*b[0]+t*t*e[0],m*m*s[1]+2*m*t*b[1]+t*t*e[1]])}}O.push(P[P.length-1]);return O}
 export const wideHop=st=>((MWIDE['1-'+st]||{}).hop||[]).map(h=>h.map(v=>v*32))/* 뛰는 적이 길을 가로질러 넘는 곳: [뜨는 곳 x,y, 내리는 곳 x,y] */;
 export function wideMap(st){/* 1-st 판 (안쪽 번호 1~21. 화면에는 3을 건너뛰어 1-1~1-20) */const n=Math.max(1,Math.min(21,st)),id=WID0+n;if(!C[id]){const q=MWIDE['1-'+n],W=q.size[0]*32,H=q.size[1]*32,P=q.road.map(([x,y])=>[x*32,y*32]);P[P.length-1]=q.end;
-  addMap(id,[rounded(P,16)],q.seats.map(([x,z,k])=>[x,z,k||'',0]),W,H,{on:180,L0:q.L0?[q.L0+256]:null,spd:q.spd,ST:q.stone||null,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:W,TH:H}});}return id}
+  let P2=null,mg=0;if(q.road2){/* 다른 입구에서 와서 합쳐지는 길. mg: 끝에서 이만큼 남으면 첫 길과 똑같다 (그때부터 한 길로 친다) */P2=q.road2.map(([x,y])=>[x*32,y*32]);P2[P2.length-1]=q.end;let k=0;while(k<P.length&&k<P2.length&&P[P.length-1-k][0]==P2[P2.length-1-k][0]&&P[P.length-1-k][1]==P2[P2.length-1-k][1])k++;const t=rounded(P.slice(-k),16);mg=t.reduce((s,p,i)=>i?s+Math.hypot(p[0]-t[i-1][0],p[1]-t[i-1][1]):0,0)-22}
+  addMap(id,P2?[rounded(P,16),rounded(P2,16)]:[rounded(P,16)],q.seats.map(([x,z,k])=>[x,z,k||'',0]),W,H,{on:180,L0:q.L0?[q.L0+256]:null,spd:q.spd,mg,ST:q.stone||null,G:{cols:1,rows:1,cells:[[0,0]],st:[0,0],TW:W,TH:H}});}return id}

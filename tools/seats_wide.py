@@ -3,7 +3,7 @@
 고르는 순서: 수호물 앞 → 언덕 → 꺾이는 곳 바깥(적을 왔던 길로 되미는 자리) → 입구 → 꺾이는 곳 안쪽 → 나머지는 길을 고르게 덮도록."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from tilemap import nodes, T
+from tilemap import nodes, roads, T
 # 안쪽 판 번호 → 자리 수, 지형 (hi 언덕, js 장승, sd 솟대, dt 돌탑). 새 지형은 한 판에 하나씩 처음 보여 준다
 N = {1: 6, 2: 7, 3: 6, 4: 8, 5: 9, 6: 12, 7: 10, 8: 10, 9: 11, 10: 11, 11: 11, 12: 11, 13: 11, 14: 12, 15: 12, 16: 12, 17: 12, 18: 12, 19: 12, 20: 12, 21: 12}
 K = {4: 'js', 5: 'js', 6: 'hi js sd', 7: 'hi js', 8: 'sd js', 9: 'sd js hi', 10: 'dt hi js', 11: 'dt js hi', 12: 'sd dt js', 13: 'sd hi js', 14: 'js dt sd', 15: 'sd hi js dt', 16: 'js sd hi dt',
@@ -15,7 +15,7 @@ def main():
     A = json.load(open('maps_wide.json'))
     for st in range(1, 22):
         if A[f'1-{st}'].get('hand'): print(f'1-{st} 손으로 만든 맵: 그대로 둠'); continue
-        m = A[f'1-{st}']; W, H = m['size']; road = m['road']; ex, ey = m.get('stone') or m['end']; R = nodes(road)
+        m = A[f'1-{st}']; W, H = m['size']; road = m['road']; ex, ey = m.get('stone') or m['end']; R = roads(m)
         path = []
         for (a, b), (c, d) in zip(road, road[1:]):
             n = max(abs(c - a), abs(d - b)); path += [(a + (c - a) * k / n, b + (d - b) * k / n) for k in range(n)]

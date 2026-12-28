@@ -21,9 +21,12 @@ def nodes(P):
     return s
 
 
+def roads(m): return nodes(m['road']) | (nodes(m['road2']) if m.get('road2') else set())  # road2: 다른 입구에서 와서 합쳐지는 길
+
+
 def cells(m):
     """바둑판 자리: 칸 가운데가 32의 배수라 길 칸과 딱 맞물린다. 발은 칸 가운데(4 아래). 돌려주는 것: 고른 자리, 덤불, 나무가 피할 풀밭 전체"""
-    W, H = m['size']; R = nodes(m['road']); ex, ey = m.get('stone') or m['end']; out = []; bush = []; r = random.Random(3)
+    W, H = m['size']; R = roads(m); ex, ey = m.get('stone') or m['end']; out = []; bush = []; r = random.Random(3)
     if not m.get('grid', 1): return [], [], []
     for j in range(1, H):
         for i in range(1, W):
@@ -51,7 +54,7 @@ def build(m, seed=5):
     global S, OLD, SPR; OLD = OLD or {**tiles.main(), **props.all_props()}; SPR = SPR or {**OLD, **spring.load()}; sp = m.get('spring'); S = SPR if sp else OLD; r = random.Random(seed); dr = random.Random(seed + 1); W, H = m['size']; st = m.get('statue')
     M = m.get('left', globals()['M'])  # 왼쪽 여백 (칸). 1-4는 연출에서 넓게 보여 주려고 더 넓다
     im = Image.new('RGBA', ((W + M + globals()['M']) * T, (H + 2 * V) * T)); ox, oy = M * T, V * T
-    R, Q = nodes(m.get('pre', []) + m['road'][1:] if m.get('pre') else m['road']), nodes(m['water']) if m.get('water') else set()
+    R, Q = nodes(m.get('pre', []) + m['road'][1:]) if m.get('pre') else roads(m), nodes(m['water']) if m.get('water') else set()
     mk = lambda N, x, y: sum(1 << k for k, (a, b) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))) if (x + a, y + b) in N)
     for y in range(-V, H + V):
         for x in range(-M, W + globals()['M']):
@@ -93,18 +96,36 @@ def build(m, seed=5):
             for _ in range(5): x, y = a + int(r.gauss(0, 30)), b - 14 + int(r.gauss(0, 9))
             if not near(x, y, R, 22): im.putpixel((x + ox, y + oy), tiles.PK[r.choice((3, 4))] + (255,)); im.putpixel((x + ox + 1, y + oy), tiles.PK[2] + (255,))
     for k, i, j in m.get('prop', []): O.append((k, i * T, j * T + 6, 34))  # 장승·솟대·돌탑
-    for x, y in m.get('bush', []): O.append((r.choice(('bush0', 'bush1', 'rock0', 'rock0')), x, y + 8, 30))
+    for x, y in m.get('bush', []): O.append((r.choice(('bush0', 'rock0', 'flower', 'tall')), x + r.randint(-7, 7), y + 8 + r.randint(-6, 6), 30) if sp else (r.choice(('bush0', 'bush1', 'rock0', 'rock0')), x, y + 8, 30))
     for n, x, y in m.get('deco', []): O.append((n, x, y, S[n].width))  # 손으로 놓은 소품 [이름, x, 발 y]
+    if sp and not m.get('obj') and not m.get('deco'):  # 큰 벚나무, 석등, 그루터기, 통나무를 빈 곳에 한두 개씩 (길·자리·지형·수호물을 피한다)
+        bg = random.Random(seed + 31 + sum(a * 7 + b for a, b in m['road'])); BG = []
+        def fit(n, box, gap=70):
+            w, h = S[n].size
+            for _ in range(600):
+                x, y = bg.randint(int(box[0]), int(box[2])), bg.randint(int(box[1]), int(box[3]))
+                if y > (H - 2) * T and x > W * T * .5: continue  # 스킬 카드에 가리는 곳
+                if not ok(x, y, int(w * .86), int(h * .94)): continue
+                if any(abs(a - x) < (w + c) / 2 + 2 and y > b - S[k].height and y - h < b + 4 for k, a, b, c in O): continue
+                if any(abs(a - x) + abs(b - y) < gap for a, b in BG): continue
+                O.append((n, x, y, w)); BG.append((x, y)); return x, y
+        al = (-40, 50, W * T + 40, H * T - 4)
+        for _ in range(2):
+            q = fit("bigtree", (-56, 100, W * T + 56, H * T + 14), 260)
+            for _ in range(2 if q else 0): O.append(('petals', q[0] + bg.randint(-44, 44), q[1] + bg.randint(4, 12), 6))
+        for _ in range(2):
+            if st: fit('lantern', (ex - 110, ey - 70, ex + 110, ey + 90), 60)
+        for n in bg.sample(('stump', 'logh', 'logv'), 2): fit(n, al, 110)
     if sp:  # 풀, 들꽃, 덤불, 이끼 돌: 길에서 떨어진 곳에 무리 지어
         dc = random.Random(seed + 7); cs = []
         for _ in range(400):
             if len(cs) >= W * H // 24: break
             x, y = dc.randrange(10, W * T - 10), dc.randrange(30, H * T)
-            if not near(x, y, R, 46) and ok(x, y, 30, 24) and all(abs(a - x) + abs(b - y) > 90 for a, b in cs): cs.append((x, y))
+            if not near(x, y, R, 30) and ok(x, y, 30, 24) and all(abs(a - x) + abs(b - y) > 80 for a, b in cs): cs.append((x, y))
         for x, y in cs:
             for n in dc.sample(('tall', 'tall', 'flower', 'bush0', 'rock0'), dc.choice((1, 2, 2, 3))):
                 a, b = x + dc.randint(-26, 26), y + dc.randint(-13, 13)
-                if ok(a, b, 28, 22) and not near(a, b, R, 36): O.append((n, a, b, 24))
+                if ok(a, b, 28, 22) and not near(a, b, R, 28): O.append((n, a, b, 24))
     if m.get('obj'): return im, S, sorted([o for o in O if o[0] in ('js', 'sd', 'dt') or [o[0], o[1], o[2]] in m.get('deco', [])] + [(n, x, y, S[n].width) for n, x, y in m['obj']], key=lambda o: o[2]), ox, oy  # 손으로 만든 맵: 적힌 나무 그대로
     for _ in range(9000 + (M - 7) * 500):
         x, y = r.randrange(-M * T, (W + globals()['M']) * T), r.randrange(-V * T, (H + V) * T + 40)
