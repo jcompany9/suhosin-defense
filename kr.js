@@ -85,8 +85,10 @@ function whipHit(u){const L=G0.es.filter(o=>!o.dead&&o.d>70&&(o.x-u.x)*u.f>-10&&
 /* 호랑이 도약베기: 0.35초 웅크림 → 난다(멀수록 오래, 높이) → 내려찍기 → 추스름. tau는 그림 시트의 시간 */
 const roadside=(x,y)=>{/* 숲으로는 못 간다 */const q=near(x,y);if(q[2]>96){const s=96/q[2];x=q[0]+(x-q[0])*s;y=q[1]+(y-q[1])*s}return[Math.max(20,Math.min(940,x)),Math.max(30,Math.min(530,y))]};
 function leapTo(u,x,y){/* 뛸 수 있는 거리 안으로 당긴 내려찍을 자리 */const d=ED(u,x,y);if(d>LEAP.R){const k=LEAP.R/d;x=u.x+(x-u.x)*k;y=u.y+(y-u.y)*k}return roadside(x,y)}
+/* 그림에 든 높이(66) 말고 더 띄울 높이. 위쪽 길에서는 머리가 화면 밖으로 안 나가게 도로 내린다 */
+const leapH=(p,q,y)=>{const w=Math.sin(q*3.1416);const b=66*Math.min(1,w*1.4);return Math.min(p.H*w,Math.max(-b,y*MK+TY-b-48))};
 const leapTau=p=>p.t<.35?p.t:p.t<.35+p.A?.35+(p.t-.35)/p.A*.41:.76+p.t-.35-p.A;
-function leapStep(u,dt){const p=u.lp,a=leapTau(p);p.t+=dt;const T=leapTau(p);p.q=Math.max(0,Math.min(1,(T-.32)/.44));u.x=p.x0+(p.x1-p.x0)*p.q;u.y=p.y0+(p.y1-p.y0)*p.q;p.h=p.H*Math.sin(p.q*3.1416);
+function leapStep(u,dt){const p=u.lp,a=leapTau(p);p.t+=dt;const T=leapTau(p);p.q=Math.max(0,Math.min(1,(T-.32)/.44));u.x=p.x0+(p.x1-p.x0)*p.q;u.y=p.y0+(p.y1-p.y0)*p.q;p.h=leapH(p,p.q,u.y);
  if(a<.35&&T>=.35){dust(p.x0,p.y0+3,16,['#c08a58','#e0b078','#fff0d0'],110);sfx('swd')}
  if(a<.76&&T>=.76){G0.shk=.24;sfx('thud');sfx('great');fx('quake',p.X,p.Y,.75,{R:LEAP.r});dust(p.X,p.Y+3,30,['#c08a58','#e0b078','#8a5c38','#ffd27a'],170);for(const e of G0.es)if(!e.dead&&ED(e,p.X,p.Y)<=LEAP.r){e.hop=.22;hit(e,R2(...LEAP.D)*(1+(u.ab||0))*(held(e)?RU.shatter:1))}}
  if(T>=1.34){u.lp=null;u.at=9;u.cd=.2}}
@@ -195,7 +197,7 @@ function heroP(u){if(u.who=='tg')return tigerP(u);const x=u.x,y=u.y;if(u.dead)re
 function blessP(u){const x=u.x,y=u.y;if(u.sb){/* 신내림 표시: 금빛 방울과 반짝이 */const X=x*MK+13,Y=y*MK-42;bx(X-1,Y-1,7,8,'#261822');bx(X+1,Y,3,1,'#ffd84a');bx(X,Y+1,5,4,'#ffd84a');bx(X,Y+1,1,3,'#fff6c0');bx(X+2,Y+5,1,1,'#c8302c');if(u.ab){bx(X+7,Y,3,1,'#ff8a50');bx(X+8,Y-1,1,5,'#ff8a50')}const a=tm*3;bx(x*MK+Math.cos(a)*11,y*MK-10-(tm*14)%18,1,1,'#ffe070');bx(x*MK-Math.cos(a)*11,y*MK-10-(tm*14+9)%18,1,1,'#fff6c0')}}
 function tigerP(u){const x=u.x,y=u.y;if(u.dead)return downP(u,'tg_');const p=u.lp;
  if(p){const T=leapTau(p),n='tg_sky'+Math.max(0,RF('sky',T,TIGT));if(p.q>0&&p.q<1)shade(x,y,7);else shade(x,y,8);
-  if(!SHD&&p.q>.02&&p.q<1)for(let i=4;i>0;i--){/* 잔상 */const t={...p,t:p.t-i*.045},b=leapTau(t);if(b<.33)continue;const q=Math.max(0,Math.min(1,(b-.32)/.44));sp('tg_sky'+Math.max(0,RF('sky',b,TIGT)),p.x0+(p.x1-p.x0)*q,p.y0+(p.y1-p.y0)*q,u.f,i>2,0,-Math.round(p.H*Math.sin(q*3.1416)),.34-i*.06)}
+  if(!SHD&&p.q>.02&&p.q<1)for(let i=4;i>0;i--){/* 잔상 */const t={...p,t:p.t-i*.045},b=leapTau(t);if(b<.33)continue;const q=Math.max(0,Math.min(1,(b-.32)/.44));sp('tg_sky'+Math.max(0,RF('sky',b,TIGT)),p.x0+(p.x1-p.x0)*q,p.y0+(p.y1-p.y0)*q,u.f,i>2,0,-Math.round(leapH(p,q,p.y0+(p.y1-p.y0)*q)),.34-i*.06)}
   sp(n,x,y,u.f,0,0,-Math.round(p.h));if(T>1)bar(x,y,-40,20,u.hp/u.mx,'#6ae0f0');return}
  if(sel&&sel.t=='hero'&&sel.i==1)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ff9a50');shade(x,y,8);const hs=1+(u.sb||0),s=u.at<1.06/WSP?RF('whip',u.at*WSP,TIGT):-1;let n;if(u.mv)n='run'+Math.floor(tm*17)%12;else if(s>=0)n='whip'+s;else n='idle'+Math.max(0,RF('idle',tm%1.8,TIGT));sp('tg_'+n,x,y,u.f,u.fl);bar(x,y,-40,20,u.hp/u.mx,'#6ae0f0');blessP(u)}
 function foeP(e){const m=EN[e.k],fly=m.fly?-10-Math.round(Math.sin(tm*4+e.ph)*2):0,hop=e.hop>0?-Math.round(Math.sin(e.hop/.22*3.14)*7):0,lu=e.at<.24?Math.round(Math.sin(e.at/.24*3.14)*5)*e.f:0,st=held(e),n=e.k+'_'+(e.hold||st?0:Math.floor(tm*(m.sp>60?14:8)+e.ph)%4);shade(e.x,e.y,m.r*.8);const fy=e.pet>0?(m.fly?-10:0):fly+hop;sp(n,e.x,e.y,e.f,e.fl,st?0:lu,fy);const T0=fly-Math.round(m.h*MK),X=e.x*MK,Y=e.y*MK;
