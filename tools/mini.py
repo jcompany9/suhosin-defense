@@ -193,17 +193,11 @@ if __name__ == '__main__':
     for i in range(96): c = im.crop((i % 8 * 128, i // 8 * 96, i % 8 * 128 + 128, i // 8 * 96 + 96)); b = c.getbbox(); add(f'rb_whirl{i}', c.crop(b), 64 - b[0], 70 - b[1])
     im = Image.open('art/mini/myo/whirl_bolts.png').convert('RGBA')
     for i in range(57): c = im.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32)); b = c.getbbox(); add(f'wb{i}', c.crop(b), 16 - b[0], 16 - b[1])
-    # 쓰러지기 그림은 아직 없어서 점프의 웅크린 장면을 잿빛으로 바꿔 쓴다(도는 별은 kr.js). 정식 그림이 오면 바꾼다
-    J2 = myo('jump_inplace_2')
-    def ash(im, k): a = im.getchannel('A'); q = Image.blend(im.convert('RGB'), Image.blend(im.convert('L').convert('RGB'), Image.new('RGB', im.size, (58, 60, 84)), .35), k).convert('RGBA'); q.putalpha(a); return q
-    for i, (n, k, a) in enumerate(((5, 0, 56), (6, .2, 58), (5, .4, 55), (4, .6, 54), (3, .75, 53), (3, .75, 53))): put('down', i, ash(J2[n], k), a)
     # 호랑이(귀안검 인 1단계): art/mini/tiger. 이동 96×96 발 (48,78), 사복검 160×96 발 (48,78), 도약베기 128×160 발 (56,144). 4칸씩 여러 줄
     for n, f, w, h, px, py in (('idle', 'idle', 96, 96, 48, 78), ('run', 'run', 96, 96, 48, 78), ('whip', 'whip', 160, 96, 48, 78), ('sky', 'sky', 128, 160, 56, 144)):
         im = Image.open(f'art/mini/tiger/{f}.png').convert('RGBA')
         L = [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
         for i, c in enumerate(L): b = c.getbbox(); add(f'tg_{n}{i}', c.crop(b), px - b[0], py - b[1])
-    im = Image.open('art/mini/tiger/jump.png').convert('RGBA'); L = [im.crop((x, y, x + 96, y + 96)) for y in range(0, im.height, 96) for x in range(0, 384, 96)]
-    for i, (n, k, a) in enumerate(((16, 0, 80), (17, .2, 81), (2, .4, 79), (3, .6, 78), (3, .75, 77), (3, .75, 77))): c = ash(L[n], k); b = c.getbbox(); add(f'tg_down{i}', c.crop(b), 48 - b[0], a - b[1])
     # 시전 신호 16장: 이어 붙인 시트의 앞 16칸
     for p, f, w, h, px, py, n in (('rb', 'myo/castwhirl_2', 128, 96, 64, 70, 8), ('tg', 'tiger/castsky', 128, 160, 56, 144, 4)):
         im = Image.open(f'art/mini/{f}.png').convert('RGBA')
@@ -211,7 +205,7 @@ if __name__ == '__main__':
     # 소(축): 시전+모루 강타 160×112, 8칸씩 88장, 발 (68,92). 
     im = Image.open('art/mini/ox/skill.png').convert('RGBA')
     for i in range(88): c = im.crop((i % 8 * 160, i // 8 * 112, i % 8 * 160 + 160, i // 8 * 112 + 112)); b = c.getbbox(); add(f'ox_sk{i}', c.crop(b), 68 - b[0], 92 - b[1])
-    # 서기·달리기 96×96, 4칸씩, 발 (48,78). 쓰러지기는 아직 없어 점프의 웅크린 장면을 잿빛으로 바꿔 쓴다
+    # 서기·달리기 96×96, 4칸씩, 발 (48,78).
     # 내려찍기(평소 공격) 128×112, 4칸씩 44장, 발 (56,92)
     im = Image.open('art/mini/ox/slam.png').convert('RGBA')
     for i in range(44): c = im.crop((i % 4 * 128, i // 4 * 112, i % 4 * 128 + 128, i // 4 * 112 + 112)); b = c.getbbox(); add(f'ox_slam{i}', c.crop(b), 56 - b[0], 92 - b[1])
@@ -219,8 +213,6 @@ if __name__ == '__main__':
     def putx(n, i, f, ay=78): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
     for n in ('idle', 'run'):
         for i, c in enumerate(ox(n)): putx(n, i, c)
-    J4 = ox('jump_inplace')
-    for i, (n, k, a) in enumerate(((16, 0, 80), (17, .2, 81), (2, .4, 79), (3, .6, 78), (3, .75, 77), (3, .75, 77))): putx('down', i, ash(J4[n], k), a)
     im = Image.open('art/mini/ox/Anvil_Spin.png').convert('RGBA')
     for i in range(24): c = im.crop((i % 8 * 28, i // 8 * 28, i % 8 * 28 + 28, i // 8 * 28 + 28)); b = c.getbbox(); add(f'anv{i}', c.crop(b), 14 - b[0], 14 - b[1])
     im = Image.open('art/mini/ox/Buff_Up.png').convert('RGBA')
@@ -234,8 +226,7 @@ if __name__ == '__main__':
     def putd(n, i, f, ay=78): b = f.getbbox(); add(f'dg_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('awk', 'awaken')):
         for i, c in enumerate(dg(f)): putd(n, i, c)
-    J5 = dg('jump_inplace')
-    for i, (n, k, a) in enumerate(((16, 0, 80), (17, .2, 81), (2, .4, 79), (3, .6, 78), (3, .75, 77), (3, .75, 77))): putd('down', i, ash(J5[n], k), a)
+    for n in ('rb', 'tg', 'ox', 'dg'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 3600))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
