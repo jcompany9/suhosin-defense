@@ -185,9 +185,14 @@ if __name__ == '__main__':
     # 토끼(귀면토끼 묘 2단계): art/mini/myo, 한 칸 64×64, 4칸씩 여러 줄, 발 (32,54). idle_1·idle_3 은 다음 단계용으로 넣어만 둔다
     def myo(f): im = Image.open(f'art/mini/myo/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 64, y + 64)) for y in range(0, im.height, 64) for x in range(0, 256, 64)]
     def put(n, i, f, ay=54): b = f.getbbox(); add(f'rb_{n}{i}', f.crop(b), 32 - b[0], ay - b[1])
-    for n, f in (('idle', 'idle_2'), ('run', 'run_2'), ('shoot', 'attack_2'), ('skill', 'jump_2')):
+    for n, f in (('idle', 'idle_2'), ('run', 'run_2'), ('shoot', 'attack_2')):
         L = myo(f); RB[n] = len(L)
         for i, c in enumerate(L): put(n, i, c)
+    # 광란의 윤무: 한 칸 128×96, 8칸씩, 발 (64,70). 화살은 32×32, 화살촉 (16,16), 방향마다 따로 그려져 있어 돌리지 않는다
+    im = Image.open('art/mini/myo/whirl_2.png').convert('RGBA')
+    for i in range(96): c = im.crop((i % 8 * 128, i // 8 * 96, i % 8 * 128 + 128, i // 8 * 96 + 96)); b = c.getbbox(); add(f'rb_whirl{i}', c.crop(b), 64 - b[0], 70 - b[1])
+    im = Image.open('art/mini/myo/whirl_bolts.png').convert('RGBA')
+    for i in range(57): c = im.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32)); b = c.getbbox(); add(f'wb{i}', c.crop(b), 16 - b[0], 16 - b[1])
     # 쓰러지기 그림은 아직 없어서 점프의 웅크린 장면을 잿빛으로 바꿔 쓴다(도는 별은 kr.js). 정식 그림이 오면 바꾼다
     J2 = myo('jump_inplace_2')
     def ash(im, k): a = im.getchannel('A'); q = Image.blend(im.convert('RGB'), Image.blend(im.convert('L').convert('RGB'), Image.new('RGB', im.size, (58, 60, 84)), .35), k).convert('RGBA'); q.putalpha(a); return q
