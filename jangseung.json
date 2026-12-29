@@ -1,0 +1,181 @@
+{
+ "_": "장승 여덟 종류의 이름·설명·값·능력치. 숫자는 여기서만 고친다. range는 규칙 자리(맵 960×544), 시간은 초. sellRate: 되팔 때 돌려받는 비율. pick: 판 시작 전에 고르기(지금은 꺼 둠)",
+ "sellRate": 0.6,
+ "pick": {
+  "on": false,
+  "count": 3
+ },
+ "rules": {
+  "_": "boss: 우두머리가 기절·석화를 버티는 시간 비율, ccGap: 풀린 뒤 다시 안 걸리는 시간(걸릴 때마다 ccGrow씩 늘고 ccMax까지), pullMax: 한 적이 끌려가는 횟수, pullGap: 다시 끌리기까지, burnGen: 불이 옮겨 가는 횟수, shatter: 토끼가 굳거나 기절한 적을 때릴 때 배수",
+  "bossCc": 0.35,
+  "ccGap": 1.5,
+  "ccGrow": 0.6,
+  "ccMax": 4.5,
+  "pullMax": 3,
+  "pullGap": 4,
+  "burnGen": 2,
+  "shatter": 1.3
+ },
+ "totems": [
+  {
+   "id": "ch",
+   "name": "천하대장군",
+   "level": 3,
+   "abilityName": "땅울림",
+   "attackType": "광역 공격형",
+   "description": "땅을 내려찍어 주변의 모든 적에게 피해를 입힙니다.",
+   "lore": "천하를 호령하던 장군의 혼이 깃든 장승. 성질이 불같아 누가 지나가기만 해도 땅을 뒤흔든다.",
+   "placement": "적이 몰리는 길목",
+   "color": "#ffb060",
+   "spritePath": "art/mini/totem/totem_slam.png",
+   "abilityEffect": "slam",
+   "installCost": 120,
+   "upgradeCost": [190, 280],
+   "levels": [
+    { "range": 106, "cooldown": 2.8, "damage": [11, 17] },
+    { "range": 120, "cooldown": 2.7, "damage": [23, 35] },
+    { "range": 128, "cooldown": 2.6, "damage": [34, 52], "stun": 0.8 }
+   ]
+  },
+  {
+   "id": "ji",
+   "name": "지하여장군",
+   "level": 3,
+   "abilityName": "살귀부",
+   "attackType": "원거리 공격형",
+   "description": "먼 거리에서 부적을 빠르게 발사합니다.",
+   "lore": "수백 년간 입속에 부적을 품어온 장승. 잡귀를 발견하면 쉴 새 없이 부적을 뱉어낸다.",
+   "placement": "가운데나 뒤쪽",
+   "color": "#ffe070",
+   "spritePath": "art/mini/totem/totem_spit.png",
+   "abilityEffect": "talisman",
+   "installCost": 80,
+   "upgradeCost": [120, 180],
+   "levels": [
+    { "range": 150, "cooldown": 0.9, "damage": [3, 6], "shots": 1 },
+    { "range": 166, "cooldown": 0.72, "damage": [6, 9], "shots": 1 },
+    { "range": 174, "cooldown": 1.05, "damage": [5, 8], "shots": 3 }
+   ]
+  },
+  {
+   "id": "ro",
+   "name": "뿌리장승",
+   "level": 3,
+   "abilityName": "썩은 나무의 자식들",
+   "attackType": "소환형",
+   "description": "나무 병사를 소환하여 적의 진입을 막습니다.",
+   "lore": "버려진 고목에서 태어난 기이한 장승. 땅속 깊이 뻗은 뿌리에서 작은 자식들을 만들어낸다.",
+   "placement": "꼭 지나가는 길목",
+   "color": "#a8d870",
+   "spritePath": "art/mini/totem/totem_root.png",
+   "abilityEffect": "summon",
+   "installCost": 70,
+   "upgradeCost": [110, 160],
+   "levels": [
+    { "range": 150, "cooldown": 10, "damage": [2, 4], "hp": 55, "armor": 0, "summon": 3, "pierce": 1 },
+    { "range": 155, "cooldown": 10, "damage": [4, 7], "hp": 100, "armor": 0.15, "summon": 3, "pierce": 1 },
+    { "range": 160, "cooldown": 9, "damage": [7, 11], "hp": 155, "armor": 0.3, "summon": 3, "pierce": 3 }
+   ]
+  },
+  {
+   "id": "gr",
+   "name": "할아버지 장승",
+   "level": 3,
+   "abilityName": "혼넋잔치",
+   "attackType": "혼불 획득형",
+   "description": "주변에서 적을 처치하면 추가 혼불을 획득합니다.",
+   "lore": "어찌 된 일인지 귀신이 쓰러질 때마다 신명 나게 웃는다. 그 웃음소리에 흩어지던 넋도 돌아온다고 한다.",
+   "placement": "적이 가장 많이 쓰러지는 곳",
+   "color": "#fff0b0",
+   "spritePath": "art/mini/totem/totem_laugh.png",
+   "abilityEffect": "souls",
+   "installCost": 40,
+   "upgradeCost": [50, 70],
+   "levels": [
+    { "range": 130, "cooldown": 0, "souls": 0.15 },
+    { "range": 145, "cooldown": 0, "souls": 0.25 },
+    { "range": 160, "cooldown": 0, "souls": 0.4 }
+   ]
+  },
+  {
+   "id": "bs",
+   "name": "돌장승 벅수",
+   "level": 3,
+   "abilityName": "굳어라",
+   "attackType": "행동 제어형",
+   "description": "적을 석화시켜 일정 시간 움직이지 못하게 합니다.",
+   "lore": "비바람을 맞으며 천 년을 버틴 돌장승. 하나뿐인 눈을 마주친 자는 돌처럼 굳어버린다.",
+   "placement": "센 적이 오는 길목이나 수호물 앞",
+   "color": "#d8a0ff",
+   "spritePath": "art/mini/totem/totem_stone.png",
+   "abilityEffect": "petrify",
+   "installCost": 90,
+   "upgradeCost": [130, 190],
+   "levels": [
+    { "range": 132, "cooldown": 5.5, "duration": 1.8, "targetCount": 1, "vulnerable": 0 },
+    { "range": 138, "cooldown": 5.2, "duration": 2.7, "targetCount": 1, "vulnerable": 0 },
+    { "range": 144, "cooldown": 4.8, "duration": 3, "targetCount": 1, "vulnerable": 0.3 }
+   ]
+  },
+  {
+   "id": "mb",
+   "name": "귀면장승 먹보",
+   "level": 3,
+   "abilityName": "이리 오너라",
+   "attackType": "위치 제어형",
+   "description": "긴 혀로 지나간 적을 다시 끌어당깁니다.",
+   "lore": "배불리 먹어본 적이 없는 장승. 제 앞을 무사히 지나갔다고 안심하는 순간 긴 혀가 날아온다.",
+   "placement": "길이 꺾이는 곳",
+   "color": "#ff7a50",
+   "spritePath": "art/mini/totem/totem_tongue.png",
+   "abilityEffect": "pull",
+   "installCost": 100,
+   "upgradeCost": [150, 230],
+   "levels": [
+    { "range": 125, "cooldown": 6.5, "pull": 95, "targetCount": 1 },
+    { "range": 135, "cooldown": 5, "pull": 150, "targetCount": 1 },
+    { "range": 142, "cooldown": 5, "pull": 150, "targetCount": 3 }
+   ]
+  },
+  {
+   "id": "bm",
+   "name": "도깨비불 장승 불먹이",
+   "level": 3,
+   "abilityName": "귀화전염",
+   "attackType": "지속 피해형",
+   "description": "적에게 도깨비불을 붙여 지속 피해를 입힙니다.",
+   "lore": "산불에 타고도 살아남은 장승. 그을린 몸속에는 꺼지지 않는 도깨비불이 꿈틀거린다.",
+   "placement": "적이 처음 나오는 곳",
+   "color": "#50e0ff",
+   "spritePath": "art/mini/totem/totem_fire.png",
+   "abilityEffect": "burn",
+   "installCost": 90,
+   "upgradeCost": [140, 210],
+   "levels": [
+    { "range": 140, "cooldown": 2.1, "burn": 6.5, "duration": 4, "spread": 0, "spreadRange": 0, "explode": [0, 0] },
+    { "range": 146, "cooldown": 1.9, "burn": 10, "duration": 4.5, "spread": 2, "spreadRange": 62, "explode": [0, 0] },
+    { "range": 152, "cooldown": 1.7, "burn": 15, "duration": 5, "spread": 3, "spreadRange": 70, "explode": [14, 22] }
+   ]
+  },
+  {
+   "id": "ms",
+   "name": "무당장승 만신",
+   "level": 3,
+   "abilityName": "신내림",
+   "attackType": "지신 강화형",
+   "description": "주변 지신의 공격속도를 증가시킵니다.",
+   "lore": "웃는 탈과 우는 탈 사이에 수많은 신령을 모시고 있다. 방울 소리가 울리면 잠들었던 신의 힘이 깨어난다.",
+   "placement": "지신이 서 있는 곳",
+   "color": "#ffd050",
+   "spritePath": "art/mini/totem/totem_shaman.png",
+   "abilityEffect": "bless",
+   "installCost": 60,
+   "upgradeCost": [90, 130],
+   "levels": [
+    { "range": 130, "cooldown": 4, "haste": 0.1, "attack": 0 },
+    { "range": 140, "cooldown": 4, "haste": 0.2, "attack": 0 },
+    { "range": 150, "cooldown": 4, "haste": 0.25, "attack": 0.15 }
+   ]
+  }
+ ]
+}

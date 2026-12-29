@@ -24,9 +24,31 @@ def add(n, im, ax, ay): A[n] = (im, ax, ay)
 # ── 장승: 사용자 그림 art/mini/totem/totem_*.png (한 칸 96×96, 4×5, 발 (48,88), 0~7 대기, 8~19 공격) ──
 def key(f, c):  # 바탕색을 지우고 읽는다
     im = Image.open(f).convert('RGBA'); im.putdata([(0, 0, 0, 0) if q[:3] == c else q for q in im.getdata()]); return im
-for k, n in (('ch', 'slam'), ('ji', 'spit'), ('ro', 'root'), ('gr', 'laugh')):
-    _im = key(f'art/mini/totem/totem_{n}.png', (0, 255, 0))
-    for i in range(20): c = _im.crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96)); b = c.getbbox(); add(f'{k}{i}', c.crop(b), 48 - b[0], 88 - b[1])
+import os
+for t in json.load(open('jangseung.json'))['totems']:  # 단계 그림은 totem_이름_2.png, _3.png. 없으면 1단계 그림을 쓴다 (kr.js 가 발밑 장식을 붙인다)
+    for l in (1, 2, 3):
+        f = t['spritePath'] if l == 1 else t['spritePath'].replace('.png', f'_{l}.png')
+        if not os.path.exists(f): continue
+        _im = key(f, (0, 255, 0))
+        for i in range(20):
+            c = _im.crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96))
+            if t['id'] == 'mb' and 12 <= i <= 16:  # 먹보가 혀를 뻗은 장면: 바깥쪽 혀를 지우고 게임에서 적까지 이어 그린다
+                p = c.load(); lim = 27; red = lambda q: q[3] and q[0] > 130 and q[1] < q[0] * .46 and q[2] < q[0] * .5
+                for y in range(30, 90):
+                    for x in range(lim):
+                        if red(p[x, y]): p[x, y] = (0, 0, 0, 0)
+                for _ in range(2):
+                    for y in range(30, 90):
+                        for x in range(lim):
+                            if p[x, y][3] and sum(p[x, y][:3]) < 130 and not any(p[x + a, y + b][3] and sum(p[x + a, y + b][:3]) >= 130 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)) if 0 <= x + a < 96 and 0 <= y + b < 96): p[x, y] = (0, 0, 0, 0)
+            b = c.getbbox(); add(f"{t['id']}{l}_{i}", c.crop(b), 48 - b[0], 88 - b[1])
+for l in (1, 2, 3):  # 나무 병사 정식 그림(한 칸 64×64, 4×7, 발 (32,55))이 오면 이걸 쓴다
+    f = f'art/mini/minion/minion_{l}.png'
+    if os.path.exists(f):
+        _im = key(f, (0, 255, 0))
+        for i in range(28):
+            c = _im.crop((i % 4 * 64, i // 4 * 64, i % 4 * 64 + 64, i // 4 * 64 + 64)); b = c.getbbox()
+            if b: add(f'mn{l - 1}_{i}', c.crop(b), 32 - b[0], 55 - b[1])
 # ── 병사와 적: p 는 걷기 0~3, 머리는 바퀴마다 한 칸 들썩 ──
 LG = ((-2, 2, 0, 0), (0, 0, 1, 0), (2, -2, 0, 0), (0, 0, 0, 1)); BB = (0, -1, 0, -1)
 def man(l, p, at=0):
@@ -172,9 +194,9 @@ if __name__ == '__main__':
     for n in ('idle', 'run', 'shoot', 'skill', 'down'):
         im = Image.open(f'art/mini/rabbit/{n}.png').convert('RGBA'); RB[n] = im.width // 64
         for i in range(RB[n]): f = im.crop((i * 64, 0, i * 64 + 64, 64)); b = f.getbbox(); add(f'rb_{n}{i}', f.crop(b), 32 - b[0], (56 if n == 'skill' else 55) - b[1])
-    x = y = rh = 0; J = {}; S = Image.new('RGBA', (768, 900))
+    x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 2400))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
-        if x + im.width + 1 > 768: x = 0; y += rh + 1; rh = 0
+        if x + im.width + 1 > 1024: x = 0; y += rh + 1; rh = 0
         S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
-    S = S.crop((0, 0, 768, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
+    S = S.crop((0, 0, 1024, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
     t = Image.new('RGBA', S.size, (122, 176, 92, 255)); t.alpha_composite(S); t.convert('RGB').save('/tmp/tw.png')
