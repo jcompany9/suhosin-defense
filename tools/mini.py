@@ -212,6 +212,9 @@ if __name__ == '__main__':
     im = Image.open('art/mini/ox/skill.png').convert('RGBA')
     for i in range(88): c = im.crop((i % 8 * 160, i // 8 * 112, i % 8 * 160 + 160, i // 8 * 112 + 112)); b = c.getbbox(); add(f'ox_sk{i}', c.crop(b), 68 - b[0], 92 - b[1])
     # 서기·달리기 96×96, 4칸씩, 발 (48,78). 쓰러지기는 아직 없어 점프의 웅크린 장면을 잿빛으로 바꿔 쓴다
+    # 내려찍기(평소 공격) 128×112, 4칸씩 44장, 발 (56,92)
+    im = Image.open('art/mini/ox/slam.png').convert('RGBA')
+    for i in range(44): c = im.crop((i % 4 * 128, i // 4 * 112, i % 4 * 128 + 128, i // 4 * 112 + 112)); b = c.getbbox(); add(f'ox_slam{i}', c.crop(b), 56 - b[0], 92 - b[1])
     def ox(f): im = Image.open(f'art/mini/ox/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 96, y + 96)) for y in range(0, im.height, 96) for x in range(0, 384, 96)]
     def putx(n, i, f, ay=78): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
     for n in ('idle', 'run'):
@@ -227,9 +230,10 @@ if __name__ == '__main__':
     im = Image.open('art/mini/ox/Buff_Ring.png').convert('RGBA')  # 고리는 빼고 위로 오르는 반짝이만
     for i in range(16): c = im.crop((i % 4 * 48, i // 4 * 80, i % 4 * 48 + 48, i // 4 * 80 + 58)); b = c.getbbox() or (24, 57, 25, 58); add(f'bsp{i}', c.crop(b), 24 - b[0], 68 - b[1])
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
-    x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 2400))
+    x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 3600))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
         if x + im.width + 1 > 1024: x = 0; y += rh + 1; rh = 0
         S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
+    assert y + rh <= 3600, '그림 묶음이 넘침'
     S = S.crop((0, 0, 1024, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
     t = Image.new('RGBA', S.size, (122, 176, 92, 255)); t.alpha_composite(S); t.convert('RGB').save('/tmp/tw.png')

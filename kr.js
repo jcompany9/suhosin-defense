@@ -20,7 +20,7 @@ WHIRL={cd:34,v:525,D:[18,25],R:150,sp:300,v2:850,D2:[44,60],N:5},
 /* 호랑이: 사복검으로 앞쪽 여럿을 벤다(닿는 길이 W, 위아래 H, 한 번에 N마리). 도약베기: 뛰는 거리 R, 내려찍는 넓이 r */
 TIGER={hp:300,D:[15,22],sp:135,cd:1.6,rs:15,W:104,H:32,N:3},LEAP={cd:24,R:460,r:130,D:[44,60]},
 /* 소: 느리고 튼튼하다. 귀골봉으로 앞쪽 N마리를 치고 맨 앞 적은 stun초 기절. 모루 강타: 고른 지신의 공격력을 atk만큼 dur초 올린다 */
-OX={hp:430,D:[20,28],sp:112,cd:2,rs:18,W:66,H:34,N:3,stun:.5},ANV={cd:30,atk:.6,dur:12},SPD=[1,2];
+OX={hp:430,D:[30,42],sp:112,cd:2.5,rs:18,W:86,H:36,N:4,stun:.7},ANV={cd:30,atk:.6,dur:12},SPD=[1,2];
 /* ── 길 ── */
 const WAY=KRMAP.way,LANE=[-20,-10,0,10,20].map(o=>WAY.map((p,i)=>{const n=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[-(b[1]-a[1])/l,(b[0]-a[0])/l]},A=i?n(WAY[i-1],p):n(p,WAY[1]),B=i<WAY.length-1?n(p,WAY[i+1]):A;/* 꺾이는 곳은 두 방향을 더한 만큼 */return i&&i<WAY.length-1?[p[0]+(A[0]+B[0])*o,p[1]+(A[1]+B[1])*o]:[p[0]+A[0]*o,p[1]+A[1]*o]}));
 const SEG=WAY.slice(1).map((p,i)=>Math.hypot(p[0]-WAY[i][0],p[1]-WAY[i][1])),LEN=SEG.reduce((a,b)=>a+b,0);
@@ -109,8 +109,8 @@ function whirlStep(u,dt){const w=u.wh;w.t+=dt;
 function wildStep(b,dt){for(let i=0;i<2&&!b.end;i++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;for(const e of G0.es)if(!e.dead&&e.d>30&&!b.H.includes(e)&&Math.abs(b.x-e.x)<EN[e.k].r+7&&Math.abs(b.y+b.z-e.y)<14){b.H.push(e);hit(e,b.a*(held(e)?RU.shatter:1));fx('hit',b.x,b.y,.22);if(b.H.length>=b.N){b.end=1;break}}}
  if(b.x<-60||b.x>1020||b.y<-60||b.y>620)b.end=1}
 /* 호랑이 사복검: 앞쪽으로 칼이 닿는 곳까지, 노린 적 먼저 */
-const WSP=1.25,/* 소 때리기: 강타 그림에서 골라 이은 [몇째 장, ms]. 0.43초에 맞는다 */OXA=[...[18,20,22,24,26,28,30,32].map(i=>[i,35]),...[52,53,54,55,56].map(i=>[i,30]),[57,90],[58,40],[59,40],[60,40],[80,45],[82,45],[84,45],[86,45]],OXAT=OXA.reduce((a,b)=>a+b[1],0)/1000,swT=u=>u.who=='ox'?OXAT:1.06/WSP,swH=u=>u.who=='ox'?.44:.7/WSP;
-function whipHit(u){const K=u.K,L=G0.es.filter(o=>!o.dead&&o.d>70&&(o.x-u.x)*u.f>-10&&Math.abs(o.x-u.x)<K.W&&Math.abs(o.y-u.y)<K.H).sort((a,b)=>(b==u.ht)-(a==u.ht)||b.d-a.d).slice(0,K.N);for(const o of L){hit(o,u.ha*(held(o)?RU.shatter:1));fx('hit',o.x,o.y-EN[o.k].h*.4,.25)}if(u.who=='ox'){if(L[0]){cc(L[0],'stn',K.stun);G0.shk=Math.max(G0.shk||0,.07);dust(u.x+38*u.f,u.y+2,7,['#ffd27a','#ff9a4a','#c08a58'],90)}for(const o of L)o.hop=.16;sfx('thud')}else sfx('swd')}
+const WSP=1.25,/* 소 내려찍기: 그림보다 OXS배 빠르게. 1.36/OXS초에 땅에 닿는다 */OXS=1.15,OXAT=2.12/OXS,swT=u=>u.who=='ox'?OXAT:1.06/WSP,swH=u=>u.who=='ox'?1.36/OXS:.7/WSP;
+function whipHit(u){const K=u.K,L=G0.es.filter(o=>!o.dead&&o.d>70&&(o.x-u.x)*u.f>-10&&Math.abs(o.x-u.x)<K.W&&Math.abs(o.y-u.y)<K.H).sort((a,b)=>(b==u.ht)-(a==u.ht)||b.d-a.d).slice(0,K.N);for(const o of L){hit(o,u.ha*(held(o)?RU.shatter:1));fx('hit',o.x,o.y-EN[o.k].h*.4,.25)}if(u.who=='ox'){if(L[0]){cc(L[0],'stn',K.stun);}G0.shk=Math.max(G0.shk||0,.1);quake(u.x+57*u.f,u.y+2,50,.5,9);dust(u.x+57*u.f,u.y+2,10,['#ffd27a','#ff9a4a','#c08a58'],110);for(const o of L)o.hop=.2;sfx('thud')}else sfx('swd')}
 /* 호랑이 도약베기: 0.35초 웅크림 → 난다(멀수록 오래, 높이) → 내려찍기 → 추스름. tau는 그림 시트의 시간 */
 const roadside=(x,y)=>{/* 숲으로는 못 간다 */const q=near(x,y);if(q[2]>96){const s=96/q[2];x=q[0]+(x-q[0])*s;y=q[1]+(y-q[1])*s}return[Math.max(20,Math.min(940,x)),Math.max(30,Math.min(530,y))]};
 function leapTo(u,x,y){/* 뛸 수 있는 거리 안으로 당긴 내려찍을 자리 */const d=ED(u,x,y);if(d>LEAP.R){const k=LEAP.R/d;x=u.x+(x-u.x)*k;y=u.y+(y-u.y)*k}return onRoad(x,y,WALK.tg)}
@@ -238,7 +238,7 @@ function tigerP(u){const x=u.x,y=u.y;if(u.dead)return downP(u,'tg_');const p=u.l
  if(sel&&sel.t=='hero'&&sel.i==1)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ff9a50');shade(x,y,8);const hs=1+(u.sb||0),s=u.at<1.06/WSP?RF('whip',u.at*WSP,TIGT):-1;let n;if(u.mv)n='run'+Math.floor(tm*(u.go?24:17))%12;else if(s>=0)n='whip'+s;else n='idle'+Math.max(0,RF('idle',tm%1.8,TIGT));sp('tg_'+n,x,y,u.f,u.fl);bar(x,y,-40,20,u.hp/u.mx,'#6ae0f0');blessP(u)}
 function oxP(u){const x=u.x,y=u.y;if(u.dead)return downP(u,'ox_');if(sel&&sel.t=='hero'&&sel.i==2)ringP(x,y,14+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,12,5,'#ff6a50');shade(x,y,10);let n;const p=u.an;
  if(p){const T=anvTau(p.t);n='sk'+Math.max(0,RF('skill',T,OXT));if(!SHD&&T<2.31){/* 날아드는 모루: 그림에 적힌 길 그대로 */const i=RF('skill',T,OXT),q=OXT.path.find(q=>q[0]==i);if(q)sp('anv'+q[3],x+q[1]*u.f/MK,y+q[2]/MK,u.f)}}
- else if(u.mv)n='run'+Math.floor(tm*(u.go?22:16))%12;else if(u.at<OXAT){let t=u.at*1000,i=0;while(i<OXA.length-1&&t>=OXA[i][1])t-=OXA[i++][1];n='sk'+OXA[i][0]}else n='idle'+Math.max(0,RF('idle',tm%1.8,OXT));
+ else if(u.mv)n='run'+Math.floor(tm*(u.go?22:16))%12;else if(u.at<OXAT)n='slam'+Math.max(0,RF('slam',u.at*OXS,OXT));else n='idle'+Math.max(0,RF('idle',tm%1.8,OXT));
  sp('ox_'+n,x,y,u.f,u.fl);bar(x,y,-48,22,u.hp/u.mx,'#6ae0f0');blessP(u)}
 function foeP(e){const m=EN[e.k],fly=m.fly?-10-Math.round(Math.sin(tm*4+e.ph)*2):0,hop=e.hop>0?-Math.round(Math.sin(e.hop/.22*3.14)*7):0,lu=e.at<.24?Math.round(Math.sin(e.at/.24*3.14)*5)*e.f:0,st=held(e),n=e.k+'_'+(e.hold||st?0:Math.floor(tm*(m.sp>60?14:8)+e.ph)%4);shade(e.x,e.y,m.r*.8);const fy=e.pet>0?(m.fly?-10:0):fly+hop;sp(n,e.x,e.y,e.f,e.fl,st?0:lu,fy);const T0=fly-Math.round(m.h*MK),X=e.x*MK,Y=e.y*MK;
  if(e.pet>0)spG(n,e.x,e.y,e.f,0,fy,Math.min(1,(e.c0||0)/.22));
