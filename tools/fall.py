@@ -20,14 +20,14 @@ def dirt(o, d, cx, w):
 def save(o, n): o.save(f'art/mini/fall/{n}.png'); return o
 def main():
     R = []
-    # 호랑이: 귀안검을 곧게 세워 날을 땅에. 그림엔 비스듬한 칼뿐이라 같은 색으로 곧게 옮겨 그린다. K 테 r 붉은 줄 R 진한 붉은 w 흰 날 y 노랑 Y 밝은 노랑
+    # 호랑이: 귀안검을 살짝 기울여 날을 땅에(세 줄마다 한 칸씩). 그림엔 비스듬한 칼뿐이라 같은 색으로 곧게 옮겨 그린다. K 테 r 붉은 줄 R 진한 붉은 w 흰 날 y 노랑 Y 밝은 노랑
     T = ['..KKKK..', '..KyYK..', '..KKKK..', '..KRrK..', '..KyyK..', '..KRrK..', '..KRrK..', '..KyyK..', '..KRrK..', '.KKKKKK.', 'KRryYrRK', 'KryKYyrK', 'KryKYyrK', 'KRryYrRK', '.KKKKKK.'] + ['..KrwK..', '..KRwK..', '..KrwK..'] * 7
     CL = {'K': K, 'r': (190, 34, 56, 255), 'R': (124, 22, 44, 255), 'w': (255, 250, 240, 255), 'y': (255, 219, 36, 255), 'Y': (255, 246, 170, 255)}
-    h = Image.new('RGBA', (8, len(T)))
+    h = Image.new('RGBA', (8 + len(T) // 3, len(T)))
     for y, l in enumerate(T):
         for x, q in enumerate(l):
-            if q in CL: h.putpixel((x, y), CL[q])
-    o, d = done('tg', [(h, 20, 3)]); dirt(o, d, 24, 6); R.append(save(o, 'tg'))
+            if q in CL: h.putpixel((x + y // 3, y), CL[q])
+    o, d = done('tg', [(h, 20 - (len(T) - 1) // 3, 3)]); dirt(o, d, 24, 6); R.append(save(o, 'tg'))
     # 소: 귀골봉은 자루를 땅에 박고 해골 머리가 위로
     t = cell('ox/slam', 11, 128, 112, 4); c = pick(t, lambda x, y: 45 <= x <= 59 and y <= 40 or 51 <= x <= 60 and y <= 49)
     o, d = done('ox', [(c, 15, 1)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'ox'))
