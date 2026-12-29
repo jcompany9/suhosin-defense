@@ -226,12 +226,24 @@ if __name__ == '__main__':
     def putd(n, i, f, ay=78): b = f.getbbox(); add(f'dg_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('awk', 'awaken')):
         for i, c in enumerate(dg(f)): putd(n, i, c)
-    for n in ('rb', 'tg', 'ox', 'dg'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
+    # 용(진, 뇌명금): art/mini/jin, 한 칸 96×96, 4칸씩, 발 (48,78). 효과: jk 감전, jl 이어지는 전류, js 벼락, jc 구름
+    def cells(f, w, h): im = Image.open(f'art/mini/jin/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
+    for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('solo', 'skill')):
+        for i, c in enumerate(cells(f, 96, 96)): b = c.getbbox(); add(f'jn_{n}{i}', c.crop(b), 48 - b[0], 78 - b[1])
+    for i, c in enumerate(cells('shock', 40, 40)[:12]): b = c.getbbox(); add(f'jk{i}', c.crop(b), 20 - b[0], 20 - b[1])
+    for i, c in enumerate(cells('link', 64, 32)): add(f'jl{i}', c.crop((5, 4, 59, 28)), 0, 12)
+    for i, c in enumerate(cells('strike', 64, 80)[:6]):  # 바닥에 둥글게 퍼지는 물결은 지운다 (원 효과 금지). 물결만 남는 뒤 두 장은 안 쓴다
+        for y in range(62, 80):
+            for x in range(64):
+                if abs(x - 32) > 7: c.putpixel((x, y), (0, 0, 0, 0))
+        b = c.getbbox(); add(f'js{i}', c.crop(b), 32 - b[0], 72 - b[1])
+    for i, c in enumerate(cells('cloud', 64, 32)): b = c.getbbox(); add(f'jc{i}', c.crop(b), 32 - b[0], 24 - b[1])
+    for n in ('rb', 'tg', 'ox', 'dg', 'jn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
-    x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 3600))
+    x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 4000))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
         if x + im.width + 1 > 1024: x = 0; y += rh + 1; rh = 0
         S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
-    assert y + rh <= 3600, '그림 묶음이 넘침'
+    assert y + rh <= 4000, '그림 묶음이 넘침'
     S = S.crop((0, 0, 1024, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
     t = Image.new('RGBA', S.size, (122, 176, 92, 255)); t.alpha_composite(S); t.convert('RGB').save('/tmp/tw.png')
