@@ -15,8 +15,8 @@ const EN={/* hp, sp 빠르기, ar 방어, D 때리는 힘, m 혼불, lf 새면 �
 const WV=[/* 웨이브: [적, 수, 사이(초), 처음 기다림] */
  [['s',9,.95,0]],[['s',18,.55,0]],[['t',5,1.6,0],['s',16,.5,3]],[['f',15,.6,0]],[['t',11,1.1,0],['w',9,1,4]],[['h',8,1.6,0],['s',28,.36,3]],[['f',16,.5,0],['t',12,.95,4],['w',12,.8,8]],[['h',10,1.3,0],['t',15,.85,5],['s',26,.3,8],['b',2,6,14],['w',12,.7,20]]];
 const GOLD0=330,LIFE=20,HERO={hp:220,D:[9,15],R:150,sp:112,cd:1,rs:15},
-/* 광란의 윤무: 겨누지 않고 사방으로 쏜다. 화살은 곧게 날다가 처음 부딪힌 적만 맞힌다. v 빠르기, D 피해, 마지막 두 발은 v2·D2로 N마리까지 꿰뚫는다 */
-WHIRL={cd:34,v:525,D:[28,40],v2:850,D2:[44,60],N:5},
+/* 광란의 윤무: 겨누지 않고 사방으로 쏜다. 화살은 곧게 날다가 처음 부딪힌 적만 맞힌다. v 빠르기, D 피해, 마지막 두 발은 v2·D2로 N마리까지 꿰뚫는다. R 둘레 안을 sp로 휘젓고 다닌다 */
+WHIRL={cd:34,v:525,D:[18,25],R:150,sp:300,v2:850,D2:[44,60],N:5},
 /* 호랑이: 사복검으로 앞쪽 여럿을 벤다(닿는 길이 W, 위아래 H, 한 번에 N마리). 도약베기: 뛰는 거리 R, 내려찍는 넓이 r */
 TIGER={hp:300,D:[15,22],sp:135,cd:1.6,rs:15,W:104,H:32,N:3},LEAP={cd:24,R:460,r:130,D:[44,60]},SPD=[1,2];
 /* ── 길 ── */
@@ -87,7 +87,13 @@ function twStep(t,dt){const k=lv(t),S=G0;if(t.eat){eatStep(t,dt);if(!t.eat)t.eb=
 function nearD(x,y){/* 장승 앞을 지나는 때의 길 거리 */let b=0,m=1e9;for(let d=0;d<=LEN;d+=6){const p=at(2,d),q=ED({x,y},p[0],p[1])/* 범위와 같은 납작한 거리 */;if(q<m){m=q;b=d}}return b}
 /* ── 병사와 영웅 ── */
 /* 토끼 광란의 윤무: 그림에 적힌 때마다 그 자리에서 그 방향으로 한 발씩 */
-function whirlStep(u,dt){const w=u.wh,B=MINIT.bolts;w.t+=dt;for(;w.i<B.length&&B[w.i][0]<=w.t;w.i++){const[,x,y,a,b,k,n]=B[w.i],L=n==56,v=L?WHIRL.v2:WHIRL.v*k;G0.sh.push({k:'wild',x:u.x+x*u.f/MK,y:u.y+y/MK,z:-y/MK,vx:a*u.f*v,vy:b*v,f:u.f,n,a:R2(...(L?WHIRL.D2:WHIRL.D))*(1+(u.ab||0)),N:L?WHIRL.N:1,H:[]});if(L||w.i%3==0)sfx('put')}
+/* 도는 구간(그림 0.6~2.6초)을 두 배로 빨리, 두 번 되풀이한다: 2초에 여덟 바퀴. 화살도 두 번 나간다 */
+const whirlTau=t=>t<.6||t>=2.6?t:.6+(t-.6)*2%2,WB=(()=>{const B=MINIT.bolts,S=B.filter(b=>b[6]!=56);return[...[0,1].flatMap(k=>S.map(b=>[.6+(b[0]-.6)/2+k,...b.slice(1)])),...B.filter(b=>b[6]==56)]})();
+function whirlStep(u,dt){const w=u.wh;w.t+=dt;
+ if(w.t>.6&&w.t<2.6){/* 처음 자리 둘레 R 안에서 아무 데로나 미끄러지듯 옮겨 다닌다. 끝나면 제자리로 걸어 돌아간다 */
+  if(!w.to||Math.hypot(w.to[0]-u.x,w.to[1]-u.y)<8){let q;for(let i=0;i<12;i++){const a=R2(0,6.283),d=R2(.45,1)*WHIRL.R;q=roadside(u.rx+Math.cos(a)*d,u.ry+Math.sin(a)*d*EY);if(Math.hypot(q[0]-u.x,q[1]-u.y)>70)break}w.to=q}
+  const dx=w.to[0]-u.x,dy=w.to[1]-u.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,WHIRL.sp*dt);u.x+=dx/d*v;u.y+=dy/d*v;if(Math.random()<dt*30)dust(u.x,u.y+4,1,['#e0c090','#c8a070','#f4e4c0'],40)}
+ for(;w.i<WB.length&&WB[w.i][0]<=w.t;w.i++){const[,x,y,a,b,k,n]=WB[w.i],L=n==56,v=L?WHIRL.v2:WHIRL.v*k;G0.sh.push({k:'wild',x:u.x+x*u.f/MK,y:u.y+y/MK,z:-y/MK,vx:a*u.f*v,vy:b*v,f:u.f,n,a:R2(...(L?WHIRL.D2:WHIRL.D))*(1+(u.ab||0)),N:L?WHIRL.N:1,H:[]});if(L||w.i%4==0)sfx('put')}
  if(w.t>=3.23){u.wh=null;u.cd=.3}}
 /* 아무 데나 날아가는 화살: 발밑 자리(y+z)가 적과 겹치면 맞는다 */
 function wildStep(b,dt){for(let i=0;i<2&&!b.end;i++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;for(const e of G0.es)if(!e.dead&&e.d>30&&!b.H.includes(e)&&Math.abs(b.x-e.x)<EN[e.k].r+7&&Math.abs(b.y+b.z-e.y)<14){b.H.push(e);hit(e,b.a*(held(e)?RU.shatter:1));fx('hit',b.x,b.y,.22);if(b.H.length>=b.N){b.end=1;break}}}
@@ -147,7 +153,7 @@ function fxStep(dt){const S=G0;for(const f of S.fx)f.t+=dt;S.fx=S.fx.filter(f=>f
 const CALLCD=16;
 function cast(k,x,y){if(G0.over)return 0;
  if(k=='leap'){const h=G0.us[1];if(G0.ln>0||h.dead||h.lp)return 0;[x,y]=leapTo(h,x,y);G0.ln=LEAP.cd;h.f=x<h.x?-1:1;const x1=x-34*h.f/* 칼끝이 그 자리에 꽂히게 조금 못 미쳐 내린다 */,D=Math.hypot(x1-h.x,y-h.y)*MK,k=Math.max(.85,Math.min(1.75,(D/128)**.6));h.lp={x0:h.x,y0:h.y,x1,y1:y,X:x,Y:y,t:0,q:0,h:0,A:.41*k,H:Math.max(0,k-1)*46};h.tg=null;h.go=0;h.hit=null;h.eng=0;h.rx=x1;h.ry=y;sfx('charge');return 1}
- if(k=='rain'){const h=G0.us[0];if(G0.rn>0||h.dead||h.wh)return 0;G0.rn=WHIRL.cd;h.wh={t:0,i:0};h.go=0;h.rx=h.x;h.ry=h.y;h.hit=null;h.at=9;sfx('charge');return 1}
+ if(k=='rain'){const h=G0.us[0];if(G0.rn>0||h.dead||h.wh)return 0;G0.rn=WHIRL.cd;h.wh={t:0,i:0};h.go=0;h.tg=null;h.eng=0;h.rx=h.x;h.ry=h.y;h.hit=null;h.at=9;sfx('charge');return 1}
  if(G0.cl>0)return 0;const q=near(x,y);if(q[2]>38){x=q[0];y=q[1]}G0.cl=CALLCD;for(let j=0;j<2;j++){const X=x+(j?13:-13),Y=y+(j?5:-4);G0.us.push({tmp:20,x:X,y:Y,rx:X,ry:Y,l:1,hp:45,mx:45,D:[2,5],ar:0,at:9,cd:0,f:1,eg:58,sp:58});fx('root',X,Y,.5)}sfx('thud');return 1}
 function heroGo(x,y,i=0){const h=G0.us[i];if(h.dead||h.lp||h.wh)return;[x,y]=roadside(x,y);h.rx=x;h.ry=y;h.tg=null;h.go=1;h.hit=null;fx('flag',x,y,.7);sfx('put')}
 /* ── 화면 크기: 도트 하나가 폰 점 몇 개(S)인지. 세로 360칸이라 720·1080·1440·4K에 딱 떨어진다.
@@ -204,7 +210,7 @@ function manP(u){shade(u.x,u.y,6);if(MJ['mn0_0']){/* 정식 병사 그림: 0~3 �
 const RF=(k,t,M=MINIT)=>{/* 지신 장면: 지난 시간(초) → 몇째 장. 끝났으면 -1 */const L=M[k];t*=1000;for(let i=0;i<L.length;i++){if(t<L[i])return i;t-=L[i]}return-1};
 function downP(u,P){const x=u.x,y=u.y;{const d=u.rs-u.dead,i=RF('down',d);if(u.dead>1||Math.floor(tm*9)%2)sp(P+'down'+(i<0?5:i),x,y,u.f);if(d>.35&&!SHD)for(let i=0;i<3;i++){/* 어질어질 도는 별 */const a=tm*4+i*2.094,X=Math.round(x*MK+3+Math.cos(a)*13),Y=Math.round(y*MK-30+Math.sin(a)*4);bx(X-2,Y-1,5,3,'#261822');bx(X-1,Y-2,3,5,'#261822');bx(X-1,Y,3,1,'#ffd84a');bx(X,Y-1,1,3,'#ffd84a');bx(X,Y,1,1,'#fff6c0')}num(Math.ceil(u.dead),x,y,-46,'#ffe08a')}}
 function heroP(u){if(u.who=='tg')return tigerP(u);const x=u.x,y=u.y;if(u.dead)return downP(u,'rb_');
- if(sel&&sel.t=='hero'&&sel.i==0)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ffd860');shade(x,y,8);let n='idle'+Math.floor(tm*9)%24;const c=u.wh?RF('whirl',u.wh.t):-1,s=u.at<1.22/ASP?RF('shoot',u.at*ASP):-1;if(c>=0)n='whirl'+c;else if(u.mv)n='run'+Math.floor(tm*20)%12;else if(s>=0)n='shoot'+s;sp('rb_'+n,x,y,u.f,u.fl);bar(x,y,c>=0?-46:-38,18,u.hp/u.mx,'#6ae0f0');blessP(u)}
+ if(sel&&sel.t=='hero'&&sel.i==0)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ffd860');shade(x,y,8);let n='idle'+Math.floor(tm*9)%24;const c=u.wh?RF('whirl',whirlTau(u.wh.t)):-1,s=u.at<1.22/ASP?RF('shoot',u.at*ASP):-1;if(c>=0)n='whirl'+c;else if(u.mv)n='run'+Math.floor(tm*20)%12;else if(s>=0)n='shoot'+s;sp('rb_'+n,x,y,u.f,u.fl);bar(x,y,c>=0?-46:-38,18,u.hp/u.mx,'#6ae0f0');blessP(u)}
 function blessP(u){const x=u.x,y=u.y;if(u.sb){/* 신내림 표시: 금빛 방울과 반짝이 */const X=x*MK+13,Y=y*MK-42;bx(X-1,Y-1,7,8,'#261822');bx(X+1,Y,3,1,'#ffd84a');bx(X,Y+1,5,4,'#ffd84a');bx(X,Y+1,1,3,'#fff6c0');bx(X+2,Y+5,1,1,'#c8302c');if(u.ab){bx(X+7,Y,3,1,'#ff8a50');bx(X+8,Y-1,1,5,'#ff8a50')}const a=tm*3;bx(x*MK+Math.cos(a)*11,y*MK-10-(tm*14)%18,1,1,'#ffe070');bx(x*MK-Math.cos(a)*11,y*MK-10-(tm*14+9)%18,1,1,'#fff6c0')}}
 function tigerP(u){const x=u.x,y=u.y;if(u.dead)return downP(u,'tg_');const p=u.lp;
  if(p){const T=leapTau(p),n='tg_sky'+Math.max(0,RF('sky',T,TIGT));if(p.q>0&&p.q<1)shade(x,y,7);else shade(x,y,8);
