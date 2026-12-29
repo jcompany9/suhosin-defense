@@ -28,7 +28,7 @@ const ED=(a,x,y)=>Math.hypot(a.x-x,(a.y-y)/EY),dist=(a,b)=>Math.hypot(a.x-b.x,a.
 /* ── 상태 ── */
 let G0=null/* 이번 판 */,el=null,cv=null,g=null,raf=0,last=0,sel=null/* {t:'plot'|'tw'|'hero'} */,pick=null,mode=null/* 'leap'|'call'|'rally' */,aim=null,hov=-1,tm=0,sig='',HI=0/* 마지막에 고른 지신: 0 토끼 1 호랑이 */;
 const fresh=()=>({t:0,gold:GOLD0,life:LIFE,w:0,nx:null,q:[],es:[],tw:[],us:[],sh:[],fx:[],pt:[],rn:0,cl:0,ln:0,spd:1,pause:0,over:0,shk:0,kills:0,burnt:0,kit:KIT&&JSD.pick.on?KIT.slice(0,JSD.pick.count):KS.slice()/* 이 판에 가져온 장승. 셋 고르기를 켜면 KIT만 */});let KIT=null;
-function mkHero(w,x){const h=w=='tg'?TIGER:HERO;return{hero:1,who:w,rs:h.rs,x,y:372,rx:x,ry:372,hp:h.hp,mx:h.hp,D:h.D,ar:w=='tg'?.2:.1,cd:0,at:9,f:1,eg:w=='tg'?54:46,sp:h.sp}}
+function mkHero(w,x){const h=w=='tg'?TIGER:HERO;return{hero:1,who:w,rs:h.rs,x,y:372,rx:x,ry:372,hp:h.hp,mx:h.hp,D:h.D,ar:w=='tg'?.2:.1,cd:0,at:9,f:1,eg:w=='tg'?54:32/* 토끼는 길가에 서면 안 막고 쏘기만 한다 */,sp:h.sp}}
 const fx=(k,x,y,D,m)=>G0.fx.push({k,x,y,t:0,D,...m}),dust=(x,y,n,c,v=60)=>{for(let i=0;i<n;i++)G0.pt.push({x:x+R2(-6,6),y:y+R2(-3,3),vx:R2(-v,v),vy:R2(-v*1.1,-8),t:R2(.25,.6),c:c[Math.random()*c.length|0]})};
 /* 땅 솟기: 넓이 R 안의 바닥을 2도트 조각으로 떠서 저마다 다른 때에 튀어 올린다. den 촘촘함, H 가운데 높이(도트) */
 let MPX=null;function quake(x,y,R,den,H){if(!MPX){if(!IM.map.width)return;const c=document.createElement('canvas');c.width=IM.map.width;c.height=IM.map.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(IM.map,0,0);MPX=q.getImageData(0,0,c.width,c.height)}
@@ -86,6 +86,11 @@ function twStep(t,dt){const k=lv(t),S=G0;if(t.eat){eatStep(t,dt);if(!t.eat)t.eb=
  if(t.k=='bm'){/* 귀화전염: 아직 불이 안 붙은 적부터 */const pk=()=>{const L=S.es.filter(e=>inR(e,4)),N=L.filter(e=>!(e.bn&&e.bn.t>0)&&!S.sh.some(b=>b.k=='seed'&&b.e==e));return far(N)||(L.length?L.reduce((a,b)=>(b.bn?b.bn.t:0)<(a.bn?a.bn.t:0)?b:a):null)},e=pk();if(!e)return;fire(1,()=>{const e=pk();if(e){const[x,y]=hd(t);S.sh.push({k:'seed',x,y,e,v:250,bn:k,gen:0,big:1});sfx('charge')}})}}
 function nearD(x,y){/* 장승 앞을 지나는 때의 길 거리 */let b=0,m=1e9;for(let d=0;d<=LEN;d+=6){const p=at(2,d),q=ED({x,y},p[0],p[1])/* 범위와 같은 납작한 거리 */;if(q<m){m=q;b=d}}return b}
 /* ── 병사와 영웅 ── */
+/* 지신은 길로만 다닌다. WALK: 길 가운데에서 벗어날 수 있는 거리. 호랑이는 길 위, 토끼는 길가 풀밭까지. DASH: 가라고 했을 때 달리는 배수 */
+const WALK={rb:56,tg:24},DASH=1.5;
+function road(x,y){/* 길 가운데 줄에서 가장 가까운 곳: 걸어온 거리 d, 옆으로 벗어난 만큼 o(왼쪽 −, 오른쪽 +), 그 점 X,Y */let b=null,m=1e9,D=0;for(let i=1;i<WAY.length;i++){const a=WAY[i-1],L=SEG[i-1],ux=(WAY[i][0]-a[0])/L,uy=(WAY[i][1]-a[1])/L,q=Math.max(0,Math.min(L,(x-a[0])*ux+(y-a[1])*uy)),X=a[0]+ux*q,Y=a[1]+uy*q,w=Math.hypot(x-X,y-Y);if(w<m){m=w;b={d:D+q,o:(x-X)*-uy+(y-Y)*ux,X,Y,w}}D+=L}return b}
+function onRoad(x,y,W){let q=road(x,y);if(W>30&&KRMAP.plot.some(p=>Math.abs(x-p[0])<36&&Math.abs(y-p[1])<26))W=28;/* 장승 터는 비켜 선다 */const k=q.w>W?W/q.w:1;return[Math.max(20,Math.min(940,q.X+(x-q.X)*k)),Math.max(34,Math.min(530,q.Y+(y-q.Y)*k))]}
+function route(u,x,y){/* 지금 자리에서 (x,y)까지 길을 따라가는 꺾임 자리들 */const A=road(u.x,u.y),B=road(x,y),P=[];let D=0;const c=v=>Math.max(-22,Math.min(22,v));for(let i=1;i<WAY.length-1;i++){D+=SEG[i-1];if(D>Math.min(A.d,B.d)+4&&D<Math.max(A.d,B.d)-4){const t=(D-A.d)/(B.d-A.d),o=c(A.o)+(c(B.o)-c(A.o))*t,p=WAY[i],n=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[-(b[1]-a[1])/l,(b[0]-a[0])/l]},M=n(WAY[i-1],p),N=n(p,WAY[i+1]);P.push([D,p[0]+(M[0]+N[0])*o,p[1]+(M[1]+N[1])*o])}}if(A.d>B.d)P.reverse();const R=P.map(p=>[p[1],p[2]]);if(A.w>40)R.unshift([A.X+(u.x-A.X)*22/A.w,A.Y+(u.y-A.Y)*22/A.w]);R.push([x,y]);return R}
 /* 토끼 광란의 윤무: 그림에 적힌 때마다 그 자리에서 그 방향으로 한 발씩 */
 /* 도는 구간(그림 0.6~2.6초)을 두 배로 빨리, 두 번 되풀이한다: 2초에 여덟 바퀴. 화살도 두 번 나간다 */
 const whirlTau=t=>t<.6||t>=2.6?t:.6+(t-.6)*2%2,WB=(()=>{const B=MINIT.bolts,S=B.filter(b=>b[6]!=56);return[...[0,1].flatMap(k=>S.map(b=>[.6+(b[0]-.6)/2+k,...b.slice(1)])),...B.filter(b=>b[6]==56)]})();
@@ -103,7 +108,7 @@ const WSP=1.25;
 function whipHit(u){const L=G0.es.filter(o=>!o.dead&&o.d>70&&(o.x-u.x)*u.f>-10&&Math.abs(o.x-u.x)<TIGER.W&&Math.abs(o.y-u.y)<TIGER.H).sort((a,b)=>(b==u.ht)-(a==u.ht)||b.d-a.d).slice(0,TIGER.N);for(const o of L){hit(o,u.ha*(held(o)?RU.shatter:1));fx('hit',o.x,o.y-EN[o.k].h*.4,.25)}sfx('swd')}
 /* 호랑이 도약베기: 0.35초 웅크림 → 난다(멀수록 오래, 높이) → 내려찍기 → 추스름. tau는 그림 시트의 시간 */
 const roadside=(x,y)=>{/* 숲으로는 못 간다 */const q=near(x,y);if(q[2]>96){const s=96/q[2];x=q[0]+(x-q[0])*s;y=q[1]+(y-q[1])*s}return[Math.max(20,Math.min(940,x)),Math.max(30,Math.min(530,y))]};
-function leapTo(u,x,y){/* 뛸 수 있는 거리 안으로 당긴 내려찍을 자리 */const d=ED(u,x,y);if(d>LEAP.R){const k=LEAP.R/d;x=u.x+(x-u.x)*k;y=u.y+(y-u.y)*k}return roadside(x,y)}
+function leapTo(u,x,y){/* 뛸 수 있는 거리 안으로 당긴 내려찍을 자리 */const d=ED(u,x,y);if(d>LEAP.R){const k=LEAP.R/d;x=u.x+(x-u.x)*k;y=u.y+(y-u.y)*k}return onRoad(x,y,WALK.tg)}
 /* 그림에 든 높이(66) 말고 더 띄울 높이. 위쪽 길에서는 머리가 화면 밖으로 안 나가게 도로 내린다 */
 const leapH=(p,q,y)=>{const w=Math.sin(q*3.1416);const b=66*Math.min(1,w*1.4);return Math.min(p.H*w,Math.max(-b,y*MK+TY-b-48))};
 const leapTau=p=>p.t<.35?p.t:p.t<.35+p.A?.35+(p.t-.35)/p.A*.41:.76+p.t-.35-p.A;
@@ -119,7 +124,7 @@ function unit(u,dt){if(u.hero){/* 신내림: 겹치지 않고 가장 센 것 하
  if(u.tmp&&(u.tmp-=dt)<=0){u.gone=1;dust(u.x,u.y-8,8,['#a87040','#d8a860']);return}
  let e=u.tg;if(e&&(e.dead||e.out||ED(e,u.rx,u.ry)>u.eg+26))e=u.tg=null;
  const go=(x,y,v)=>{if(u.who=='tg'&&!u.go&&u.at<1.06/WSP)return 0;/* 휘두르는 동안은 제자리 */const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d<=v*dt+.5){u.x=x;u.y=y;return 1}u.x+=dx/d*v*dt;u.y+=dy/d*v*dt;if(Math.abs(dx)>2)u.f=dx<0?-1:1;u.mv=1;return 0};u.mv=0;
- if(u.go){/* 가라고 한 곳까지는 싸우지 않고 간다 */u.idl=0;if(go(u.rx,u.ry,u.sp))u.go=0;return}
+ if(u.go){/* 가라고 한 곳까지는 싸우지 않고 간다 */u.idl=0;const P=u.path,q=P&&P[0]||[u.rx,u.ry];if(go(q[0],q[1],u.sp*(u.hero?DASH:1))){if(P)P.shift();if(!P||!P.length)u.go=0}return}
  if(!e){/* 아직 아무도 안 막은 적부터 */let b=null,m=-1e9;for(const o of G0.es){if(o.dead||EN[o.k].fly||o.d<90||ED(o,u.rx,u.ry)>u.eg)continue;const n=G0.us.filter(v=>v.tg==o).length,s=o.d-n*1000;if(n<3&&s>m){m=s;b=o}}if(b){e=u.tg=b;u.sd=G0.us.filter(v=>v.tg==b&&v!=u).length}}
  if(e){u.idl=0;const r=EN[e.k].r+11,s=[[1,0],[-1,1],[.6,9]][Math.min(2,u.sd)],X=e.x+s[0]*r,Y=e.y+s[1];const ok=u.eng?dist(u,{x:X,y:Y})<14||go(X,Y,u.sp*1.5):go(X,Y,u.sp*1.5);u.eng=ok?1:0;if(ok){u.f=e.x<u.x?-1:1;if(u.cd<=0){u.cd=u.who=='tg'?TIGER.cd/hs:u.hero?HERO.cd/hs:1.1;u.at=0;const a=R2(...u.D)*(1+(u.ab||0));if(u.who=='tg')u.hit=.7/WSP/hs,u.ha=a,u.ht=e;else if(u.hero)bolts(u,e,a,hs);else u.hit=.16,u.ha=a;}}
   if(u.who!='tg'&&u.hit!=null&&(u.hit-=dt)<=0){u.hit=null;if(!e.dead){/* 삼지창: 찌르는 쪽에 겹쳐 선 적까지 */const L=[e];if(u.pi>1)for(const o of G0.es)if(o!=e&&!o.dead&&!EN[o.k].fly&&L.length<u.pi&&(o.x-u.x)*u.f>-4&&Math.abs(o.x-u.x)<52&&Math.abs(o.y-u.y)<24)L.push(o);if(L.length>1)fx('stab',u.x+18*u.f,u.y-14,.2,{f:u.f});for(const o of L)hit(o,u.ha);if(Math.random()<.4)sfx('swd')}}return}
@@ -152,10 +157,10 @@ function fxStep(dt){const S=G0;for(const f of S.fx)f.t+=dt;S.fx=S.fx.filter(f=>f
 /* ── 스킬 ── */
 const CALLCD=16;
 function cast(k,x,y){if(G0.over)return 0;
- if(k=='leap'){const h=G0.us[1];if(G0.ln>0||h.dead||h.lp)return 0;[x,y]=leapTo(h,x,y);G0.ln=LEAP.cd;h.f=x<h.x?-1:1;const x1=x-34*h.f/* 칼끝이 그 자리에 꽂히게 조금 못 미쳐 내린다 */,D=Math.hypot(x1-h.x,y-h.y)*MK,k=Math.max(.85,Math.min(1.75,(D/128)**.6));h.lp={x0:h.x,y0:h.y,x1,y1:y,X:x,Y:y,t:0,q:0,h:0,A:.41*k,H:Math.max(0,k-1)*46};h.tg=null;h.go=0;h.hit=null;h.eng=0;h.rx=x1;h.ry=y;sfx('charge');return 1}
+ if(k=='leap'){const h=G0.us[1];if(G0.ln>0||h.dead||h.lp)return 0;[x,y]=leapTo(h,x,y);G0.ln=LEAP.cd;h.f=x<h.x?-1:1;const[x1,y1]=onRoad(x-34*h.f,y,WALK.tg)/* 칼끝이 그 자리에 꽂히게 조금 못 미쳐, 길 위에 내린다 */,D=Math.hypot(x1-h.x,y1-h.y)*MK,k=Math.max(.85,Math.min(1.75,(D/128)**.6));h.lp={x0:h.x,y0:h.y,x1,y1,X:x,Y:y,t:0,q:0,h:0,A:.41*k,H:Math.max(0,k-1)*46};h.tg=null;h.go=0;h.hit=null;h.eng=0;h.rx=x1;h.ry=y1;sfx('charge');return 1}
  if(k=='rain'){const h=G0.us[0];if(G0.rn>0||h.dead||h.wh)return 0;G0.rn=WHIRL.cd;h.wh={t:0,i:0};h.go=0;h.tg=null;h.eng=0;h.rx=h.x;h.ry=h.y;h.hit=null;h.at=9;sfx('charge');return 1}
  if(G0.cl>0)return 0;const q=near(x,y);if(q[2]>38){x=q[0];y=q[1]}G0.cl=CALLCD;for(let j=0;j<2;j++){const X=x+(j?13:-13),Y=y+(j?5:-4);G0.us.push({tmp:20,x:X,y:Y,rx:X,ry:Y,l:1,hp:45,mx:45,D:[2,5],ar:0,at:9,cd:0,f:1,eg:58,sp:58});fx('root',X,Y,.5)}sfx('thud');return 1}
-function heroGo(x,y,i=0){const h=G0.us[i];if(h.dead||h.lp||h.wh)return;[x,y]=roadside(x,y);h.rx=x;h.ry=y;h.tg=null;h.go=1;h.hit=null;fx('flag',x,y,.7);sfx('put')}
+function heroGo(x,y,i=0){const h=G0.us[i];if(h.dead||h.lp||h.wh)return;[x,y]=onRoad(x,y,WALK[h.who]);h.path=route(h,x,y);h.rx=x;h.ry=y;h.tg=null;h.go=1;h.hit=null;fx('flag',x,y,.7);sfx('put')}
 /* ── 화면 크기: 도트 하나가 폰 점 몇 개(S)인지. 세로 360칸이라 720·1080·1440·4K에 딱 떨어진다.
    그림 도트는 크지만 자리는 폰 점 단위(1/ML)로 움직여서 뚝뚝 끊기지 않는다 ── */
 let S=3,S0=3,CX=480,CY=272,VW=0,VH=0,ML=1,PIN=0,TX=0,TY=0;
@@ -210,13 +215,13 @@ function manP(u){shade(u.x,u.y,6);if(MJ['mn0_0']){/* 정식 병사 그림: 0~3 �
 const RF=(k,t,M=MINIT)=>{/* 지신 장면: 지난 시간(초) → 몇째 장. 끝났으면 -1 */const L=M[k];t*=1000;for(let i=0;i<L.length;i++){if(t<L[i])return i;t-=L[i]}return-1};
 function downP(u,P){const x=u.x,y=u.y;{const d=u.rs-u.dead,i=RF('down',d);if(u.dead>1||Math.floor(tm*9)%2)sp(P+'down'+(i<0?5:i),x,y,u.f);if(d>.35&&!SHD)for(let i=0;i<3;i++){/* 어질어질 도는 별 */const a=tm*4+i*2.094,X=Math.round(x*MK+3+Math.cos(a)*13),Y=Math.round(y*MK-30+Math.sin(a)*4);bx(X-2,Y-1,5,3,'#261822');bx(X-1,Y-2,3,5,'#261822');bx(X-1,Y,3,1,'#ffd84a');bx(X,Y-1,1,3,'#ffd84a');bx(X,Y,1,1,'#fff6c0')}num(Math.ceil(u.dead),x,y,-46,'#ffe08a')}}
 function heroP(u){if(u.who=='tg')return tigerP(u);const x=u.x,y=u.y;if(u.dead)return downP(u,'rb_');
- if(sel&&sel.t=='hero'&&sel.i==0)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ffd860');shade(x,y,8);let n='idle'+Math.floor(tm*9)%24;const c=u.wh?RF('whirl',whirlTau(u.wh.t)):-1,s=u.at<1.22/ASP?RF('shoot',u.at*ASP):-1;if(c>=0)n='whirl'+c;else if(u.mv)n='run'+Math.floor(tm*20)%12;else if(s>=0)n='shoot'+s;sp('rb_'+n,x,y,u.f,u.fl);bar(x,y,c>=0?-46:-38,18,u.hp/u.mx,'#6ae0f0');blessP(u)}
+ if(sel&&sel.t=='hero'&&sel.i==0)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ffd860');shade(x,y,8);let n='idle'+Math.floor(tm*9)%24;const c=u.wh?RF('whirl',whirlTau(u.wh.t)):-1,s=u.at<1.22/ASP?RF('shoot',u.at*ASP):-1;if(c>=0)n='whirl'+c;else if(u.mv)n='run'+Math.floor(tm*(u.go?26:20))%12;else if(s>=0)n='shoot'+s;sp('rb_'+n,x,y,u.f,u.fl);bar(x,y,c>=0?-46:-38,18,u.hp/u.mx,'#6ae0f0');blessP(u)}
 function blessP(u){const x=u.x,y=u.y;if(u.sb){/* 신내림 표시: 금빛 방울과 반짝이 */const X=x*MK+13,Y=y*MK-42;bx(X-1,Y-1,7,8,'#261822');bx(X+1,Y,3,1,'#ffd84a');bx(X,Y+1,5,4,'#ffd84a');bx(X,Y+1,1,3,'#fff6c0');bx(X+2,Y+5,1,1,'#c8302c');if(u.ab){bx(X+7,Y,3,1,'#ff8a50');bx(X+8,Y-1,1,5,'#ff8a50')}const a=tm*3;bx(x*MK+Math.cos(a)*11,y*MK-10-(tm*14)%18,1,1,'#ffe070');bx(x*MK-Math.cos(a)*11,y*MK-10-(tm*14+9)%18,1,1,'#fff6c0')}}
 function tigerP(u){const x=u.x,y=u.y;if(u.dead)return downP(u,'tg_');const p=u.lp;
  if(p){const T=leapTau(p),n='tg_sky'+Math.max(0,RF('sky',T,TIGT));if(p.q>0&&p.q<1)shade(x,y,7);else shade(x,y,8);
   if(!SHD&&p.q>.02&&p.q<1)for(let i=4;i>0;i--){/* 잔상 */const t={...p,t:p.t-i*.045},b=leapTau(t);if(b<.33)continue;const q=Math.max(0,Math.min(1,(b-.32)/.44));sp('tg_sky'+Math.max(0,RF('sky',b,TIGT)),p.x0+(p.x1-p.x0)*q,p.y0+(p.y1-p.y0)*q,u.f,i>2,0,-Math.round(leapH(p,q,p.y0+(p.y1-p.y0)*q)),.34-i*.06)}
   sp(n,x,y,u.f,0,0,-Math.round(p.h));if(T>1)bar(x,y,-40,20,u.hp/u.mx,'#6ae0f0');return}
- if(sel&&sel.t=='hero'&&sel.i==1)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ff9a50');shade(x,y,8);const hs=1+(u.sb||0),s=u.at<1.06/WSP?RF('whip',u.at*WSP,TIGT):-1;let n;if(u.mv)n='run'+Math.floor(tm*17)%12;else if(s>=0)n='whip'+s;else n='idle'+Math.max(0,RF('idle',tm%1.8,TIGT));sp('tg_'+n,x,y,u.f,u.fl);bar(x,y,-40,20,u.hp/u.mx,'#6ae0f0');blessP(u)}
+ if(sel&&sel.t=='hero'&&sel.i==1)ringP(x,y,13+Math.round(Math.sin(tm*6)),6,'#c0f8ff');ringP(x,y,11,5,'#ff9a50');shade(x,y,8);const hs=1+(u.sb||0),s=u.at<1.06/WSP?RF('whip',u.at*WSP,TIGT):-1;let n;if(u.mv)n='run'+Math.floor(tm*(u.go?24:17))%12;else if(s>=0)n='whip'+s;else n='idle'+Math.max(0,RF('idle',tm%1.8,TIGT));sp('tg_'+n,x,y,u.f,u.fl);bar(x,y,-40,20,u.hp/u.mx,'#6ae0f0');blessP(u)}
 function foeP(e){const m=EN[e.k],fly=m.fly?-10-Math.round(Math.sin(tm*4+e.ph)*2):0,hop=e.hop>0?-Math.round(Math.sin(e.hop/.22*3.14)*7):0,lu=e.at<.24?Math.round(Math.sin(e.at/.24*3.14)*5)*e.f:0,st=held(e),n=e.k+'_'+(e.hold||st?0:Math.floor(tm*(m.sp>60?14:8)+e.ph)%4);shade(e.x,e.y,m.r*.8);const fy=e.pet>0?(m.fly?-10:0):fly+hop;sp(n,e.x,e.y,e.f,e.fl,st?0:lu,fy);const T0=fly-Math.round(m.h*MK),X=e.x*MK,Y=e.y*MK;
  if(e.pet>0)spG(n,e.x,e.y,e.f,0,fy,Math.min(1,(e.c0||0)/.22));
  if(e.bn&&!SHD){/* 푸른 불: 발밑 빛, 몸 둘레로 타오르는 불꽃, 머리 위 도깨비불 */g.globalAlpha=.3+Math.sin(tm*9+e.ph)*.08;disc2(e.x,e.y,m.r*1.25,m.r*.5,'#40b8ff');g.globalAlpha=1;const N=m.big?10:6;for(let i=0;i<N;i++){const f=(tm*1.3+i/N+e.ph)%1,a=i*2.4+e.ph,x=X+Math.round(Math.cos(a)*m.r*.8+Math.sin(tm*7+i)),y=Y+fly+1-Math.round(f*m.h*MK*.8);flame(x,y,f<.7?1:2,Math.floor(tm*10+i)%2,f>.8?.5:1)}
@@ -246,6 +251,7 @@ function draw(){const Z=G0,sk=()=>Z.shk>0?Math.round(R2(-1.4,1.4)):0;TX=snap(VW/
  const rot=(b,f)=>{g.save();g.translate(snap(b.x*MK),snap(b.y*MK));g.rotate(b.an||0);f();g.restore()},R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  for(const b of Z.sh){if(b.w>0)continue;if(b.k=='tal')rot(b,()=>{const w=Math.floor(tm*16)%2;R(-6,-3,12,7,'#261822');R(-5,-2,10,5,'#ffe07a');R(-3,w-1,2,2,'#d83a2c');R(0,-w,2,2,'#d83a2c');R(3,w-1,1,2,'#d83a2c')});else if(b.k=='soul'){disc2(b.x,b.y,3,3,'#c88a20');disc2(b.x,b.y,2,2,'#ffe070');if(Math.random()<.4)Z.pt.push({x:b.x,y:b.y,vx:R2(-12,12),vy:R2(-16,0),t:.3,c:'#ffd84a'})}else if(b.k=='wild'){const q=MJ['wb'+b.n];g.setTransform(b.f<0?-ML:ML,0,0,ML,Math.round((TX+b.x*MK)*ML),Math.round((TY+b.y*MK)*ML));g.drawImage(IM.mini,q[0],q[1],q[2],q[3],-q[4],-q[5],q[2],q[3]);base();for(let i=1;i<4;i++)bx(b.x*MK-b.vx*MK*(.018+i*.008),b.y*MK-b.vy*MK*(.018+i*.008),i<2?2:1,1,i<2?'#ffd890':'#ff9a4a')}else if(b.k=='seed'){flame(b.x*MK,b.y*MK+5,b.big?0:1,Math.floor(tm*14)%2);if(Math.random()<.5)Z.pt.push({x:b.x,y:b.y,vx:R2(-14,14),vy:R2(-20,0),t:.4,c:'#50d8ff'},{x:b.x,y:b.y,vx:R2(-8,8),vy:R2(-8,4),t:.3,c:'#b8f4ff'})}else rot(b,()=>{const q=MJ.bolt;g.drawImage(IM.mini,q[0],q[1],q[2],q[3],-q[4],-q[5],q[2],q[3]);R(-14,0,5,1,'#ffe0a0');R(-18,0,3,1,'#ff9a4a')})}
  for(const p of Z.pt)bx(p.x*MK,p.y*MK,p.t>.25?2:1,p.t>.25?2:1,p.c);sunlight();for(const f of Z.fx)fxT(f);
+ if(sel&&sel.t=='hero'&&!mode){/* 지신을 고르면 갈 수 있는 길을 점으로 보여 준다 */for(let d=20;d<LEN;d+=22){const p=at(2,d+tm*20%22);bx(p[0]*MK-2,p[1]*MK-2,4,4,'#261822');bx(p[0]*MK-1,p[1]*MK-1,2,2,sel.i?'#ffb060':'#ffe8a0')}}
  if(mode=='leap'){/* 도약베기: 뛸 수 있는 거리, 내려찍을 넓이, 날아갈 길 */const h=Z.us[1];if(!h.dead){aimR(h.x,h.y,LEAP.R,'#ffd070',0);if(aim){const[a,b]=leapTo(h,...aim),D=Math.hypot(a-h.x,b-h.y),H=46+D*.12;aimR(a,b,LEAP.r,'#ff5a2a',.26);for(let i=1;i<14;i++){const q=(i+tm*3%1)/15;const X=Math.round((h.x+(a-h.x)*q)*MK),Y=Math.round((h.y+(b-h.y)*q)*MK-Math.sin(q*3.14)*H-8);bx(X-2,Y-2,5,5,'#261822');bx(X-1,Y-1,3,3,'#ffd070');bx(X-1,Y-1,1,1,'#fff6d8')}}}}
  else if(aim&&mode){if(mode=='rally')flagP(aim[0],aim[1],sel&&ED(sel.o,aim[0],aim[1])<=lv(sel.o).range?'#e8483a':'#888');else range(aim[0],aim[1],26,'#e8c070')}
  g.setTransform(1,0,0,1,0,0)}
@@ -315,5 +321,5 @@ function open(){if(el)return;auto=0;el=document.createElement('div');el.id='kr';
 function close(win){cancelAnimationFrame(raf);removeEventListener('resize',size);removeEventListener('keydown',key,true);el.remove();el=null;PT.clear();auto=1;WREADY=0;const st=Q.MS().st;let from=null;
  if(win&&st>=(Q.S.m.wmx||1)&&st<WEND){/* 처음 깼으면 다음 판을 연다 (wideEnd와 같은 일) */Q.idleDay(1);Q.MS().farm=0;Q.S.m.wmx=Q.MS().st;NEWZ=wideJoin();from=wno(st)-1}
  Q.idleUnits();Q.setB(null);setMap();window.dispatchEvent(new Event('resize'));save();if(from!=null){showHub(from);if(NEWZ!=null){const t=NEWZ;NEWZ=null;setTimeout(()=>newZ(t),1700)}}else showHub()}
-return{LEAP,TIGER,WHIRL,open,close,set kit(v){KIT=v},JSD,ignite,cc,lv,get S(){return G0},get on(){return!!el},get slow(){return[SLOW,FMS]},build,sell,rally,cast,heroGo,callWave,step,draw,hud,run,at,LEN,TW,EN,WV,cost,view:()=>({S,S0,VW,VH,ML,CX,CY}),toS}})();
+return{LEAP,TIGER,WHIRL,road,open,close,set kit(v){KIT=v},JSD,ignite,cc,lv,get S(){return G0},get on(){return!!el},get slow(){return[SLOW,FMS]},build,sell,rally,cast,heroGo,callWave,step,draw,hud,run,at,LEN,TW,EN,WV,cost,view:()=>({S,S0,VW,VH,ML,CX,CY}),toS}})();
 if(window.__g)window.__g.kr=KR;
