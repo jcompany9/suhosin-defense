@@ -55,28 +55,6 @@ def man(l, p, at=0):
 for l in range(3):
     for p in range(4): add(f'man{l}_{p}', man(l, p), 12, 25)
     add(f'man{l}_4', man(l, 0, 1), 12, 25); add(f'man{l}_5', man(l, 0, 2), 12, 25)
-def straw(p):
-    im, d = new(22, 24); Y = ((176, 120, 44), (226, 172, 70), (250, 216, 124)); b = BB[p] + 2; a = LG[p]
-    R(d, 6 + a[0], 18 - a[2], 3, 5, Y[0]); R(d, 13 + a[1], 18 - a[3], 3, 5, Y[0])
-    for x, h in ((4, 5), (7, 2), (10, 0), (13, 3), (16, 5)): R(d, x, h + b, 2, 8, Y[1]); R(d, x, h + b, 1, 8, Y[2])
-    d.rounded_rectangle((3, 6 + b, 18, 16 + b), 3, fill=Y[1]); R(d, 4, 8 + b, 2, 7, Y[2]); R(d, 16, 8 + b, 3, 8, Y[0]); eye(d, 7, 9 + b, 4, 1); eye(d, 13, 9 + b, 4, 1); R(d, 4, 15 + b, 14, 2, RED); return out(im)
-def dok(p, c, lid=0):
-    im, d = new(32, 33); b = BB[p] + 2; a = LG[p]; H = (44, 40, 60); x = 3
-    R(d, x + 9 + a[0], 26 - a[2], 4, 5, c[1]); R(d, x + 16 + a[1], 26 - a[3], 4, 5, c[0]); d.rounded_rectangle((x + 5, 7 + b, x + 21, 19 + b), 4, fill=c[1]); R(d, x + 6, 9 + b, 2, 8, c[2]); R(d, x + 19, 9 + b, 3, 9, c[0])
-    if lid: IR = ((44, 48, 62), (78, 84, 104), (134, 144, 166)); d.ellipse((x + 2, 0 + b, x + 24, 14 + b), fill=IR[1]); R(d, x + 2, 8 + b, 23, 3, IR[0]); d.arc((x + 5, 2 + b, x + 18, 12 + b), 180, 270, fill=IR[2]); R(d, x + 11, -1 + b, 5, 3, IR[0]); R(d, x + 3, 11 + b, 21, 1, c[1])
-    else: R(d, x + 5, 6 + b, 17, 5, H); R(d, x + 4, 9 + b, 3, 5, H); R(d, x + 8, 4 + b, 4, 3, H); R(d, x + 15, 4 + b, 5, 3, H); R(d, x + 12, 0 + b, 3, 6, (255, 226, 150)); R(d, x + 14, 1 + b, 1, 5, (214, 160, 80))
-    eye(d, x + 10, 12 + b, 4, 1); eye(d, x + 17, 12 + b, 4, 1); R(d, x + 11, 17 + b, 8, 1, K); R(d, x + 17, 16 + b, 2, 2, W); tri(d, x + 8, 19 + b, 11, 6, c); R(d, x + 8, 23 + b, 11, 3, (226, 150, 60)); R(d, x + 9, 24 + b, 2, 1, (120, 66, 30)); R(d, x + 14, 24 + b, 2, 1, (120, 66, 30))
-    if lid: d.ellipse((x + 14, 15 + b, x + 26, 28 + b), fill=IR[0]); d.ellipse((x + 15, 16 + b, x + 25, 27 + b), fill=IR[1]); d.arc((x + 16, 17 + b, x + 23, 25 + b), 160, 280, fill=IR[2]); R(d, x + 19, 20 + b, 3, 3, IR[2])
-    else: R(d, x + 19, 19 + b, 3, 4, c[0]); R(d, x + 1, 8 + b, 5, 9, DK[2]); R(d, x + 1, 8 + b, 1, 9, (196, 140, 98)); R(d, x + 3, 17 + b, 2, 7, DK[1]); R(d, x + 2, 10 + b, 1, 1, K); R(d, x + 4, 13 + b, 1, 1, K); R(d, x + 2, 19 + b, 5, 4, c[1])
-    return out(im)
-def fox(p):
-    im, d = new(34, 21); O = ((196, 84, 40), (238, 130, 58), (255, 176, 96)); b = (0, -1, 0, 1)[p] + 1; e = ((0, 6), (3, 3), (6, 0), (3, 3))[p]
-    for x, q in ((9, e[0]), (12, e[1]), (19, e[1]), (22, e[0])): R(d, x + q - 3, 15, 2, 5 if p % 2 else 4, O[0]); R(d, x + q - 3, 18, 2, 2, INK)
-    d.ellipse((0, 3 + b, 11, 11 + b), fill=O[1]); R(d, 0, 4 + b, 4, 5, W); d.rounded_rectangle((8, 8 + b, 24, 16 + b), 3, fill=O[1]); R(d, 9, 9 + b, 14, 2, O[2]); R(d, 12, 15 + b, 10, 2, W)
-    d.rounded_rectangle((19, 4 + b, 30, 14 + b), 3, fill=O[1]); R(d, 20, 1 + b, 3, 5, O[1]); R(d, 26, 1 + b, 3, 5, O[1]); R(d, 21, 2 + b, 1, 3, INK); R(d, 27, 2 + b, 1, 3, INK); R(d, 24, 11 + b, 8, 3, W); R(d, 32, 10 + b, 1, 2, K); R(d, 26, 7 + b, 1, 3, K); return out(im)
-def wisp(p):
-    im, d = new(18, 24); B = ((40, 100, 210), (66, 150, 240), (140, 220, 255)); s = (0, 1, 0, -1)[p]
-    d.ellipse((2, 9, 15, 21), fill=B[1]); R(d, 6 + s, 3, 5, 9, B[1]); R(d, 8 + s * 2, 0, 2, 5, B[1]); R(d, 3 - s, 7, 2, 4, B[1]); R(d, 13 - s, 6, 2, 5, B[1]); d.ellipse((4, 11, 13, 20), fill=B[2]); d.ellipse((5, 12, 12, 19), fill=(238, 252, 255)); R(d, 7, 14, 1, 3, K); R(d, 11, 14, 1, 3, K); return out(im, (24, 50, 120))
 def boss(p):
     im, d = new(58, 56); c = RD; b = BB[p] * 1 + 3; a = LG[p]; H = (44, 40, 60)
     R(d, 18 + a[0] * 2, 44 - a[2] * 2, 9, 10, c[0]); R(d, 32 + a[1] * 2, 44 - a[3] * 2, 9, 10, c[0]); d.ellipse((12, 22 + b, 46, 48 + b), fill=c[0]); d.ellipse((12, 21 + b, 43, 46 + b), fill=c[1]); d.ellipse((17, 26 + b, 36, 42 + b), fill=c[2])
@@ -87,9 +65,16 @@ def boss(p):
     R(d, 2, 4 + b, 9, 20, DK[2]); R(d, 2, 4 + b, 2, 20, (196, 140, 98)); R(d, 5, 24 + b, 4, 12, DK[1])
     for x, y in ((0, 8), (0, 16), (11, 6), (11, 14), (11, 21)): R(d, x, y + b, 2, 2, (190, 196, 210))
     R(d, 4, 28 + b, 10, 8, c[1]); R(d, 42, 27 + b, 7, 12, c[0]); return out(im)
-T = ((34, 96, 122), (58, 146, 166), (112, 200, 204)); BG = ((62, 82, 118), (96, 122, 158), (146, 174, 200))
-for p in range(4):
-    for n, im, ax, ay in (('s', straw(p), 11, 24), ('t', dok(p, T), 17, 32), ('h', dok(p, BG, 1), 17, 32), ('f', fox(p), 17, 21), ('w', wisp(p), 9, 23), ('b', boss(p), 30, 55)): add(f'{n}_{p}', im, ax, ay)
+for p in range(4): add(f'b_{p}', boss(p), 30, 55)  # 큰 도깨비는 아직 임시 그림 (덩치 그림이 오면 바꾼다)
+# ── 적: 사용자 그림 art/mini/foe (한 칸 96×96, 4칸씩, 발 (40,78), 한 장 50ms). m 이동 16, a 공격 24, x 피격(하얀 첫 두 장은 뺌), k 쓰러짐, b 도깨비불 등장 ──
+# 피격과 쓰러짐은 몸 그림만 쓴다 (효과 겹에 둥글게 퍼지는 점이 있다: 원 효과 금지)
+for n, f in (('s', 'straw'), ('d', 'drum'), ('h', 'onggi'), ('t', 'broom'), ('w', 'blue'), ('f', 'red')):
+    for q, m, i0 in (('m', 'move', 0), ('a', 'attack', 0), ('x', 'hit', 2), ('k', 'death', 1), ('b', 'spawn', 0)):
+        if not os.path.exists(f'art/mini/foe/{f}_{m}.png'): continue
+        _im = Image.open(f'art/mini/foe/{f}_{m}.png').convert('RGBA')
+        for i in range(i0, _im.height // 96 * 4):
+            c = _im.crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96)); b = c.getbbox()
+            if b: add(f'{n}_{q}{i}', c.crop(b), 40 - b[0], 78 - b[1])
 # ── 물건: 사용자 그림 art/mini/map/objects.png (한 칸 64×64, 초록 바탕, 4×5) ──
 ON = ('pink1', 'pink2', 'pink3', 'young', 'green', 'pine', 'bush', 'bushf', 'rock', 'rocks', 'stump', 'log', 'lamp', 'pagoda', 'fence', 'plot', 'stone0', 'stone1', 'stone2', 'stone3')
 OB = {}; _im = Image.open('art/mini/map/objects.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (0, 255, 0) else q for q in _im.getdata()])
@@ -241,10 +226,10 @@ if __name__ == '__main__':
         b = c.getbbox(); add(f'jh{i}', c.crop(b), 32 - b[0], 72 - b[1])
     for n in ('rb', 'tg', 'ox', 'dg', 'jn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
-    x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 4000))
+    x = y = rh = 0; J = {}; S = Image.new('RGBA', (2048, 4000))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
-        if x + im.width + 1 > 1024: x = 0; y += rh + 1; rh = 0
+        if x + im.width + 1 > 2048: x = 0; y += rh + 1; rh = 0
         S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
     assert y + rh <= 4000, '그림 묶음이 넘침'
-    S = S.crop((0, 0, 1024, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
+    S = S.crop((0, 0, 2048, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
     t = Image.new('RGBA', S.size, (122, 176, 92, 255)); t.alpha_composite(S); t.convert('RGB').save('/tmp/tw.png')

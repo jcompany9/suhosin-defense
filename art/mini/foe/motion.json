@@ -1,0 +1,290 @@
+{
+  "cell": [
+    96,
+    96
+  ],
+  "columns": 4,
+  "order": "row-major",
+  "frameIndexBase": 0,
+  "origin": "top-left",
+  "pivot": [
+    40,
+    78
+  ],
+  "frameMs": 50,
+  "sequences": {
+    "02_Straw_move": {
+      "file": "sheets/02_Straw_move.png",
+      "frameCount": 16,
+      "loop": true,
+      "compact": {
+        "cell": [
+          64,
+          64
+        ],
+        "pivot": [
+          32,
+          59
+        ],
+        "file": "sheets/02_Straw_move_64.png"
+      }
+    },
+    "02_Straw_attack": {
+      "file": "sheets/02_Straw_attack.png",
+      "frameCount": 24,
+      "loop": false,
+      "hitFrames": [
+        12
+      ],
+      "body": "effects/02_Straw_attack_body.png",
+      "fx": "effects/02_Straw_attack_fx.png"
+    },
+    "02_Straw_hit": {
+      "file": "sheets/02_Straw_hit.png",
+      "frameCount": 8,
+      "loop": false,
+      "body": "effects/02_Straw_hit_body.png",
+      "fx": "effects/02_Straw_hit_fx.png"
+    },
+    "02_Straw_death": {
+      "file": "sheets/02_Straw_death.png",
+      "frameCount": 24,
+      "loop": false,
+      "body": "effects/02_Straw_death_body.png",
+      "fx": "effects/02_Straw_death_fx.png"
+    },
+    "03_Drum_move": {
+      "file": "sheets/03_Drum_move.png",
+      "frameCount": 16,
+      "loop": true,
+      "compact": {
+        "cell": [
+          64,
+          64
+        ],
+        "pivot": [
+          32,
+          59
+        ],
+        "file": "sheets/03_Drum_move_64.png"
+      }
+    },
+    "03_Drum_attack": {
+      "file": "sheets/03_Drum_attack.png",
+      "frameCount": 24,
+      "loop": false,
+      "hitFrames": [
+        8,
+        16
+      ],
+      "body": "effects/03_Drum_attack_body.png",
+      "fx": "effects/03_Drum_attack_fx.png"
+    },
+    "03_Drum_hit": {
+      "file": "sheets/03_Drum_hit.png",
+      "frameCount": 8,
+      "loop": false,
+      "body": "effects/03_Drum_hit_body.png",
+      "fx": "effects/03_Drum_hit_fx.png"
+    },
+    "03_Drum_death": {
+      "file": "sheets/03_Drum_death.png",
+      "frameCount": 24,
+      "loop": false,
+      "body": "effects/03_Drum_death_body.png",
+      "fx": "effects/03_Drum_death_fx.png"
+    },
+    "06_Onggi_move": {
+      "file": "sheets/06_Onggi_move.png",
+      "frameCount": 16,
+      "loop": true,
+      "compact": {
+        "cell": [
+          64,
+          64
+        ],
+        "pivot": [
+          32,
+          59
+        ],
+        "file": "sheets/06_Onggi_move_64.png"
+      }
+    },
+    "06_Onggi_attack": {
+      "file": "sheets/06_Onggi_attack.png",
+      "frameCount": 24,
+      "loop": false,
+      "hitFrames": [
+        17
+      ],
+      "fireballRelease": 10,
+      "body": "effects/06_Onggi_attack_body.png",
+      "fx": "effects/06_Onggi_attack_fx.png"
+    },
+    "06_Onggi_hit": {
+      "file": "sheets/06_Onggi_hit.png",
+      "frameCount": 8,
+      "loop": false,
+      "body": "effects/06_Onggi_hit_body.png",
+      "fx": "effects/06_Onggi_hit_fx.png"
+    },
+    "06_Onggi_death": {
+      "file": "sheets/06_Onggi_death.png",
+      "frameCount": 24,
+      "loop": false,
+      "spawn": {
+        "frame": 6,
+        "count": 1,
+        "sequence": "01_Blue_spawn",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "body": "effects/06_Onggi_death_body.png",
+      "fx": "effects/06_Onggi_death_fx.png"
+    },
+    "08_Broom_move": {
+      "file": "sheets/08_Broom_move.png",
+      "frameCount": 16,
+      "loop": true,
+      "compact": {
+        "cell": [
+          64,
+          64
+        ],
+        "pivot": [
+          32,
+          59
+        ],
+        "file": "sheets/08_Broom_move_64.png"
+      }
+    },
+    "08_Broom_attack": {
+      "file": "sheets/08_Broom_attack.png",
+      "frameCount": 24,
+      "loop": false,
+      "hitFrames": [
+        13
+      ],
+      "body": "effects/08_Broom_attack_body.png",
+      "fx": "effects/08_Broom_attack_fx.png"
+    },
+    "08_Broom_hit": {
+      "file": "sheets/08_Broom_hit.png",
+      "frameCount": 8,
+      "loop": false,
+      "body": "effects/08_Broom_hit_body.png",
+      "fx": "effects/08_Broom_hit_fx.png"
+    },
+    "08_Broom_death": {
+      "file": "sheets/08_Broom_death.png",
+      "frameCount": 24,
+      "loop": false,
+      "body": "effects/08_Broom_death_body.png",
+      "fx": "effects/08_Broom_death_fx.png"
+    },
+    "01_Blue_move": {
+      "file": "sheets/01_Blue_move.png",
+      "frameCount": 16,
+      "loop": true,
+      "compact": {
+        "cell": [
+          64,
+          64
+        ],
+        "pivot": [
+          32,
+          59
+        ],
+        "file": "sheets/01_Blue_move_64.png"
+      }
+    },
+    "01_Blue_attack": {
+      "file": "sheets/01_Blue_attack.png",
+      "frameCount": 24,
+      "loop": false,
+      "hitFrames": [
+        12
+      ],
+      "body": "effects/01_Blue_attack_body.png",
+      "fx": "effects/01_Blue_attack_fx.png"
+    },
+    "01_Blue_hit": {
+      "file": "sheets/01_Blue_hit.png",
+      "frameCount": 8,
+      "loop": false,
+      "body": "effects/01_Blue_hit_body.png",
+      "fx": "effects/01_Blue_hit_fx.png"
+    },
+    "01_Blue_death": {
+      "file": "sheets/01_Blue_death.png",
+      "frameCount": 24,
+      "loop": false,
+      "body": "effects/01_Blue_death_body.png",
+      "fx": "effects/01_Blue_death_fx.png"
+    },
+    "01_Blue_spawn": {
+      "file": "sheets/01_Blue_spawn.png",
+      "frameCount": 16,
+      "loop": false,
+      "body": "effects/01_Blue_spawn_body.png",
+      "fx": "effects/01_Blue_spawn_fx.png"
+    },
+    "01_Red_move": {
+      "file": "sheets/01_Red_move.png",
+      "frameCount": 16,
+      "loop": true,
+      "compact": {
+        "cell": [
+          64,
+          64
+        ],
+        "pivot": [
+          32,
+          59
+        ],
+        "file": "sheets/01_Red_move_64.png"
+      }
+    },
+    "01_Red_attack": {
+      "file": "sheets/01_Red_attack.png",
+      "frameCount": 24,
+      "loop": false,
+      "hitFrames": [
+        12
+      ],
+      "body": "effects/01_Red_attack_body.png",
+      "fx": "effects/01_Red_attack_fx.png"
+    },
+    "01_Red_hit": {
+      "file": "sheets/01_Red_hit.png",
+      "frameCount": 8,
+      "loop": false,
+      "body": "effects/01_Red_hit_body.png",
+      "fx": "effects/01_Red_hit_fx.png"
+    },
+    "01_Red_death": {
+      "file": "sheets/01_Red_death.png",
+      "frameCount": 24,
+      "loop": false,
+      "body": "effects/01_Red_death_body.png",
+      "fx": "effects/01_Red_death_fx.png"
+    },
+    "01_Red_spawn": {
+      "file": "sheets/01_Red_spawn.png",
+      "frameCount": 16,
+      "loop": false,
+      "body": "effects/01_Red_spawn_body.png",
+      "fx": "effects/01_Red_spawn_fx.png"
+    },
+    "06_Onggi_death_with_wisp": {
+      "file": "sheets/06_Onggi_death_with_wisp.png",
+      "frameCount": 24,
+      "loop": false,
+      "baked": true,
+      "continueWith": "01_Blue_move",
+      "continueFrame": 2
+    }
+  }
+}
