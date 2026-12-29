@@ -32,15 +32,6 @@ for t in json.load(open('jangseung.json'))['totems']:  # 단계 그림은 totem_
         _im = key(f, (0, 255, 0))
         for i in range(20):
             c = _im.crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96))
-            if t['id'] == 'mb' and 12 <= i <= 16:  # 먹보가 혀를 뻗은 장면: 바깥쪽 혀를 지우고 게임에서 적까지 이어 그린다
-                p = c.load(); lim = 27; red = lambda q: q[3] and q[0] > 130 and q[1] < q[0] * .46 and q[2] < q[0] * .5
-                for y in range(30, 90):
-                    for x in range(lim):
-                        if red(p[x, y]): p[x, y] = (0, 0, 0, 0)
-                for _ in range(2):
-                    for y in range(30, 90):
-                        for x in range(lim):
-                            if p[x, y][3] and sum(p[x, y][:3]) < 130 and not any(p[x + a, y + b][3] and sum(p[x + a, y + b][:3]) >= 130 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)) if 0 <= x + a < 96 and 0 <= y + b < 96): p[x, y] = (0, 0, 0, 0)
             b = c.getbbox(); add(f"{t['id']}{l}_{i}", c.crop(b), 48 - b[0], 88 - b[1])
 for l in (1, 2, 3):  # 나무 병사 정식 그림(한 칸 64×64, 4×7, 발 (32,55))이 오면 이걸 쓴다
     f = f'art/mini/minion/minion_{l}.png'
