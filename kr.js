@@ -42,9 +42,9 @@ function sell(t){G0.gold+=Math.floor(t.sp*SELL);G0.tw=G0.tw.filter(o=>o!=t);G0.u
 function twStep(t,dt){t.at+=dt;t.cd-=dt;t.bt+=dt;if(t.wt!=null&&(t.wt-=dt)<=0){t.wt=null;t.go()}
  if(t.k=='ro'){return}if(t.cd>0||t.bt<.3)return;const k=TW[t.k],q=t.l-1,L=G0.es.filter(e=>!e.dead&&e.d>70&&ED(t,e.x,e.y)<=k.R&&!(t.k=='ch'&&EN[e.k].fly));if(!L.length)return;
  const one=()=>{const L=G0.es.filter(e=>!e.dead&&ED(t,e.x,e.y)<=k.R+12);return L.length?L.reduce((a,b)=>b.d>a.d?b:a):null};t.cd=k.cd;t.at=0;t.f=one().x<t.x?-1:1;
- if(t.k=='ch'){t.wt=.33;t.go=()=>{fx('slam',t.x,t.y,.47,{R:k.R});G0.shk=.16;sfx('thud');for(const e of G0.es)if(!e.dead&&!EN[e.k].fly&&ED(t,e.x,e.y)<=k.R+6){hit(e,R2(...k.D[q]));e.hop=.22}}}
- else if(t.k=='ji'){t.wt=.27;t.go=()=>{const e=one();if(e){G0.sh.push({k:'tal',x:t.x+12*t.f,y:t.y-22,e,v:430,a:R2(...k.D[q])});sfx('put')}}}
- else{t.wt=.4;t.go=()=>{const e=one();if(!e)return;fx('bless',t.x,t.y-33,.76);G0.sh.push({k:'joy',x:t.x,y:t.y-34,e,v:330,a:R2(...k.D[q]),df:k.df[q]});sfx('charge')}}}
+ if(t.k=='ch'){t.wt=.35;t.go=()=>{fx('slam',t.x,t.y,.47,{R:k.R});G0.shk=.16;sfx('thud');for(const e of G0.es)if(!e.dead&&!EN[e.k].fly&&ED(t,e.x,e.y)<=k.R+6){hit(e,R2(...k.D[q]));e.hop=.22}}}
+ else if(t.k=='ji'){t.wt=.22;t.go=()=>{const e=one();if(e){G0.sh.push({k:'tal',x:t.x+31*t.f,y:t.y-35,e,v:430,a:R2(...k.D[q])});sfx('put')}}}
+ else{t.wt=.31;t.go=()=>{const e=one();if(!e)return;fx('bless',t.x,t.y-62,.76);G0.sh.push({k:'joy',x:t.x+4,y:t.y-58,e,v:330,a:R2(...k.D[q]),df:k.df[q]});sfx('charge')}}}
 /* ── 병사와 영웅 ── */
 function unit(u,dt){u.at+=dt;if(u.ct!=null&&(u.ct+=dt)>.9)u.ct=null;u.cd-=dt;u.fl=Math.max(0,(u.fl||0)-dt);
  if(u.dead){u.dead-=dt;if(u.dead<=0){u.dead=0;if(u.tmp){u.gone=1;return}u.hp=u.mx;u.tg=null;if(u.hero){fx('ring',u.x,u.y,.6,{R:40});sfx('great')}else{u.x=u.tw.x;u.y=u.tw.y+4;u.tw.at=0;fx('root',u.x,u.y,.5)}}return}
@@ -110,14 +110,15 @@ const bx=(x,y,w,h,c)=>{if(SHD)return;g.fillStyle=c;g.fillRect(snap(x),snap(y),w,
 const DG={0:'757577',1:'262227',2:'617247',3:'617117',4:'557111',5:'747117',6:'347577',7:'711224',8:'757577',9:'757117','+':'027200','-':'007000'};DG[0]='75557';DG[1]='26227';DG[2]='71747';DG[3]='71717';DG[4]='55711';DG[5]='74717';DG[6]='74757';DG[7]='71122';DG[8]='75757';DG[9]='75717';DG['+']='02720';DG['-']='00700';
 function num(s,x,y,dy,c,k=1){/* 도트 숫자 */s=String(s);const X0=x*MK-(s.length*4-1)*k/2,Y0=y*MK+dy;for(const[o,col]of[[1,'#261822'],[0,c]])for(let i=0;i<s.length;i++)for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(+DG[s[i]][r]&(4>>b)){const X=X0+(i*4+b)*k,Y=Y0+r*k;o?bx(X-1,Y-1,k+2,k+2,col):bx(X,Y,k,k,col)}}
 function plotB(x,y,ok){sp('plot',x,y);if(ok){g.globalAlpha=.55+Math.sin(tm*4)*.35;ringP(x,y,23,13,'#fff0a0');g.globalAlpha=1}}
-const BH=[12,15,18];
-function twP(t){/* 몸과 머리를 따로 움직인다: 덩실(대기), 뛰어 찍기, 뱉기, 땅 흔들기, 껄껄 */plotB(t.x,t.y);const a=t.at,p=t.bt;let hx=0,hy=Math.sin(tm*2.6+t.i)>.2?1:0,by=0,f='n';if((tm+t.i*1.7)%3.3<.14)f='b';
- if(p<.2)by=-Math.round((1-p/.2)*30);else if(p<.32)hy=3;
- else if(t.k=='ch'&&a<.62){if(a<.14)hy=3,f='b';else if(a<.33){const q=(a-.14)/.19;by=-Math.round(Math.sin(Math.min(1,q)*3.14)*15);hy=-1;f='a'}else hy=a<.42?4:a<.52?-1:0,f='a'}
- else if(t.k=='ji'&&a<.5){if(a<.19)hx=-2*t.f,f='b';else hx=(a<.36?3:1)*t.f,hy=0,f='a'}
- else if(t.k=='ro'&&a<.62){if(a<.2)hy=3,f='b';else if(a<.33)hy=-3,f='a';else hx=Math.floor(a*30)%2?1:-1,f='a'}
- else if(t.k=='gr'&&a<.86){hy=Math.round(-Math.abs(Math.sin(a*14))*3);f='a'}
- shade(t.x,t.y,by<0?7:10);sp(`b_${t.k}${t.l-1}`,t.x,t.y,1,0,0,4+by);sp(`h_${t.k}_${f}`,t.x,t.y,1,0,hx,4+by-BH[t.l-1]+hy+1)}
+/* 장승 공격 장면 12장의 시간(천분의 초). 때리는 순간: 천하 7째(.35), 지하 5째(.22), 뿌리 5째, 할아버지 5째(.31) */
+const TT={ch:[60,70,45,60,70,45,90,70,70,70,80,80],ji:[45,45,45,75,60,50,50,55,50,50,50,50],ro:[70,70,70,90,110,90,90,90,80,70,70,70],gr:[70,80,70,80,110,70,110,70,110,80,90,80]};
+function twP(t){const x=t.x,y=t.y,p=t.bt,l=t.l,X=x*MK,Y=y*MK;plotB(x,y);let q=t.at*1000,n=-1;if(p>.3)for(let i=0;i<12;i++){if(q<TT[t.k][i]){n=8+i;break}q-=TT[t.k][i]}if(n<0)n=Math.floor(tm*7+t.i*3)%8;
+ const by=p<.2?-Math.round((1-p/.2)*34):0;
+ /* 단계 장식은 발밑에: 2단계 부적 깃발, 3단계 촛불과 도는 빛 */
+ if(l>1)for(const f of[-1,1]){const a=X+f*18,b=Y-1;bx(a-1,b-17,3,19,'#261822');bx(a,b-16,1,17,'#c89058');const w=Math.round(Math.sin(tm*3+f+t.i));bx(a+(f>0?1:-6)+0,b-17,6,11,'#261822');bx(a+(f>0?1:-5),b-16,4,9+(w>0?1:0),'#fff0cc');bx(a+(f>0?2:-4),b-14,2,1,'#c8302c');bx(a+(f>0?2:-4),b-12,2,1,'#c8302c');bx(a+(f>0?2:-4),b-10,1,1,'#c8302c')}
+ if(l>2){g.globalAlpha=.5+Math.sin(tm*4+t.i)*.3;ringP(x,y,23,13,TWC1[t.k]);ringP(x,y,25,14,TWC1[t.k],1);g.globalAlpha=1}
+ shade(x,y,by<0?5:8);sp(t.k+n,x,y,t.k=='ji'?t.f:1,0,0,3+by);
+ if(l>2)for(const f of[-1,1]){const a=X+f*11,b=Y+9,h=2+Math.floor(tm*9+f)%2;bx(a-2,b-4,5,6,'#261822');bx(a-1,b-4,3,5,'#fff0dc');bx(a-1,b-6-h,3,h+2,'#ff9a30');bx(a,b-6,1,2,'#fff6c0')}}
 function manP(u){shade(u.x,u.y,6);const w=u.at<.13?4:u.at<.36?5:u.mv?Math.floor(tm*9+(u.j||0))%4:0;if(u.tmp&&u.tmp<3&&Math.floor(tm*8)%2)return;sp(`man${u.l-1}_${w}`,u.x,u.y,u.f,u.fl,0,!u.mv&&w<4&&Math.sin(tm*4+(u.j||0)*2)>.5?1:0);if(u.hp<u.mx)bar(u.x,u.y,-26,10,u.hp/u.mx,'#7ae06a')}
 const RF=(k,t)=>{/* 토끼 장면: 지난 시간(초) → 몇째 장. 끝났으면 -1 */const L=MINIT[k];t*=1000;for(let i=0;i<L.length;i++){if(t<L[i])return i;t-=L[i]}return-1};
 function heroP(u){const x=u.x,y=u.y;if(u.dead){const d=HERO.rs-u.dead,i=RF('down',d);if(u.dead>1||Math.floor(tm*9)%2)sp('rb_down'+(i<0?7:i),x,y,u.f);num(Math.ceil(u.dead),x,y,-26,'#ffe08a');return}
@@ -146,7 +147,7 @@ function draw(){const Z=G0,sk=()=>Z.shk>0?Math.round(R2(-1.4,1.4)):0;TX=snap(VW/
  g.setTransform(1,0,0,1,0,0)}
 /* 단추에 넣는 작은 그림 */
 function icon(n,w,h,x,y,f){const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),m=MJ[n];if(f)f(q);if(m)q.drawImage(IM.mini,m[0],m[1],m[2],m[3],x-m[4],y-m[5],m[2],m[3]);return c}
-const tIcon=(c,k,l)=>{const q=c.getContext('2d'),w=icon(`h_${k}_n`,34,32,17,k=='gr'?30:31);q.clearRect(0,0,34,32);q.drawImage(w,0,0);for(let i=0;i<l;i++){q.fillStyle='#261822';q.fillRect(i*6,27,5,5);q.fillStyle='#ffd84a';q.fillRect(1+i*6,28,3,3)}};
+const tIcon=(c,k,l)=>{const q=c.getContext('2d'),w=icon(k+'0',48,43,k=='ji'?26:24,56);q.clearRect(0,0,48,43);q.drawImage(w,0,0);for(let i=0;i<l;i++){q.fillStyle='#261822';q.fillRect(i*8,36,7,7);q.fillStyle='#ffd84a';q.fillRect(1+i*8,37,5,5)}};
 const iRain=q=>{for(const[x,y]of[[5,2],[13,0],[20,4],[9,11],[17,13]]){q.fillStyle='#1e968c';q.fillRect(x-1,y,3,11);q.fillStyle='#6ef0d6';q.fillRect(x,y,1,9);q.fillStyle='#ecfffa';q.fillRect(x-1,y+9,3,2)}};
 /* ── 단추 ── */
 const $k=s=>el.querySelector(s);
@@ -161,12 +162,12 @@ function hud(){const Z=G0;$k('.krl b').textContent=Z.life;$k('.krg b').textConte
  for(const[k,v,m]of[['rain',Z.rn,RAINCD],['call',Z.cl,CALLCD]]){const b=$k(`[data-k=${k}]`);b.style.setProperty('--p',v/m*100+'%');b.classList.toggle('no',v>0);b.classList.toggle('on',mode==k);b.querySelector('s').textContent=v>0?Math.ceil(v):''}
  const n=$k('.krn'),N=Z.nx;n.hidden=!N||!!Z.over;if(N){const e=WAY[0],p=toS(e[0],0),r=el.getBoundingClientRect();n.style.left=Math.max(40,Math.min(r.width-40,p[0]))+'px';n.style.top=Math.max(34,p[1]+34)+'px';n.style.setProperty('--q',Z.w?1-N.t/N.T:1);n.classList.toggle('fst',!Z.w);n.querySelector('b').textContent=WV[Z.w].reduce((a,o)=>a+o[1],0)}menuPos()}
 let mKey='';function menu(){const m=$k('.krm'),s=sel;const key=!s||s.t=='hero'||mode?'':s.t=='plot'?'p'+s.i:'t'+s.o.i+s.o.l;if(!key){m.hidden=true;mKey='';return}
- if(mKey!=key){mKey=key;m.hidden=false;m.innerHTML=(s.t=='plot'?KS.map((k,i)=>`<button class="q${i}" data-b="${k}"><canvas width="34" height="32"></canvas><b>${cost(k,0)}</b></button>`).join(''):`${s.o.l<3?`<button class="up" data-b="up"><canvas width="34" height="32"></canvas><b>${cost(s.o.k,s.o.l)}</b></button>`:''}${s.o.k=='ro'?'<button class="rl" data-b="rally" aria-label="병사 모이는 곳"><svg viewBox="0 0 20 20"><path d="M5 2v17M5 3h11l-3 4 3 4H5"/></svg></button>':''}<button class="sl" data-b="sell"><svg viewBox="0 0 20 20"><path d="M4 6h12l-1.500 12h-9zM7 6V3h6v3"/></svg><b>+${Math.floor(s.o.sp*SELL)}</b></button>`)+'<p hidden></p>';
+ if(mKey!=key){mKey=key;m.hidden=false;m.innerHTML=(s.t=='plot'?KS.map((k,i)=>`<button class="q${i}" data-b="${k}"><canvas width="48" height="43"></canvas><b>${cost(k,0)}</b></button>`).join(''):`${s.o.l<3?`<button class="up" data-b="up"><canvas width="48" height="43"></canvas><b>${cost(s.o.k,s.o.l)}</b></button>`:''}${s.o.k=='ro'?'<button class="rl" data-b="rally" aria-label="병사 모이는 곳"><svg viewBox="0 0 20 20"><path d="M5 2v17M5 3h11l-3 4 3 4H5"/></svg></button>':''}<button class="sl" data-b="sell"><svg viewBox="0 0 20 20"><path d="M4 6h12l-1.500 12h-9zM7 6V3h6v3"/></svg><b>+${Math.floor(s.o.sp*SELL)}</b></button>`)+'<p hidden></p>';
   m.querySelectorAll('canvas').forEach(c=>{const k=c.parentNode.dataset.b;k=='up'?tIcon(c,s.o.k,s.o.l+1):tIcon(c,k,0)})}
  m.querySelectorAll('button').forEach(b=>{const k=b.dataset.b,c=k=='up'?cost(s.o.k,s.o.l):TW[k]?cost(k,0):0;b.classList.toggle('no',G0.gold<c);b.classList.toggle('on',pick==k)});
  const p=m.querySelector('p');if(pick){const k=pick=='up'?s.o.k:pick;const t=TW[k]?`<b>${TW[k].n}${pick=='up'?' '+(s.o.l+1)+'단계':''}</b>${pick=='up'?diff(s.o):TW[k].e}`:pick=='sell'?'<b>되팔기</b>':'<b>모이는 곳</b>';if(p.dataset.v!=t){p.dataset.v=t;p.innerHTML=t}p.hidden=false}else p.hidden=true}
 const diff=t=>{const k=TW[t.k],a=k.D[t.l-1],b=k.D[t.l],s=[`피해 ${a[0]}~${a[1]} → ${b[0]}~${b[1]}`];if(k.df)s.push(`방심 ${k.df[t.l-1]*100|0} → ${k.df[t.l]*100|0}%`);if(k.hp)s.push(`체력 ${k.hp[t.l-1]} → ${k.hp[t.l]}`);return s.join('<br>')};
-function menuPos(){menu();const m=$k('.krm');if(m.hidden)return;const q=sel.t=='plot'?KRMAP.plot[sel.i]:[sel.o.x,sel.o.y],p=toS(q[0],q[1]-(sel.t=='tw'?26:0)),r=el.getBoundingClientRect(),u=UU,pad=84*u;m.style.left=Math.max(pad,Math.min(r.width-pad,p[0]))+'px';m.style.top=Math.max(pad,Math.min(r.height-pad,p[1]))+'px';m.classList.toggle('dn',p[1]>r.height*.62)}
+function menuPos(){menu();const m=$k('.krm');if(m.hidden)return;const q=sel.t=='plot'?KRMAP.plot[sel.i]:[sel.o.x,sel.o.y],p=toS(q[0],q[1]-(sel.t=='tw'?40:0)),r=el.getBoundingClientRect(),u=UU,pad=84*u;m.style.left=Math.max(pad,Math.min(r.width-pad,p[0]))+'px';m.style.top=Math.max(pad,Math.min(r.height-pad,p[1]))+'px';m.classList.toggle('dn',p[1]>r.height*.62)}
 function act(k){const s=sel;if(k=='rally'){mode='rally';pick=null;return}if(k=='sell'){sell(s.o);sel=null}else if(k=='up'){if(build(s.o.i))sel=null}else if(build(s.i,k))sel=null;pick=null}
 const setMode=k=>{if(k&&(k=='rain'?G0.rn:G0.cl)>0){sfx('fail');return}mode=mode==k?null:k;aim=null;sel=null;pick=null;if(k)sfx('put')},
  heroSel=()=>{mode=null;pick=null;if(G0.us[0].dead)return;sel=sel&&sel.t=='hero'?null:{t:'hero'};sfx('put')},pause=v=>{if(G0.over)return;G0.pause=v??!G0.pause;const e=$k('.kre');if(G0.pause){e.hidden=false;e.className='kre ps';e.querySelector('b').textContent='잠깐 멈춤';e.querySelector('em').innerHTML='';e.querySelector('p').innerHTML='<button data-e="go">계속</button><button data-e="re">다시</button><button data-e="out">지도로</button>'}else e.hidden=true};
@@ -174,7 +175,7 @@ function end(w){const Z=G0;Z.over=w?1:2;sel=null;mode=null;pick=null;sfx(w?'win'
 /* ── 누르기 ── */
 function tap(x,y,tp){const[X,Y]=toW(x,y);if(G0.pause||G0.over)return;
  if(mode){if(mode=='rally'){if(rally(sel.o,X,Y)){fx('flag',X,Y,.6);sfx('put');mode=null;sel=null}else sfx('fail')}else if(cast(mode,X,Y))mode=null;aim=null;return}
- const h=G0.us[0],on=(o,a,b,c)=>Math.abs(X-o[0])<a&&Y-o[1]>-b&&Y-o[1]<c;let b=null;KRMAP.plot.forEach((p,i)=>{const t=twAt(i);if(on(p,30,t?62:22,18))b=t?{t:'tw',o:t}:{t:'plot',i}});
+ const h=G0.us[0],on=(o,a,b,c)=>Math.abs(X-o[0])<a&&Y-o[1]>-b&&Y-o[1]<c;let b=null;KRMAP.plot.forEach((p,i)=>{const t=twAt(i);if(on(p,30,t?84:22,18))b=t?{t:'tw',o:t}:{t:'plot',i}});
  if(!h.dead&&on([h.x,h.y],18,50,10)&&!(sel&&sel.t=='hero')){heroSel();return}
  if(b&&!(sel&&sel.t=='hero'&&b.t=='tw')){const same=sel&&sel.t==b.t&&(b.t=='plot'?sel.i==b.i:sel.o==b.o);sel=same?null:b;pick=null;sfx('put');return}
  if(sel&&sel.t=='hero'){heroGo(X,Y);if(tp!='mouse')sel=null;return}sel=null;pick=null}

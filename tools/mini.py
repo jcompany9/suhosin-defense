@@ -1,5 +1,5 @@
 """새 그림체(세로 360칸, 토끼 기준) 그림 묶음 → hub/mini.png + mini.json, 맵 hub/kr_1_4.webp
-사용자 그림: art/mini/rabbit/*.png (한 칸 64×64, 발 (32,55)). 나머지(장승·병사·적·나무·맵)는 여기서 그리는 임시 그림이고,
+사용자 그림: art/mini/rabbit/*.png (한 칸 64×64, 발 (32,55)). 장승은 art/mini/totem, 물건과 바닥은 art/mini/map. 병사와 적은 여기서 그리는 임시 그림이고,
 정식 그림이 오면 art/mini/<이름>/ 에 넣고 load()로 바꿔 끼운다. 맵 길과 터는 kr_map.json (tools/kr_map.py 의 WAY·PLOT, 960×544) 을 2/3 로 줄여 쓴다.
 쓰는 법: python3 -B tools/mini.py"""
 import json, math, random
@@ -21,59 +21,12 @@ def eye(d, x, y, s=5, look=0, lid=0, lc=None):
     if lid: R(d, x, y, s, lid, lc)
 A = {}  # 이름 → (그림, 기준점 x, y)
 def add(n, im, ax, ay): A[n] = (im, ax, ay)
-# ── 장승: 몸(단계 셋)과 머리(보통 n, 눈 감음 b, 힘줌 a)를 따로 그려 게임에서 움직인다 ──
-def body(c, l):
-    h = (12, 15, 18)[l]; im, d = new(26, h + 2); x = 6; tri(d, x, 0, 14, h, c); R(d, x + 4, 1, 6, h - 2, (246, 234, 204))
-    for j in range((h - 3) // 3): yy = 2 + j * 3; R(d, x + 5, yy, 4, 1, K); R(d, x + (6 if j % 2 else 5), yy + 1, 2, 1, K)
-    if l:  # 2단계: 오색 끈
-        for i in range(14): R(d, x + i, h - 5, 1, 2, ((206, 62, 52), (240, 190, 76), (58, 146, 166))[i // 2 % 3])
-        R(d, x - 1, h - 5, 1, 4, RED); R(d, x + 14, h - 5, 1, 4, (58, 146, 166))
-    if l == 2:  # 3단계: 양옆 깃발과 금테
-        for s in (0, 1): X = 1 if s else 24; R(d, X, 0, 1, h, DK[2]); R(d, X + (1 if s else -4), 1, 4, 5, RED if s else (58, 110, 176)); R(d, X, 0, 1, 1, GOLD)
-        R(d, x, h - 1, 14, 1, GOLD)
-    return out(im)
-def h_ch(f):
-    im, d = new(32, 30); tri(d, 6, 12, 20, 17, RD); R(d, 7, 1, 18, 4, INK); R(d, 9, 0, 14, 9, INK); R(d, 10, 1, 3, 7, INK2); R(d, 4, 9, 24, 4, INK); R(d, 5, 9, 22, 1, INK2); R(d, 0, 7, 6, 3, INK); R(d, 26, 7, 6, 3, INK)
-    if f == 'b': R(d, 8, 19, 6, 2, K); R(d, 18, 19, 6, 2, K)
-    else:
-        eye(d, 8, 16, 6, 1); eye(d, 18, 16, 6, 1)
-        for i in range(6): R(d, 8 + i, 14 + i // 2, 1, 2, K); R(d, 23 - i, 14 + i // 2, 1, 2, K)
-    R(d, 14, 19, 4, 4, RD[2]); R(d, 17, 19, 1, 4, RD[0])
-    if f == 'a': R(d, 10, 23, 12, 5, K); R(d, 11, 23, 3, 2, W); R(d, 18, 23, 3, 2, W); R(d, 13, 26, 6, 2, (238, 108, 78))
-    else: R(d, 9, 24, 14, 3, K); R(d, 10, 24, 3, 2, W); R(d, 19, 24, 3, 2, W)
-    return out(im)
-def h_ji(f):
-    im, d = new(32, 30); H = (56, 40, 52); tri(d, 6, 12, 20, 17, LT); R(d, 4, 9, 24, 6, H); R(d, 4, 12, 4, 13, H); R(d, 24, 12, 4, 13, H); R(d, 8, 14, 3, 2, H); R(d, 21, 14, 3, 2, H); R(d, 7, 9, 7, 1, (104, 78, 96))
-    R(d, 12, 4, 8, 6, GOLD); R(d, 8, 6, 16, 3, GOLD); R(d, 15, 1, 2, 4, GOLD); R(d, 15, 5, 2, 3, RED); R(d, 9, 7, 2, 1, (255, 240, 170)); R(d, 8, 9, 16, 1, (170, 110, 40))
-    for x in (10, 18):
-        if f == 'b': R(d, x, 20, 4, 1, K)
-        else: eye(d, x, 18, 4, 0)
-    R(d, 9, 23, 3, 2, (238, 120, 104)); R(d, 20, 23, 3, 2, (238, 120, 104)); R(d, 15, 15, 2, 2, RED)
-    if f == 'a': R(d, 14, 24, 4, 4, K); R(d, 15, 25, 2, 2, RED)
-    else: R(d, 14, 25, 4, 2, RED)
-    return out(im)
-def h_ro(f):
-    im, d = new(32, 30); tri(d, 6, 12, 20, 17, DK); G = (128, 190, 84)
-    for x, y, w, h in ((5, 7, 4, 7), (3, 4, 3, 5), (10, 4, 4, 9), (9, 1, 3, 4), (16, 5, 4, 8), (18, 1, 3, 5), (22, 7, 4, 7), (25, 3, 3, 5), (28, 2, 2, 3)): R(d, x, y, w, h, DK[1]); R(d, x, y, 1, h, DK[2])
-    for x, y in ((1, 3), (8, 0), (20, 0), (28, 1)): R(d, x, y, 4, 2, G); R(d, x + 1, y + 1, 3, 1, (78, 140, 66))
-    for x in (9, 18):
-        if f == 'b': R(d, x, 20, 5, 1, K)
-        else: eye(d, x, 16, 6, 1, 0 if f == 'a' else 3, DK[0])
-    R(d, 14, 20, 3, 3, DK[2])
-    if f == 'a': R(d, 12, 24, 8, 4, K); R(d, 13, 24, 2, 2, W)
-    else: R(d, 11, 25, 10, 2, K); R(d, 13, 25, 2, 2, W)
-    return out(im)
-def h_gr(f):
-    im, d = new(34, 34); B = (250, 246, 236); BS = (208, 204, 206); tri(d, 7, 12, 20, 14, LT); R(d, 10, 2, 14, 8, INK); R(d, 11, 3, 3, 6, INK2); R(d, 1, 9, 32, 3, INK); R(d, 4, 8, 26, 1, INK); R(d, 3, 9, 20, 1, INK2); R(d, 8, 12, 18, 1, LT[0])
-    for x in (10, 19): R(d, x, 17, 5, 1, K); R(d, x - 1, 18, 1, 2, K); R(d, x + 5, 18, 1, 2, K); R(d, x - 1, 14 - (f == 'a'), 6, 2, B)
-    R(d, 15, 18, 4, 4, LT[2]); R(d, 18, 18, 1, 4, LT[0]); R(d, 10, 21, 3, 2, (238, 120, 104)); R(d, 21, 21, 3, 2, (238, 120, 104))
-    d.ellipse((8, 21, 25, 32), fill=BS); d.ellipse((8, 20, 23, 31), fill=B); R(d, 13, 30, 8, 3, B); R(d, 9, 21, 7, 3, B); R(d, 18, 21, 7, 3, B); R(d, 19, 28, 2, 4, BS)
-    if f == 'a': R(d, 13, 23, 8, 5, K); R(d, 15, 25, 4, 3, RED)
-    else: R(d, 14, 24, 6, 2, (170, 60, 60))
-    return out(im)
-for k, c, hf, ax, ay in (('ch', WD, h_ch, 17, 30), ('ji', WD, h_ji, 17, 30), ('ro', DK, h_ro, 17, 30), ('gr', LT, h_gr, 18, 30)):
-    for l in range(3): im = body(c, l); add(f'b_{k}{l}', im, 14, im.height - 2)
-    for f in 'nba': add(f'h_{k}_{f}', hf(f), ax, ay)
+# ── 장승: 사용자 그림 art/mini/totem/totem_*.png (한 칸 96×96, 4×5, 발 (48,88), 0~7 대기, 8~19 공격) ──
+def key(f, c):  # 바탕색을 지우고 읽는다
+    im = Image.open(f).convert('RGBA'); im.putdata([(0, 0, 0, 0) if q[:3] == c else q for q in im.getdata()]); return im
+for k, n in (('ch', 'slam'), ('ji', 'spit'), ('ro', 'root'), ('gr', 'laugh')):
+    _im = key(f'art/mini/totem/totem_{n}.png', (0, 255, 0))
+    for i in range(20): c = _im.crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96)); b = c.getbbox(); add(f'{k}{i}', c.crop(b), 48 - b[0], 88 - b[1])
 # ── 병사와 적: p 는 걷기 0~3, 머리는 바퀴마다 한 칸 들썩 ──
 LG = ((-2, 2, 0, 0), (0, 0, 1, 0), (2, -2, 0, 0), (0, 0, 0, 1)); BB = (0, -1, 0, -1)
 def man(l, p, at=0):
