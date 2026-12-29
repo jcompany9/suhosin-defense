@@ -226,18 +226,19 @@ if __name__ == '__main__':
     def putd(n, i, f, ay=78): b = f.getbbox(); add(f'dg_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('awk', 'awaken')):
         for i, c in enumerate(dg(f)): putd(n, i, c)
-    # 용(진, 뇌명금): art/mini/jin, 한 칸 96×96, 4칸씩, 발 (48,78). 효과: jk 감전, jl 이어지는 전류, js 벼락, jt 벼락 줄기 (구름 그림은 안 쓴다)
+    # 용(진, 뇌명금): art/mini/jin, 한 칸 96×96, 4칸씩, 발 (48,78). 효과: jk 감전, jl 이어지는 전류, jh 벼락이 땅에 닿는 불꽃 (구름 그림은 안 쓴다)
     def cells(f, w, h): im = Image.open(f'art/mini/jin/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('solo', 'skill')):
         for i, c in enumerate(cells(f, 96, 96)): b = c.getbbox(); add(f'jn_{n}{i}', c.crop(b), 48 - b[0], 78 - b[1])
     for i, c in enumerate(cells('shock', 40, 40)[:12]): b = c.getbbox(); add(f'jk{i}', c.crop(b), 20 - b[0], 20 - b[1])
     for i, c in enumerate(cells('link', 64, 32)): add(f'jl{i}', c.crop((5, 4, 59, 28)), 0, 12)
-    for i, c in enumerate(cells('strike', 64, 80)[:6]):  # 바닥에 둥글게 퍼지는 물결은 지운다 (원 효과 금지). 물결만 남는 뒤 두 장은 안 쓴다
-        for y in range(62, 80):
+    for i, c in enumerate(cells('strike', 64, 80)[:5]):  # 땅에 닿는 불꽃만 쓴다. 줄기는 kr.js가 그때그때 불규칙하게 그린다. 둥글게 퍼지는 물결은 지운다 (원 효과 금지)
+        if i == 2: b = c.getbbox(); add('js2', c.crop(b), 32 - b[0], 72 - b[1])  # 단추 그림
+        if not i: continue
+        for y in range(80):
             for x in range(64):
-                if abs(x - 32) > 7: c.putpixel((x, y), (0, 0, 0, 0))
-        b = c.getbbox(); add(f'js{i}', c.crop(b), 32 - b[0], 72 - b[1])
-    for i, (c, m, t) in enumerate(zip(cells('strike', 64, 80), (30, 32, 31, 28, 29), (5, 6, 6, 6, 6))): add(f'jt{i}', c.crop((m - 9, t, m + 10, t + 12)), 9, 12)  # 하늘 끝까지 위로 이어 붙이는 줄기 한 토막
+                if y < 66 or abs(x - 32) > 8: c.putpixel((x, y), (0, 0, 0, 0))
+        b = c.getbbox(); add(f'jh{i}', c.crop(b), 32 - b[0], 72 - b[1])
     for n in ('rb', 'tg', 'ox', 'dg', 'jn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 4000))
