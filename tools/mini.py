@@ -208,19 +208,16 @@ if __name__ == '__main__':
     for p, f, w, h, px, py, n in (('rb', 'myo/castwhirl_2', 128, 96, 64, 70, 8), ('tg', 'tiger/castsky', 128, 160, 56, 144, 4)):
         im = Image.open(f'art/mini/{f}.png').convert('RGBA')
         for i in range(16): c = im.crop((i % n * w, i // n * h, i % n * w + w, i // n * h + h)); b = c.getbbox(); add(f'{p}_cast{i}', c.crop(b), px - b[0], py - b[1])
-    # 소(축): 시전+모루 강타 160×112, 8칸씩 88장, 발 (68,92). 서기·걷기 그림은 아직 없어 원화 한 장(still, 발 (32,54))으로 만든다
+    # 소(축): 시전+모루 강타 160×112, 8칸씩 88장, 발 (68,92). 
     im = Image.open('art/mini/ox/skill.png').convert('RGBA')
     for i in range(88): c = im.crop((i % 8 * 160, i // 8 * 112, i % 8 * 160 + 160, i // 8 * 112 + 112)); b = c.getbbox(); add(f'ox_sk{i}', c.crop(b), 68 - b[0], 92 - b[1])
-    st = Image.open('art/mini/ox/still.png').convert('RGBA'); LG, RG = (17, 47, 27, 56), (38, 47, 47, 56); up = st.copy()
-    for q in (LG, RG): up.paste((0, 0, 0, 0), q)
-    def ox(bob, l=(0, 0), r=(0, 0)):  # 윗몸을 bob만큼 내리고 두 다리를 따로 옮긴다
-        o = Image.new('RGBA', (64, 64))
-        for q, m in ((LG, l), (RG, r)): o.alpha_composite(st.crop(q), (q[0] + m[0], q[1] + m[1]))
-        t = Image.new('RGBA', (64, 64)); t.paste(up, (0, bob)); o.alpha_composite(t); return o
-    def putx(n, i, f, ay=54): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 32 - b[0], ay - b[1])
-    putx('idle', 0, st); putx('idle', 1, ox(1))
-    for i, (b, l, r) in enumerate(((0, (3, 0), (-3, 0)), (-1, (0, 0), (-1, -3)), (-1, (-2, 0), (2, -3)), (0, (-3, 0), (3, 0)), (-1, (-1, -3), (0, 0)), (-1, (2, -3), (-2, 0)))): putx('run', i, ox(b, l, r))
-    for i, (b, k) in enumerate(((0, 0), (-1, .2), (1, .4), (3, .6), (3, .75), (3, .75))): putx('down', i, ash(ox(b), k))
+    # 서기·달리기 96×96, 4칸씩, 발 (48,78). 쓰러지기는 아직 없어 점프의 웅크린 장면을 잿빛으로 바꿔 쓴다
+    def ox(f): im = Image.open(f'art/mini/ox/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 96, y + 96)) for y in range(0, im.height, 96) for x in range(0, 384, 96)]
+    def putx(n, i, f, ay=78): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
+    for n in ('idle', 'run'):
+        for i, c in enumerate(ox(n)): putx(n, i, c)
+    J4 = ox('jump_inplace')
+    for i, (n, k, a) in enumerate(((16, 0, 80), (17, .2, 81), (2, .4, 79), (3, .6, 78), (3, .75, 77), (3, .75, 77))): putx('down', i, ash(J4[n], k), a)
     im = Image.open('art/mini/ox/Anvil_Spin.png').convert('RGBA')
     for i in range(24): c = im.crop((i % 8 * 28, i // 8 * 28, i % 8 * 28 + 28, i // 8 * 28 + 28)); b = c.getbbox(); add(f'anv{i}', c.crop(b), 14 - b[0], 14 - b[1])
     im = Image.open('art/mini/ox/Buff_Up.png').convert('RGBA')
