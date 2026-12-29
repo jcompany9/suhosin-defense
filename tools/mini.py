@@ -130,6 +130,9 @@ OB = {}; _im = Image.open('art/mini/map/objects.png').convert('RGBA'); _im.putda
 for i, n in enumerate(ON): c = _im.crop((i % 4 * 64, i // 4 * 64, i % 4 * 64 + 64, i // 4 * 64 + 64)); OB[n] = c.crop(c.getbbox())
 add('plot', OB['plot'], OB['plot'].width // 2, OB['plot'].height // 2)
 for k in range(4): add(f'stone{k}', OB[f'stone{k}'], OB[f'stone{k}'].width // 2, OB[f'stone{k}'].height - 3)
+# ── 바닥 조각: 사용자 그림 art/mini/map/ground.png (한 칸 32×32, 자홍 바탕, 8×5: 풀·꽃·꽃잎·길·얼룩) ──
+GR = []; _im = Image.open('art/mini/map/ground.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (255, 0, 255) else q for q in _im.getdata()])
+for i in range(40): c = _im.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32)); GR.append(c.crop(c.getbbox()))
 # ── 맵 ──
 def board():
     m = json.load(open('kr_map.json')); k = 2 / 3; ox, oy = 150, 86; w, h = 640 + ox * 2, 363 + oy * 2; r = random.Random(7); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
@@ -138,15 +141,42 @@ def board():
         b = 1e9
         for (a, c), (e, f) in zip(P, P[1:]): t = max(0, min(1, ((x - a) * (e - a) + (y - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2))); b = min(b, math.hypot(x - a - (e - a) * t, y - c - (f - c) * t))
         return b
-    for _ in range(90): x, y = r.randrange(w), r.randrange(h); a = r.randint(14, 36); d.ellipse((x - a, y - a // 2, x + a, y + a // 2), fill=GL)
-    for _ in range(420): x, y = r.randrange(w), r.randrange(h); R(d, x, y, 1, 3, GD); R(d, x + 2, y - 1, 1, 4, GD); R(d, x + 4, y, 1, 3, GD)
-    for c, q in (((92, 120, 66), 50), ((186, 132, 84), 46), ((222, 176, 122), 42)):
-        for a, b in zip(P, P[1:]): d.line((*a, *b), fill=c, width=q)
-        for p in P[1:]: d.ellipse((p[0] - q / 2, p[1] - q / 2, p[0] + q / 2 - 1, p[1] + q / 2 - 1), fill=c)
-    for _ in range(1500):
-        x, y = r.randrange(w), r.randrange(h); q = dr(x, y)
-        if q < 17 and r.random() < .3: R(d, x, y, r.choice((2, 3)), 1, (198, 150, 100))
-        elif q > 28 and r.random() < .09: c = r.choice(((255, 246, 236), (255, 214, 120), (255, 190, 204))); R(d, x, y, 2, 2, c); R(d, x, y + 2, 1, 2, GD)
+    def lay(n, x, y, flip=0): t = GR[n].transpose(0) if flip else GR[n]; X, Y = int(x - t.width // 2), int(y - t.height // 2); im.paste(t, (X, Y), t)
+    for _ in range(150):  # 풀밭 얼룩: 밝은 것 여럿, 어두운 것 조금. 두세 개씩 겹쳐 큰 모양으로
+        x, y = r.randrange(w), r.randrange(h); n = r.choice((32, 33, 34, 32, 33, 34, 35, 36))
+        for _ in range(r.choice((1, 2, 3))): lay(n if n > 34 else r.choice((32, 33, 34)), x + r.randint(-16, 16), y + r.randint(-6, 6), r.random() < .5)
+    # 길: 점마다 가운데 줄까지 거리를 재고, 가장자리를 1~2점씩 구불구불하게. 안쪽 모서리도 둥글린다
+    def ds(x, y):
+        L = sorted(math.hypot(x - a - (e - a) * t, y - c - (f - c) * t) for (a, c), (e, f) in zip(P, P[1:]) for t in (max(0, min(1, ((x - a) * (e - a) + (y - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2))),))
+        a, b = L[0], L[1]; k = 9; m = max(k - abs(a - b), 0) / k; return a - m * m * k * .25 * (a > 12)  # 두 길이 만나는 안쪽을 부드럽게
+    px = im.load()
+    for y in range(h):
+        for x in range(w):
+            q = ds(x, y)
+            if q > 28: continue
+            q += 1.1 * math.sin(x / 7.3 + y / 11.1) + .8 * math.sin(y / 5.1 - x / 13.7) + .5 * math.sin(x / 2.9 + y / 3.3)
+            if q < 20.6: px[x, y] = (222, 176, 122, 255)
+            elif q < 21.8: px[x, y] = (206, 156, 104, 255)
+            elif q < 23.4: px[x, y] = (178, 126, 80, 255)
+            elif q < 25: px[x, y] = (92, 142, 78, 255)
+    used = []
+    def free(x, y, g): 
+        if any(abs(x - a) < g and abs(y - b) < g * .7 for a, b in used): return False
+        used.append((x, y)); return True
+    for _ in range(5200):
+        x, y = r.randrange(w), r.randrange(h); q = dr(x, y); f = r.random() < .5
+        if q < 14 and r.random() < .5:  # 길 위: 자갈·납작돌·금. 바퀴 자국은 가로로 뻗은 길에만
+            lv = abs(x - ox - 230) < 60 and abs(y - P[3][1]) < 6 or abs(x - ox - 440) < 60 and abs(y - P[1][1]) < 6
+            n = r.choice((30, 31)) if lv and r.random() < .6 else r.choice((24, 25, 24, 25, 26, 27, 28, 29))
+            if free(x, y, 30): lay(n, x, y, f)
+        elif 24 < q < 28 and free(x, y, 11): lay(r.choice((0, 1, 2, 3, 4)), x, y, f)  # 길가에 돋은 풀
+        elif q > 32:
+            k = r.random()
+            if k < .5 and free(x, y, 17): lay(r.choice((0, 1, 2, 3, 4, 5, 6, 7)), x, y, f)
+            elif k < .62 and free(x, y, 24):
+                n = r.randrange(8, 16)
+                for a, b in ((0, 0), (11, 4), (-8, 7))[:r.choice((1, 2, 3))]: lay(n, x + a, y + b, f)
+            elif k < .625 and free(x, y, 46): lay(r.choice((37, 38, 39)), x, y, f)
     O = []
     def ok(x, y): return dr(x, y) > 33 and dr(x, y - 30) > 34 and dr(x, y - 44) > 27 and all(abs(x - a) > 42 or not b - 26 < y < b + 60 for a, b in PL) and not (abs(x - sx) < 50 and sy - 74 < y < sy + 60)
     IN = (ox + 190, oy + 30, ox + 520, oy + 330)
@@ -162,12 +192,11 @@ def board():
         if any(abs(x - a) < gx and abs(y - b) < gy for _, a, b in O): continue
         O.append((n, x, y))
     TR = list(O)
-    for n, X, Y in (('rocks', 262, 250), ('rock', 398, 306), ('bushf', 312, 166), ('bush', 396, 226), ('bush', 150, 150), ('lamp', 124, 300), ('pagoda', 24, 200), ('stump', 452, 122), ('bushf', 474, 176), ('log', 262, 322), ('lamp', 556, 304), ('fence', 150, 288), ('fence', 181, 288), ('rock', 214, 178), ('bushf', 330, 24), ('young', 352, 36), ('rocks', 224, 30)): O.append((n, X + ox, Y + oy))
+    for n, X, Y in (('rocks', 262, 250), ('rock', 398, 306), ('bushf', 312, 166), ('bush', 396, 226), ('bush', 150, 150), ('lamp', 124, 300), ('pagoda', 24, 200), ('stump', 452, 122), ('bushf', 474, 176), ('log', 262, 322), ('fence', 150, 288), ('fence', 181, 288), ('rock', 214, 178), ('bushf', 330, 24), ('young', 352, 36), ('rocks', 224, 30)): O.append((n, X + ox, Y + oy))
     for n, x, y in TR:  # 벚나무 아래 떨어진 꽃잎
         if n[:4] == 'pink' or n == 'young':
-            for _ in range(14):
-                a, b = int(x + r.gauss(0, 17)), int(y + 4 + r.gauss(0, 5))
-                if 0 <= a < w - 1 and 0 <= b < h: R(d, a, b, r.choice((1, 2)), 1, r.choice(((250, 196, 206), (238, 160, 178), (255, 222, 226))))
+            lay(r.choice((20, 21, 22, 23) if n != 'young' else (16, 17)), x + r.randint(-6, 6), y + 5, r.random() < .5)
+            for _ in range(2): lay(r.choice((16, 17, 18, 19)), x + r.randint(-24, 24), y + r.randint(0, 13), r.random() < .5)
     for n, x, y in sorted(O, key=lambda q: q[2]):
         s = OB[n]; q = Image.new('RGBA', (s.width + 6, 10)); e = 6 if s.height > 34 else 2; ImageDraw.Draw(q).ellipse((e, 2, s.width + 5 - e, 8), fill=(40, 60, 50, 80))
         for t, a, b in ((q, x - q.width // 2, y - 6), (s, x - s.width // 2, y - s.height + 1)):
