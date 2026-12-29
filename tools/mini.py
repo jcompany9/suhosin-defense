@@ -124,32 +124,12 @@ def boss(p):
 T = ((34, 96, 122), (58, 146, 166), (112, 200, 204)); BG = ((62, 82, 118), (96, 122, 158), (146, 174, 200))
 for p in range(4):
     for n, im, ax, ay in (('s', straw(p), 11, 24), ('t', dok(p, T), 17, 32), ('h', dok(p, BG, 1), 17, 32), ('f', fox(p), 17, 21), ('w', wisp(p), 9, 23), ('b', boss(p), 30, 55)): add(f'{n}_{p}', im, ax, ay)
-# ── 물건 ──
-def plot(ok=0):
-    im, d = new(42, 24); d.ellipse((1, 2, 40, 21), fill=(96, 78, 84)); d.ellipse((1, 1, 40, 19), fill=(158, 158, 170)); d.ellipse((5, 3, 36, 16), fill=(150, 98, 62)); d.ellipse((7, 3, 32, 13), fill=(182, 124, 80))
-    for x, y in ((6, 4), (14, 1), (25, 1), (34, 5), (37, 11), (4, 12)): R(d, x, y, 2, 1, (206, 206, 214))
-    return out(im)
-add('plot', plot(), 22, 12)
-def carrot(k):
-    im, d = new(48, 62); G = ((112, 112, 128), (158, 160, 174), (204, 206, 214))
-    for x, y, w, h in ((8, 6, 8, 12), (18, 0, 12, 18), (32, 5, 8, 12), (14, 12, 20, 8)): d.ellipse((x, y, x + w, y + h), fill=G[1]); d.ellipse((x + 1, y, x + w // 2, y + h - 3), fill=G[2])
-    d.polygon([(8, 24), (12, 19), (35, 19), (40, 24), (38, 40), (30, 57), (18, 57), (10, 40)], fill=G[1]); d.polygon([(8, 24), (12, 19), (20, 19), (17, 38), (20, 57), (18, 57), (10, 40)], fill=G[2]); d.polygon([(40, 24), (36, 20), (34, 40), (28, 57), (30, 57), (38, 40)], fill=G[0])
-    for x, y, w in ((12, 29, 7), (28, 34, 8), (15, 43, 6), (25, 48, 5)): R(d, x, y, w, 1, G[0])
-    R(d, 14, 55, 21, 4, (86, 134, 76)); R(d, 11, 57, 27, 3, (86, 134, 76))
-    for i in range(k):
-        for x, y in (((20, 22), (22, 25), (20, 28), (23, 31)), ((30, 26), (28, 29), (31, 32), (29, 36)), ((16, 34), (19, 37), (17, 41), (21, 45)))[i]: R(d, x, y, 2, 4, K)
-    return out(im)
-for k in range(4): add(f'stone{k}', carrot(k), 25, 58)
-def tree(c): 
-    im, d = new(44, 48); R(d, 19, 32, 6, 14, DK[1]); R(d, 19, 32, 2, 14, DK[2]); R(d, 16, 44, 12, 2, DK[1]); B = [(22, 16, 14), (12, 22, 11), (32, 22, 11), (22, 26, 12)]
-    for x, y, q in B: d.ellipse((x - q, y - q, x + q, y + q), fill=c[0])
-    for x, y, q in B: d.ellipse((x - q + 1, y - q, x + q - 3, y + q - 4), fill=c[1])
-    for x, y, q in B[:3]: d.ellipse((x - q + 3, y - q + 2, x + q - 9, y + q - 11), fill=c[2])
-    return out(im, (96, 40, 72) if c[1][0] > 180 else (28, 60, 52))
-TP, TG = tree(((196, 96, 130), (238, 148, 172), (255, 198, 208))), tree(((58, 118, 78), (86, 156, 90), (130, 194, 108)))
-def rock(): im, d = new(18, 12); d.ellipse((0, 2, 16, 14), fill=(120, 128, 140)); d.ellipse((2, 2, 11, 9), fill=(170, 178, 184)); R(d, 3, 2, 6, 2, (128, 176, 92)); return out(im)
-def bush(): im, d = new(22, 15); d.ellipse((0, 3, 20, 16), fill=(58, 118, 78)); d.ellipse((1, 1, 17, 12), fill=(86, 156, 90)); d.ellipse((4, 2, 11, 7), fill=(130, 194, 108)); [R(d, x, y, 2, 2, (255, 170, 184)) for x, y in ((5, 6), (12, 4), (14, 10), (8, 11))]; return out(im, (28, 60, 52))
-def lamp(): im, d = new(16, 30); G = ((112, 112, 128), (158, 160, 174), (204, 206, 214)); R(d, 0, 5, 16, 3, G[1]); R(d, 3, 2, 10, 3, G[1]); R(d, 6, 0, 4, 2, G[1]); R(d, 1, 5, 9, 1, G[2]); R(d, 3, 8, 10, 7, G[1]); R(d, 5, 9, 6, 5, (255, 214, 110)); R(d, 2, 15, 12, 2, G[1]); R(d, 6, 17, 4, 9, G[1]); R(d, 6, 17, 1, 9, G[2]); R(d, 3, 26, 10, 3, G[0]); return out(im)
+# ── 물건: 사용자 그림 art/mini/map/objects.png (한 칸 64×64, 초록 바탕, 4×5) ──
+ON = ('pink1', 'pink2', 'pink3', 'young', 'green', 'pine', 'bush', 'bushf', 'rock', 'rocks', 'stump', 'log', 'lamp', 'pagoda', 'fence', 'plot', 'stone0', 'stone1', 'stone2', 'stone3')
+OB = {}; _im = Image.open('art/mini/map/objects.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (0, 255, 0) else q for q in _im.getdata()])
+for i, n in enumerate(ON): c = _im.crop((i % 4 * 64, i // 4 * 64, i % 4 * 64 + 64, i // 4 * 64 + 64)); OB[n] = c.crop(c.getbbox())
+add('plot', OB['plot'], OB['plot'].width // 2, OB['plot'].height // 2)
+for k in range(4): add(f'stone{k}', OB[f'stone{k}'], OB[f'stone{k}'].width // 2, OB[f'stone{k}'].height - 3)
 # ── 맵 ──
 def board():
     m = json.load(open('kr_map.json')); k = 2 / 3; ox, oy = 150, 86; w, h = 640 + ox * 2, 363 + oy * 2; r = random.Random(7); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
@@ -168,18 +148,29 @@ def board():
         if q < 17 and r.random() < .3: R(d, x, y, r.choice((2, 3)), 1, (198, 150, 100))
         elif q > 28 and r.random() < .09: c = r.choice(((255, 246, 236), (255, 214, 120), (255, 190, 204))); R(d, x, y, 2, 2, c); R(d, x, y + 2, 1, 2, GD)
     O = []
-    def ok(x, y): return dr(x, y) > 34 and dr(x, y - 30) > 32 and all(abs(x - a) > 40 or not b - 24 < y < b + 58 for a, b in PL) and not (abs(x - sx) < 46 and sy - 70 < y < sy + 46)
-    IN = (ox + 205, oy + 34, ox + 520, oy + 318)
-    for _ in range(9000):
-        x, y = r.randrange(-10, w + 10), r.randrange(0, h + 40); X, Y = x - ox, y - oy
-        if IN[0] < x < IN[2] and IN[1] < y < IN[3] or ok(x, y) == 0: continue
-        if -90 < X < 215 and 268 < Y < 400 or -90 < X < 150 and -30 < Y < 60 or 560 < X < 730 and -30 < Y < 62: continue
-        if any(abs(x - a) < 23 and abs(y - b) < 13 for _, a, b in O): continue
-        O.append((TG if r.random() < .22 else TP, x, y))
-    for s, X, Y in ((rock(), 262, 252), (rock(), 380, 310), (bush(), 312, 162), (bush(), 396, 224), (bush(), 144, 138), (lamp(), 122, 296), (rock(), 452, 118), (bush(), 470, 160), (bush(), 250, 306), (lamp(), 560, 300)): O.append((s, X + ox, Y + oy))
-    for s, x, y in sorted(O, key=lambda q: q[2]):
-        q = Image.new('RGBA', (s.width + 8, 10)); ImageDraw.Draw(q).ellipse((4, 1, s.width + 3, 8), fill=(40, 60, 50, 80))
-        for t, a, b in ((q, x - q.width // 2, y - 5), (s, x - s.width // 2, y - s.height + 1)):
+    def ok(x, y): return dr(x, y) > 33 and dr(x, y - 30) > 34 and dr(x, y - 44) > 27 and all(abs(x - a) > 42 or not b - 26 < y < b + 60 for a, b in PL) and not (abs(x - sx) < 50 and sy - 74 < y < sy + 60)
+    IN = (ox + 190, oy + 30, ox + 520, oy + 330)
+    KIND = ('pink1',) * 9 + ('pink2',) * 4 + ('pink3',) * 3 + ('green',) * 3 + ('pine',) * 2 + ('young',) * 2
+    grove = lambda x, y: math.sin(x / 61 + 1.3) * math.cos(y / 47) + .55 * math.sin((x + y) / 33)  # 무리 지어 자라고 사이사이 빈 풀밭
+    for _ in range(14000):
+        x, y = r.randrange(-10, w + 10), r.randrange(0, h + 50); X, Y = x - ox, y - oy
+        if IN[0] < x < IN[2] and IN[1] < y < IN[3] or not ok(x, y): continue
+        if -90 < X < 215 and 262 < Y < 400 or -90 < X < 150 and -30 < Y < 74 or 560 < X < 730 and -30 < Y < 74: continue
+        far = min(X, 640 - X, Y, 363 - Y) < -14
+        if not far and grove(x, y) < -.25: continue
+        n = r.choice(KIND); gx, gy = (25, 17) if far else (30, 21)
+        if any(abs(x - a) < gx and abs(y - b) < gy for _, a, b in O): continue
+        O.append((n, x, y))
+    TR = list(O)
+    for n, X, Y in (('rocks', 262, 250), ('rock', 398, 306), ('bushf', 312, 166), ('bush', 396, 226), ('bush', 150, 150), ('lamp', 124, 300), ('pagoda', 24, 200), ('stump', 452, 122), ('bushf', 474, 176), ('log', 262, 322), ('lamp', 556, 304), ('fence', 150, 288), ('fence', 181, 288), ('rock', 214, 178), ('bushf', 330, 24), ('young', 352, 36), ('rocks', 224, 30)): O.append((n, X + ox, Y + oy))
+    for n, x, y in TR:  # 벚나무 아래 떨어진 꽃잎
+        if n[:4] == 'pink' or n == 'young':
+            for _ in range(14):
+                a, b = int(x + r.gauss(0, 17)), int(y + 4 + r.gauss(0, 5))
+                if 0 <= a < w - 1 and 0 <= b < h: R(d, a, b, r.choice((1, 2)), 1, r.choice(((250, 196, 206), (238, 160, 178), (255, 222, 226))))
+    for n, x, y in sorted(O, key=lambda q: q[2]):
+        s = OB[n]; q = Image.new('RGBA', (s.width + 6, 10)); e = 6 if s.height > 34 else 2; ImageDraw.Draw(q).ellipse((e, 2, s.width + 5 - e, 8), fill=(40, 60, 50, 80))
+        for t, a, b in ((q, x - q.width // 2, y - 6), (s, x - s.width // 2, y - s.height + 1)):
             z = Image.new('RGBA', im.size); z.paste(t, (int(a), int(b))); im = Image.alpha_composite(im, z)
     im.convert('RGB').save('hub/kr_1_4.webp', lossless=True, quality=100, method=6); return im, ox, oy
 if __name__ == '__main__':
