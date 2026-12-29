@@ -1,5 +1,5 @@
 """새 그림체(세로 360칸, 토끼 기준) 그림 묶음 → hub/mini.png + mini.json, 맵 hub/kr_1_4.webp
-사용자 그림: art/mini/rabbit/*.png (한 칸 64×64, 발 (32,55)). 장승은 art/mini/totem, 물건과 바닥은 art/mini/map. 병사와 적은 여기서 그리는 임시 그림이고,
+사용자 그림: 토끼 art/mini/myo/*.png (한 칸 64×64, 발 (32,54)). 장승은 art/mini/totem, 물건과 바닥은 art/mini/map. 병사와 적은 여기서 그리는 임시 그림이고,
 정식 그림이 오면 art/mini/<이름>/ 에 넣고 load()로 바꿔 끼운다. 맵 길과 터는 kr_map.json (tools/kr_map.py 의 WAY·PLOT, 960×544) 을 2/3 로 줄여 쓴다.
 쓰는 법: python3 -B tools/mini.py"""
 import json, math, random
@@ -182,9 +182,17 @@ def board():
     im.convert('RGB').save('hub/kr_1_4.webp', lossless=True, quality=100, method=6); return im, ox, oy
 if __name__ == '__main__':
     _, mx, my = board(); RB = {}
-    for n in ('idle', 'run', 'shoot', 'skill', 'down'):
-        im = Image.open(f'art/mini/rabbit/{n}.png').convert('RGBA'); RB[n] = im.width // 64
-        for i in range(RB[n]): f = im.crop((i * 64, 0, i * 64 + 64, 64)); b = f.getbbox(); add(f'rb_{n}{i}', f.crop(b), 32 - b[0], (56 if n == 'skill' else 55) - b[1])
+    # 토끼(귀면토끼 묘 2단계): art/mini/myo, 한 칸 64×64, 4칸씩 여러 줄, 발 (32,54). idle_1·idle_3 은 다음 단계용으로 넣어만 둔다
+    def myo(f): im = Image.open(f'art/mini/myo/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 64, y + 64)) for y in range(0, im.height, 64) for x in range(0, 256, 64)]
+    def put(n, i, f, ay=54): b = f.getbbox(); add(f'rb_{n}{i}', f.crop(b), 32 - b[0], ay - b[1])
+    for n, f in (('idle', 'idle_2'), ('run', 'run_2'), ('shoot', 'attack_2'), ('skill', 'jump_2')):
+        L = myo(f); RB[n] = len(L)
+        for i, c in enumerate(L): put(n, i, c)
+    # 쓰러지기 그림은 아직 없어서 점프의 웅크린 장면을 잿빛으로 바꿔 쓴다(도는 별은 kr.js). 정식 그림이 오면 바꾼다
+    J2 = myo('jump_inplace_2')
+    def ash(im, k): a = im.getchannel('A'); q = Image.blend(im.convert('RGB'), Image.blend(im.convert('L').convert('RGB'), Image.new('RGB', im.size, (58, 60, 84)), .35), k).convert('RGBA'); q.putalpha(a); return q
+    for i, (n, k, a) in enumerate(((5, 0, 56), (6, .2, 58), (5, .4, 55), (4, .6, 54), (3, .75, 53), (3, .75, 53))): put('down', i, ash(J2[n], k), a)
+    im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 2400))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
         if x + im.width + 1 > 1024: x = 0; y += rh + 1; rh = 0
