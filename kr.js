@@ -60,9 +60,9 @@ function eatStep(t,dt){const m=t.eat,a=m.t;m.t+=dt;const T1=MI+m.hold,T2=T1+MB,o
  if(m.t>MI&&m.t<T1&&Math.floor(a/.32)!=Math.floor(m.t/.32))dust(t.x+R2(-14,14),t.y-28,2,['#d8f0a0','#a8d060'],30);
  if(on(T2)){sfx('put');for(const o of m.L){const p=at(o.e.l,o.e.to);o.X=p[0];o.Y=p[1]}dust(t.x,mawY(t),14,['#d8f0a0','#a8d060','#f0ffd0'],110)}
  if(m.t>=T2+MO){for(const o of m.L){land(o.e);dust(o.e.x,o.e.y+3,8,['#c08a58','#e0b078','#d8f0a0'],60)}sfx('thud');t.eat=null}}
-/* 삼킨 적이 지금 보일 자리: [x,y,크기,돌기] 또는 null(뱃속) */
-function eatP(t,o,T=t.eat.t){const m={t:T,hold:t.eat.hold},T2=MI+m.hold+MB,mx=t.x,my=mawY(t)+10;if(m.t<MI){const q=Math.max(0,Math.min(1,m.t/(MI*.92))),k=q*q;return[o.x+(mx-o.x)*k,o.y+(my-o.y)*k-Math.sin(k*3.14)*16,1-.55*k,k*5*(o.i%2?-1:1)]}
- if(m.t<T2)return null;const q=Math.min(1,(m.t-T2)/MO);return[mx+(o.X-mx)*q,my+(o.Y-my)*q-Math.sin(q*3.14)*46,.45+.55*Math.min(1,q*1.8),(1-q)*-9*(o.i%2?-1:1)]}
+/* 삼킨 적이 지금 보일 자리(제자리에서 팽이처럼 돈다: 들어갈 때 두 바퀴 반, 나올 때 두 바퀴 돌고 똑바로 선다): [x,y,크기,돌기] 또는 null(뱃속) */
+function eatP(t,o,T=t.eat.t){const m={t:T,hold:t.eat.hold},T2=MI+m.hold+MB,mx=t.x,my=mawY(t)+10;if(m.t<MI){const q=Math.max(0,Math.min(1,m.t/(MI*.92))),k=q*q;return[o.x+(mx-o.x)*k,o.y+(my-o.y)*k-Math.sin(k*3.14)*16,1-.55*k,(q*.4+k*.6)*15.7*(o.i%2?-1:1)]}
+ if(m.t<T2)return null;const q=Math.min(1,(m.t-T2)/MO);return[mx+(o.X-mx)*q,my+(o.Y-my)*q-Math.sin(q*3.14)*46,.45+.55*Math.min(1,q*1.8),(1-q)*-12.57*(o.i%2?-1:1)]}
 /* 먹보 그림 번호 */
 function mawN(t){const m=t.eat;if(!m)return t.wt!=null?8:t.eb>0?(t.eb>.1?18:19):-1;if(m.t<MI)return 9+Math.floor(m.t*18)%2;const a=m.t-MI;if(a<.07)return 11;if(a<.15)return 12;if(a<m.hold)return 13+[0,1,2,1][Math.floor(a*7)%4];if(a<m.hold+MB)return 16;return a<m.hold+MB+.24?17:18}
 function twStep(t,dt){const k=lv(t),S=G0;if(t.eat){eatStep(t,dt);if(!t.eat)t.eb=.2}else t.eb=Math.max(0,(t.eb||0)-dt);t.at+=dt*(t.ar||1);t.cd-=dt;t.bt+=dt;if(t.wt!=null&&(t.wt-=dt)<=0){t.wt=null;t.go()}
@@ -164,7 +164,7 @@ function twP(t){const x=t.x,y=t.y,p=t.bt,l=t.l,X=x*MK,Y=y*MK,c=COL(t.k);plotB(x,
 const FLM=[['...1....','...11...','..111...','..1211..','.112211.','.1222211','11223221','12233321','12333321','.123321.','..1111..'],['..1..','.11..','.121.','11221','12321','12331','.111.'],['.1.','121','131','.1.']],FLC={1:'#0c62d8',2:'#30c8ff',3:'#ecffff'};
 function flame(x,y,k,fl,a){/* 밑동 가운데가 (x,y) */if(SHD)return;const P=FLM[k],w=P[0].length;if(a!=null)g.globalAlpha=a;for(let j=0;j<P.length;j++)for(let i=0;i<w;i++){const c=P[j][fl?w-1-i:i];if(c!='.')bx(x-(w>>1)+i,y-P.length+j,1,1,FLC[c])}g.globalAlpha=1}
 /* 삼켜지거나 뱉어지는 적: 빙글 돌며 작아졌다 커진다 */
-function eatD(t){if(SHD)return;for(const o of t.eat.L)for(let i=6;i>=0;i--){/* 뒤에서부터: 잔상 여섯(멀수록 옅고 희게) → 본모습 */const T=t.eat.t-i*.035,p=T<0||T<MI!=t.eat.t<MI?null:eatP(t,o,T);if(!p)continue;const q=MJ[o.e.k+'_1'],k=p[2],h=q[3]/2;g.setTransform(ML,0,0,ML,Math.round((TX+p[0]*MK)*ML),Math.round((TY+p[1]*MK-h*k)*ML));g.rotate(Math.round(p[3]/.785)*.785);if(i)g.globalAlpha=.5-i*.065;g.drawImage(i>2?lit():IM.mini,q[0],q[1],q[2],q[3],-q[2]/2*k,-h*k,q[2]*k,q[3]*k);g.globalAlpha=1;base()}}
+function eatD(t){if(SHD)return;for(const o of t.eat.L)for(let i=6;i>=0;i--){/* 뒤에서부터: 잔상 여섯(멀수록 옅고 희게) → 본모습 */const T=t.eat.t-i*.035,p=T<0||T<MI!=t.eat.t<MI?null:eatP(t,o,T);if(!p)continue;const q=MJ[o.e.k+'_1'],k=p[2],h=q[3]/2;g.setTransform(ML,0,0,ML,Math.round((TX+p[0]*MK)*ML),Math.round((TY+p[1]*MK-h*k)*ML));g.rotate(Math.round(p[3]/.3927)*.3927);if(i)g.globalAlpha=.5-i*.065;g.drawImage(i>2?lit():IM.mini,q[0],q[1],q[2],q[3],-q[2]/2*k,-h*k,q[2]*k,q[3]*k);g.globalAlpha=1;base()}}
 const MC=[[-26,6,8],[-33,7,11],[-37,9,13]];/* 쩍 벌린 입 안: 발에서 가운데까지, 가로 반지름, 세로 반지름 */
 function swirl(t){/* 입 안의 흰 먼지 회오리: 바깥에서 돌며 안으로 말려 든다. 벌리는 동안 커졌다가 닫히기 직전 잦아든다 */if(SHD)return;const T=t.wt!=null?0:t.eat?t.eat.t:9;if(t.wt==null&&!t.eat||T>=MI)return;const[c,rx,ry]=MC[t.l-1],X=t.x*MK,Y=t.y*MK+c,A=t.wt!=null?.4:Math.min(1,.5+T*4)*Math.min(1,(MI-T)*9);
  for(let a=0;a<3;a++)for(let i=0;i<26;i++){const r=1-i/26,w=a*2.094+i*.17+tm*14,z=i<9?3:i<19?2:1;g.globalAlpha=A*(.45+.55*(i/26));bx(X+Math.cos(w)*(rx-1)*r-(z>>1),Y+Math.sin(w)*(ry-1)*r-(z>>1),z,Math.max(1,z-1),a==1?'#cfc6e2':'#ffffff')}bx(X-1,Y-1,2,2,'#ffffff')
