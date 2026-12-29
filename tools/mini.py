@@ -229,6 +229,13 @@ if __name__ == '__main__':
     for i in range(2): c = im.crop((i * 64, 0, i * 64 + 64, 64)); b = c.getbbox(); add(f'bfl{i}', c.crop(b), 32 - b[0], 32 - b[1])
     im = Image.open('art/mini/ox/Buff_Ring.png').convert('RGBA')  # 고리는 빼고 위로 오르는 반짝이만
     for i in range(16): c = im.crop((i % 4 * 48, i // 4 * 80, i % 4 * 48 + 48, i // 4 * 80 + 58)); b = c.getbbox() or (24, 57, 25, 58); add(f'bsp{i}', c.crop(b), 24 - b[0], 68 - b[1])
+    # 개(술, 귀안기관총): art/mini/dog, 한 칸 96×96, 4칸씩, 발 (48,78). awaken 은 귀안개방(5초 난사) 160장, skill 은 옛 8연발(안 씀)
+    def dg(f): im = Image.open(f'art/mini/dog/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 96, y + 96)) for y in range(0, im.height, 96) for x in range(0, 384, 96)]
+    def putd(n, i, f, ay=78): b = f.getbbox(); add(f'dg_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
+    for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('awk', 'awaken')):
+        for i, c in enumerate(dg(f)): putd(n, i, c)
+    J5 = dg('jump_inplace')
+    for i, (n, k, a) in enumerate(((16, 0, 80), (17, .2, 81), (2, .4, 79), (3, .6, 78), (3, .75, 77), (3, .75, 77))): putd('down', i, ash(J5[n], k), a)
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 3600))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
