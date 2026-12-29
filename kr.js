@@ -24,8 +24,8 @@ OX={hp:430,D:[30,42],sp:112,cd:2.5,rs:18,W:86,H:36,N:4,stun:.7},ANV={cd:30,atk:.
 /* 개: 길가에서 멀리 쏜다. 한 번에 다섯 발, D는 한 발 피해. 귀안개방: 고른 쪽으로 5초 동안 125발, 한 발이 N마리까지 꿰뚫는다. R 닿는 길이, w 줄 굵기, A 위아래로 겨눌 수 있는 각도 */
 DOG={hp:200,D:[4,6],R:215,sp:125,cd:1.9,rs:15},GUN={cd:36,R:400,D:[3.2,4.8],N:3,w:17,A:.7},
 /* 용: 기타(뇌명금)로 후려친다. 두 번에 한 번은 전류가 cr 안의 적 chain마리에게 더 번지고(피해 cq배) 맞은 적은 모두 stun초 감전.
-   뇌명 솔로: 연주하는 동안 R 안의 적에게 벼락 n번. 덜 맞은 적, 그중 앞선 적부터. 둘레 r까지 q배 */
-JIN={hp:280,D:[24,34],sp:125,cd:2.1,rs:16,W:84,H:32,N:1,chain:2,cr:130,cq:.6,stun:.45},SOLO={cd:38,R:330,D:[38,52],n:8,r:38,q:.5,stun:.5},SPD=[1,2];
+   뇌명 솔로: 연주하는 동안 맵 전체에 벼락이 n박자, 한 박자에 k줄기. 그중 m줄기까지 적에게(덜 맞은 적·앞선 적부터, 서로 옆으로 떨어진 적만), 나머지는 맵 아무 데나. 둘레 r까지 q배 */
+JIN={hp:280,D:[24,34],sp:125,cd:2.1,rs:16,W:84,H:32,N:1,chain:2,cr:130,cq:.6,stun:.45},SOLO={cd:38,D:[28,40],n:8,m:3,k:6,r:38,q:.5,stun:.4},SPD=[1,2];
 /* ── 길 ── */
 const WAY=KRMAP.way,LANE=[-20,-10,0,10,20].map(o=>WAY.map((p,i)=>{const n=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[-(b[1]-a[1])/l,(b[0]-a[0])/l]},A=i?n(WAY[i-1],p):n(p,WAY[1]),B=i<WAY.length-1?n(p,WAY[i+1]):A;/* 꺾이는 곳은 두 방향을 더한 만큼 */return i&&i<WAY.length-1?[p[0]+(A[0]+B[0])*o,p[1]+(A[1]+B[1])*o]:[p[0]+A[0]*o,p[1]+A[1]*o]}));
 const SEG=WAY.slice(1).map((p,i)=>Math.hypot(p[0]-WAY[i][0],p[1]-WAY[i][1])),LEN=SEG.reduce((a,b)=>a+b,0);
@@ -132,11 +132,11 @@ const shoot=(u,e,a,hs)=>u.who=='dg'?gunB(u,a,hs):bolts(u,e,a,hs),ASP=1.27,bolts=
 const shock=(e,d)=>{e.zp=Math.max(e.zp||0,.55);cc(e,'stn',d)},mid=e=>[e.x,e.y-EN[e.k].h*.45-(EN[e.k].fly?15:0)];
 function jolt(u,e){if(!e){sfx('swd');return}u.nh=(u.nh||0)+1;const c=u.nh%2==0,L=[e],a=u.ha;hit(e,a*(held(e)?RU.shatter:1));e.zp=.4;fx('hit',...mid(e),.22);G0.shk=Math.max(G0.shk||0,.07);sfx('thud');if(!c)return;sfx('zap');shock(e,JIN.stun);
  for(let i=0;i<JIN.chain;i++){const p=L[L.length-1];let b=null,m=JIN.cr;for(const o of G0.es){if(o.dead||o.d<60||L.includes(o))continue;const d=ED(p,o.x,o.y);if(d<m){m=d;b=o}}if(!b)break;const A=mid(p),B=mid(b);fx('link',A[0],A[1],.24,{X:B[0],Y:B[1]});L.push(b);hit(b,a*JIN.cq*(held(b)?RU.shatter:1));shock(b,JIN.stun)}}
-/* 뇌명 솔로: 그림의 0.6초부터 0.24초마다 벼락. 0.18초 앞서 구름이 먼저 뜬다 */
-const BLT=.18;
-function soloStep(u,dt){const p=u.sl;p.t+=dt;while(p.i<SOLO.n&&p.t>=.6-BLT+p.i*.24){p.i++;let b=null,m=1e9;for(const e of G0.es){if(e.dead||e.d<60||ED(u,e.x,e.y)>SOLO.R)continue;const w=(p.H.get(e)||0)*1e5-e.d;if(w<m){m=w;b=e}}let x,y;if(b){p.H.set(b,(p.H.get(b)||0)+1);x=b.x;y=b.y}else{/* 적이 없으면 둘레 길 아무 데나 */const q=at(R2(0,4.99)|0,Math.max(30,Math.min(LEN-30,road(u.x,u.y).d+R2(-190,190))));x=q[0];y=q[1]}G0.sh.push({k:'zap',x,y,e:b||{dead:1},u,t:0})}
+/* 뇌명 솔로: 그림의 0.6초부터 0.24초마다 한 박자 */
+function soloStep(u,dt){const p=u.sl;p.t+=dt;while(p.i<SOLO.n&&p.t>=.6+p.i*.24){p.i++;const L=G0.es.filter(e=>!e.dead&&e.d>30).sort((a,b)=>(p.H.get(a)||0)-(p.H.get(b)||0)||b.d-a.d),P=[],T=[];for(const e of L)if(T.length<SOLO.m&&T.every(o=>Math.abs(o.x-e.x)>64))T.push(e);
+  for(let j=0;j<SOLO.k;j++){const e=T[j];let x,y;if(e){p.H.set(e,(p.H.get(e)||0)+1);x=e.x;y=e.y}else for(let k=0;k<12;k++){/* 빈 땅: 서로 떨어진 데로 */x=R2(30,930);y=R2(90,525);if(P.every(q=>Math.abs(q[0]-x)>120))break}P.push([x,y]);G0.sh.push({k:'zap',x,y,e:e||{dead:1},u,t:-j*.036,f:Math.random()<.5?1:-1,s:Math.random()*64|0})}}
  if(p.t>=2.88){u.sl=null;u.at=9;u.cd=.3}}
-function zapStep(b,dt){const e=b.e,a=b.t;b.t+=dt;if(a<BLT){if(!e.dead&&G0.es.includes(e)){b.x=e.x;b.y=e.y}if(b.t>=BLT){sfx('zap');G0.shk=Math.max(G0.shk||0,.09);quake(b.x,b.y,34,.5,9);dust(b.x,b.y,7,['#e8ffff','#58c8ff','#2a80ff'],130);for(const o of G0.es){if(o.dead||ED(b,o.x,o.y)>(o==e?1e9:SOLO.r))continue;hit(o,R2(...SOLO.D)*(o==e?1:SOLO.q)*(1+(b.u.ab||0))*(held(o)?RU.shatter:1));if(o==e||!(o.zp>0))shock(o,SOLO.stun)}}}if(b.t>.62)b.end=1}
+function zapStep(b,dt){const e=b.e,a=b.t;b.t+=dt;if(a<.03){if(!e.dead&&G0.es.includes(e)){b.x=e.x;b.y=e.y}if(b.t>=.03){sfx('zap');G0.shk=Math.max(G0.shk||0,.09);G0.zf=.1;quake(b.x,b.y,34,.5,9);dust(b.x,b.y,7,['#e8ffff','#58c8ff','#2a80ff'],130);for(const o of G0.es){if(o.dead||ED(b,o.x,o.y)>(o==e?1e9:SOLO.r))continue;hit(o,R2(...SOLO.D)*(o==e?1:SOLO.q)*(1+(b.u.ab||0))*(held(o)?RU.shatter:1));if(o==e||!(o.zp>0))shock(o,SOLO.stun)}}}if(b.t>.26)b.end=1}
 /* 소 모루 강타: 시전 0.6초 → 모루가 날아들고 → 받아쳐서 → 고른 지신에게. 시트 시간 tau는 시전 뒤로 1.5배 빠르다 */
 const ANS=1.5,anvTau=t=>t<CAST?t:CAST+(t-CAST)*ANS;
 /* 누른 곳에서 가장 가까운, 서 있는 지신 */
@@ -178,7 +178,7 @@ function foe(e,dt){const m=EN[e.k];e.fl=Math.max(0,e.fl-dt);e.ci=Math.max(0,(e.c
 /* ── 웨이브 ── */
 function callWave(){if(G0.over||G0.w>=WV.length||!G0.nx)return;const n=G0.nx;if(G0.w>0&&n.t<n.T){const b=Math.max(0,Math.round(n.T-n.t));if(b>1){G0.gold+=b;fx('coin',WAY[0][0],40,1,{n:b})}G0.rn=Math.max(0,G0.rn-b);G0.cl=Math.max(0,G0.cl-b);G0.ln=Math.max(0,G0.ln-b);G0.av=Math.max(0,G0.av-b);G0.gn=Math.max(0,G0.gn-b);G0.so=Math.max(0,G0.so-b)}
  for(const[k,c,gap,w]of WV[G0.w])for(let i=0;i<c;i++)G0.q.push({k,t:G0.t+w+i*gap,l:c<4?2:(i*2+(i/5|0))%5});G0.q.sort((a,b)=>a.t-b.t);G0.w++;G0.nx=null;sfx(G0.w==WV.length?'boss':'drum')}
-function step(dt){const S=G0;S.t+=dt;S.rn=Math.max(0,S.rn-dt);S.cl=Math.max(0,S.cl-dt);S.ln=Math.max(0,S.ln-dt);S.av=Math.max(0,S.av-dt);S.gn=Math.max(0,S.gn-dt);S.so=Math.max(0,S.so-dt);
+function step(dt){const S=G0;S.t+=dt;S.rn=Math.max(0,S.rn-dt);S.cl=Math.max(0,S.cl-dt);S.ln=Math.max(0,S.ln-dt);S.av=Math.max(0,S.av-dt);S.gn=Math.max(0,S.gn-dt);S.so=Math.max(0,S.so-dt);S.zf=Math.max(0,(S.zf||0)-dt);
  while(S.q.length&&S.q[0].t<=S.t){const o=S.q.shift(),m=EN[o.k],p=at(o.l,0);S.es.push({k:o.k,l:o.l,d:0,x:p[0],y:p[1],hp:m.hp,mx:m.hp,f:-1,at:9,cd:.6,fl:0,ph:Math.random()*9})}
  if(!S.nx&&S.w<WV.length&&!S.q.length){S.nx={t:0,T:S.w?20:1e9}}if(S.nx&&S.w){S.nx.t+=dt;if(!S.es.length&&!S.tw.some(t=>t.eat)&&S.nx.t<S.nx.T-6&&S.nx.t>1)S.nx.t=S.nx.T-6/* 다 잡았으면 금방 온다 */;if(S.nx.t>=S.nx.T)callWave()}
  for(const e of S.es)if(!e.dead)foe(e,dt);for(const u of S.us)unit(u,dt);for(const t of S.tw)twStep(t,dt);
@@ -283,8 +283,10 @@ function jinP(u){const x=u.x,y=u.y;if(u.dead)return downP(u,'jn_');if(sel&&sel.t
  sp('jn_'+n,x,y,u.f,u.fl);bar(x,y,-52,20,u.hp/u.mx,'#6ae0f0');blessP(u)}
 /* 두 점을 잇는 전류: 그림 한 토막(54도트)을 이어 붙이고 끝은 잘라 낸다 */
 function linkP(f){const x=f.x*MK,y=f.y*MK,D=Math.hypot(f.X*MK-x,f.Y*MK-y);g.save();g.translate(snap(x),snap(y));g.rotate(Math.atan2(f.Y*MK-y,f.X*MK-x));for(let d=0,i=0;d<D;d+=54,i++){const q=MJ['jl'+(Math.floor(f.t/.03)+i*3)%8],w=Math.min(54,Math.ceil(D-d));g.drawImage(IM.mini,q[0],q[1],w,q[3],d,-q[5],w,q[3])}g.restore()}
-/* 벼락 한 번: 구름이 뜨고, BLT초 뒤에 내리친다 */
-function zapP(b){const t=b.t-BLT+.03;sp('jc'+Math.floor(b.t/.06)%8,b.x,b.y,1,0,0,-70-Math.round((1-Math.min(1,b.t/.12))*8),Math.min(1,b.t/.12,(.62-b.t)/.14));if(t>=0){const i=RF('strike',t,JNT);if(i>=0&&i<6)sp('js'+i,b.x,b.y)}}
+/* 벼락 한 줄기: 땅에서 화면 꼭대기 너머까지 이어 붙인다 */
+const JTM=[-2,0,-1,-4,-3];function zapP(b){if(b.t<0)return;const i=RF('strike',b.t,JNT);if(i<0||i>5)return;sp('js'+i,b.x,b.y,b.f);if(i<5)for(let k=0,Y=i?-66:-67;Y>-TY-b.y*MK-4&&k<60;k++,Y-=12)sp('jt'+i,b.x,b.y,b.s>>(k%6)&1?1:-1,0,JTM[i]*b.f,Y)}
+/* 솔로 동안 땅이 어두워지고 벼락이 칠 때마다 살짝 밝아진다. 서 있는 것과 벼락은 그대로 밝다 */
+function soloDark(Z){const u=Z.us[4],p=u&&u.sl;if(!p)return;const a=Math.min(1,p.t/.5,(2.88-p.t)/.35);if(a<=0)return;g.setTransform(ML,0,0,ML,0,0);g.globalAlpha=a*(Z.zf>0?.3:.42);g.fillStyle='#101a3c';g.fillRect(0,0,VW,VH);g.globalAlpha=1;base()}
 function foeP(e){const m=EN[e.k],fly=m.fly?-10-Math.round(Math.sin(tm*4+e.ph)*2):0,hop=e.hop>0?-Math.round(Math.sin(e.hop/.22*3.14)*7):0,lu=e.at<.24?Math.round(Math.sin(e.at/.24*3.14)*5)*e.f:0,st=held(e),n=e.k+'_'+(e.hold||st?0:Math.floor(tm*(m.sp>60?14:8)+e.ph)%4);shade(e.x,e.y,m.r*.8);const fy=e.pet>0?(m.fly?-10:0):fly+hop;sp(n,e.x,e.y,e.f,e.fl,st?0:lu,fy);const T0=fly-Math.round(m.h*MK),X=e.x*MK,Y=e.y*MK;
  if(e.pet>0)spG(n,e.x,e.y,e.f,0,fy,Math.min(1,(e.c0||0)/.22));
  if(e.bn&&!SHD){/* 푸른 불: 발밑 빛, 몸 둘레로 타오르는 불꽃, 머리 위 도깨비불 */g.globalAlpha=.3+Math.sin(tm*9+e.ph)*.08;disc2(e.x,e.y,m.r*1.25,m.r*.5,'#40b8ff');g.globalAlpha=1;const N=m.big?10:6;for(let i=0;i<N;i++){const f=(tm*1.3+i/N+e.ph)%1,a=i*2.4+e.ph,x=X+Math.round(Math.cos(a)*m.r*.8+Math.sin(tm*7+i)),y=Y+fly+1-Math.round(f*m.h*MK*.8);flame(x,y,f<.7?1:2,Math.floor(tm*10+i)%2,f>.8?.5:1)}
@@ -310,7 +312,7 @@ function flagP(x,y,c){x*=MK;y*=MK;bx(x-1,y-16,3,17,'#261822');bx(x,y-15,1,15,'#d
 function draw(){const Z=G0,sk=()=>Z.shk>0?Math.round(R2(-1.4,1.4)):0;TX=snap(VW/2-CX*MK)+sk();TY=snap(VH/2-CY*MK)+sk();g.setTransform(ML,0,0,ML,0,0);g.imageSmoothingEnabled=false;g.fillStyle='#7ab05c';g.fillRect(0,0,VW,VH);base();if(IM.map.width)g.drawImage(IM.map,-MINI.map[0],-MINI.map[1]);sunGround();
  KRMAP.plot.forEach((p,i)=>{if(!twAt(i))plotB(p[0],p[1],kit().some(k=>Z.gold>=cost(k,0))&&!Z.over)});
  const s=sel;if(s&&s.t=='plot'&&pick){const p=KRMAP.plot[s.i];range(p[0],p[1],LV(pick,1).range,COL(pick))}if(s&&s.t=='tw'){range(s.o.x,s.o.y,lv(s.o).range,COL(s.o.k));if(pick=='up'&&LV(s.o.k,s.o.l+1).range!=lv(s.o).range){const R=LV(s.o.k,s.o.l+1).range*MK;ringP(s.o.x,s.o.y,R,R*EY,'#ffffff',1)}}
- for(const f of Z.fx)fxG(f);
+ soloDark(Z);for(const f of Z.fx)fxG(f);
  if(s&&s.t=='tw'&&s.o.k=='ro')flagP(s.o.rx,s.o.ry,'#e8483a');
  /* 서 있는 것: 발이 아래인 것이 앞 */
  const L=[{y:KRMAP.stone[1]+8,f(){sp('stone'+Math.min(3,Math.floor((1-Z.life/LIFE)*4)),KRMAP.stone[0],KRMAP.stone[1]+14,1,0,Z.hurt>0?Math.round(R2(-2,2)):0)}}];for(const t of Z.tw){L.push({y:t.y,f:()=>twP(t)});if(t.eat)L.push({y:t.y+(t.eat.t<MI?1:60),f:()=>{suckP(t);eatD(t)}})}for(const u of Z.us)if(!u.dead||u.hero)L.push({y:u.y,f:()=>u.hero?heroP(u):manP(u)});for(const e of Z.es)L.push({y:e.y,f:()=>foeP(e)});L.sort((a,b)=>a.y-b.y);shadows(L);for(const o of L)o.f();
@@ -331,7 +333,7 @@ const tIcon=(c,k,l)=>{const q=c.getContext('2d'),w=icon(tn(k,Math.max(1,l),0),48
 const iRain=q=>{/* 사방으로 튀는 당근 화살 */for(let i=0;i<8;i++){const a=i*.785+.2,c=Math.cos(a),s=Math.sin(a);for(let k=4;k<12;k++){q.fillStyle=k<6?'#5ac040':k<10?(k%2?'#ff8a34':'#ffb060'):'#fff0b8';const z=k<10&&k>5?2:1;q.fillRect(Math.round(13+c*k-z/2),Math.round(13+s*k-z/2),z,z)}}q.fillStyle='#c8302c';q.fillRect(11,11,4,4);q.fillStyle='#ffd84a';q.fillRect(12,12,2,2)};
 const iLeap=q=>{/* 초승달 칼자국과 갈라진 땅 */const M=['..........1111......','.......11122221.....','......1.....12321...','.............12331..','..............12331.','..............123331','...............12331','...............12331','..............12331.','..............12331.','.............1233...','............1231....','..........1221......','....1..1111.........','4..44..44.4..44..4..','.4444444444444444...','...4..44..4..4.4....'],C={1:'#ff7a3a',2:'#ffd890',3:'#ffffff',4:'#c08a58'};M.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!='.'){q.fillStyle=C[c];q.fillRect(i+3,j+5,1,1)}}))};
 const iGun=q=>{const m=MJ.dg_awk60;q.drawImage(IM.mini,m[0]+m[4]-12,m[1],30,26,-1,1,30,26)};
-const iSolo=q=>{const c=MJ.jc1,b=MJ.js2;q.drawImage(IM.mini,b[0]+b[4]-11,b[1]+18,24,b[3]-18,2,-22+0,24,b[3]-18);q.drawImage(IM.mini,b[0]+b[4]-9,b[1]+b[3]-22,20,22,3,4,20,22)};
+const iSolo=q=>{const b=MJ.js2;q.drawImage(IM.mini,b[0]+b[4]-11,b[1]+18,24,b[3]-18,2,-22+0,24,b[3]-18);q.drawImage(IM.mini,b[0]+b[4]-9,b[1]+b[3]-22,20,22,3,4,20,22)};
 const iAnv=q=>{const d=(n,x,y)=>{const m=MJ[n];q.drawImage(IM.mini,m[0],m[1],m[2],m[3],x-m[4],y-m[5],m[2],m[3])};d('anv1',12,18);d('bup0',15,14)};
 /* ── 단추 ── */
 const $k=s=>el.querySelector(s);

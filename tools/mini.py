@@ -226,7 +226,7 @@ if __name__ == '__main__':
     def putd(n, i, f, ay=78): b = f.getbbox(); add(f'dg_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('awk', 'awaken')):
         for i, c in enumerate(dg(f)): putd(n, i, c)
-    # 용(진, 뇌명금): art/mini/jin, 한 칸 96×96, 4칸씩, 발 (48,78). 효과: jk 감전, jl 이어지는 전류, js 벼락, jc 구름
+    # 용(진, 뇌명금): art/mini/jin, 한 칸 96×96, 4칸씩, 발 (48,78). 효과: jk 감전, jl 이어지는 전류, js 벼락, jt 벼락 줄기 (구름 그림은 안 쓴다)
     def cells(f, w, h): im = Image.open(f'art/mini/jin/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('solo', 'skill')):
         for i, c in enumerate(cells(f, 96, 96)): b = c.getbbox(); add(f'jn_{n}{i}', c.crop(b), 48 - b[0], 78 - b[1])
@@ -237,7 +237,7 @@ if __name__ == '__main__':
             for x in range(64):
                 if abs(x - 32) > 7: c.putpixel((x, y), (0, 0, 0, 0))
         b = c.getbbox(); add(f'js{i}', c.crop(b), 32 - b[0], 72 - b[1])
-    for i, c in enumerate(cells('cloud', 64, 32)): b = c.getbbox(); add(f'jc{i}', c.crop(b), 32 - b[0], 24 - b[1])
+    for i, (c, m, t) in enumerate(zip(cells('strike', 64, 80), (30, 32, 31, 28, 29), (5, 6, 6, 6, 6))): add(f'jt{i}', c.crop((m - 9, t, m + 10, t + 12)), 9, 12)  # 하늘 끝까지 위로 이어 붙이는 줄기 한 토막
     for n in ('rb', 'tg', 'ox', 'dg', 'jn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 4000))
