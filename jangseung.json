@@ -6,7 +6,7 @@
   "count": 3
  },
  "rules": {
-  "_": "boss: 우두머리가 기절·석화를 버티는 시간 비율, ccGap: 풀린 뒤 다시 안 걸리는 시간(걸릴 때마다 ccGrow씩 늘고 ccMax까지), pullMax: 한 적이 끌려가는 횟수, pullGap: 다시 끌리기까지, burnGen: 불이 옮겨 가는 횟수, shatter: 토끼가 굳거나 기절한 적을 때릴 때 배수",
+  "_": "boss: 우두머리가 기절·석화를 버티는 시간 비율, ccGap: 풀린 뒤 다시 안 걸리는 시간(걸릴 때마다 ccGrow씩 늘고 ccMax까지), pullMax: 한 적이 먹보에게 먹히는 횟수, pullGap: 뱉은 뒤 다시 먹히기까지, burnGen: 불이 옮겨 가는 횟수, shatter: 토끼가 굳거나 기절한 적을 때릴 때 배수",
   "bossCc": 0.35,
   "ccGap": 1.5,
   "ccGrow": 0.6,
@@ -121,20 +121,20 @@
    "id": "mb",
    "name": "귀면장승 먹보",
    "level": 3,
-   "abilityName": "이리 오너라",
+   "abilityName": "꿀꺽퉤",
    "attackType": "위치 제어형",
-   "description": "땅속으로 긴 혀를 뻗어 지나간 적을 끌고 옵니다.",
-   "lore": "배불리 먹어본 적이 없는 장승. 제 앞을 무사히 지나갔다고 안심하는 순간 발밑에서 긴 혀가 솟는다.",
+   "description": "지나간 적을 집어삼켰다가 길 뒤쪽에 뱉습니다.",
+   "lore": "배불리 먹어본 적이 없는 장승. 닥치는 대로 삼키지만 맛이 없으면 도로 뱉는다. 여태 맛있는 도깨비는 없었다.",
    "placement": "길이 꺾이는 곳",
    "color": "#ff7a50",
-   "spritePath": "art/mini/totem/totem_tongue.png",
-   "abilityEffect": "pull",
+   "spritePath": "art/mini/totem/totem_maw.png",
+   "abilityEffect": "swallow",
    "installCost": 100,
    "upgradeCost": [150, 230],
    "levels": [
-    { "range": 125, "cooldown": 6.5, "pull": 95, "targetCount": 1 },
-    { "range": 135, "cooldown": 5, "pull": 150, "targetCount": 1 },
-    { "range": 142, "cooldown": 5, "pull": 150, "targetCount": 3 }
+    { "range": 125, "cooldown": 6.5, "hold": 1.2, "pull": 95, "targetCount": 1 },
+    { "range": 135, "cooldown": 5, "hold": 1.6, "pull": 150, "targetCount": 1 },
+    { "range": 142, "cooldown": 5, "hold": 2, "pull": 150, "targetCount": 3 }
    ]
   },
   {
