@@ -134,6 +134,7 @@ for k in range(4): add(f'stone{k}', OB[f'stone{k}'], OB[f'stone{k}'].width // 2,
 GR = []; _im = Image.open('art/mini/map/ground.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (255, 0, 255) else q for q in _im.getdata()])
 for i in range(40): c = _im.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32)); GR.append(c.crop(c.getbbox()))
 # ── 맵 ──
+SX, SY = .62, .30  # 그림자 기울기: 키 1점마다 오른쪽·아래로 (kr.js 의 SUN 과 같게)
 def board():
     m = json.load(open('kr_map.json')); k = 2 / 3; ox, oy = 150, 86; w, h = 640 + ox * 2, 363 + oy * 2; r = random.Random(7); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
     im = Image.new('RGBA', (w, h), G); d = ImageDraw.Draw(im); P = [(x * k + ox, y * k + oy) for x, y in m['way']]; P[0] = (P[0][0], -10); PL = [(x * k + ox, y * k + oy) for x, y in m['plot']]; sx, sy = m['stone'][0] * k + ox, m['stone'][1] * k + oy
@@ -197,10 +198,21 @@ def board():
         if n[:4] == 'pink' or n == 'young':
             lay(r.choice((20, 21, 22, 23) if n != 'young' else (16, 17)), x + r.randint(-6, 6), y + 5, r.random() < .5)
             for _ in range(2): lay(r.choice((16, 17, 18, 19)), x + r.randint(-24, 24), y + r.randint(0, 13), r.random() < .5)
+    # 해는 왼쪽 위: 물건 모양을 눕혀(SX, SY) 오른쪽 아래로 긴 그림자. 겹쳐도 더 어두워지지 않게 한 겹으로
+    mk = Image.new('L', im.size); mp = mk.load()
+    for n, x, y in O:
+        s = OB[n]; a = s.getchannel('A').load(); x0 = int(x - s.width // 2)
+        for j in range(s.height):
+            H = s.height - 3 - j
+            if H < 0: continue
+            for i in range(s.width):
+                if a[i, j]:
+                    X, Y = int(x0 + i + H * SX), int(y + H * SY)
+                    if 0 <= X < w and 0 <= Y < h: mp[X, Y] = 255
+                    if 0 <= X + 1 < w and 0 <= Y < h: mp[X + 1, Y] = 255
+    im = Image.composite(Image.blend(im.convert('RGB'), Image.new('RGB', im.size, (34, 62, 92)), .34).convert('RGBA'), im, mk)
     for n, x, y in sorted(O, key=lambda q: q[2]):
-        s = OB[n]; q = Image.new('RGBA', (s.width + 6, 10)); e = 6 if s.height > 34 else 2; ImageDraw.Draw(q).ellipse((e, 2, s.width + 5 - e, 8), fill=(40, 60, 50, 80))
-        for t, a, b in ((q, x - q.width // 2, y - 6), (s, x - s.width // 2, y - s.height + 1)):
-            z = Image.new('RGBA', im.size); z.paste(t, (int(a), int(b))); im = Image.alpha_composite(im, z)
+        s = OB[n]; z = Image.new('RGBA', im.size); z.paste(s, (int(x - s.width // 2), int(y - s.height + 1))); im = Image.alpha_composite(im, z)
     im.convert('RGB').save('hub/kr_1_4.webp', lossless=True, quality=100, method=6); return im, ox, oy
 if __name__ == '__main__':
     _, mx, my = board(); RB = {}
