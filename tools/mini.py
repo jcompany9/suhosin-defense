@@ -192,6 +192,13 @@ if __name__ == '__main__':
     J2 = myo('jump_inplace_2')
     def ash(im, k): a = im.getchannel('A'); q = Image.blend(im.convert('RGB'), Image.blend(im.convert('L').convert('RGB'), Image.new('RGB', im.size, (58, 60, 84)), .35), k).convert('RGBA'); q.putalpha(a); return q
     for i, (n, k, a) in enumerate(((5, 0, 56), (6, .2, 58), (5, .4, 55), (4, .6, 54), (3, .75, 53), (3, .75, 53))): put('down', i, ash(J2[n], k), a)
+    # 호랑이(귀안검 인 1단계): art/mini/tiger. 이동 96×96 발 (48,78), 사복검 160×96 발 (48,78), 도약베기 128×160 발 (56,144). 4칸씩 여러 줄
+    for n, f, w, h, px, py in (('idle', 'idle', 96, 96, 48, 78), ('run', 'run', 96, 96, 48, 78), ('whip', 'whip', 160, 96, 48, 78), ('sky', 'sky', 128, 160, 56, 144)):
+        im = Image.open(f'art/mini/tiger/{f}.png').convert('RGBA')
+        L = [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
+        for i, c in enumerate(L): b = c.getbbox(); add(f'tg_{n}{i}', c.crop(b), px - b[0], py - b[1])
+    im = Image.open('art/mini/tiger/jump.png').convert('RGBA'); L = [im.crop((x, y, x + 96, y + 96)) for y in range(0, im.height, 96) for x in range(0, 384, 96)]
+    for i, (n, k, a) in enumerate(((16, 0, 80), (17, .2, 81), (2, .4, 79), (3, .6, 78), (3, .75, 77), (3, .75, 77))): c = ash(L[n], k); b = c.getbbox(); add(f'tg_down{i}', c.crop(b), 48 - b[0], a - b[1])
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; S = Image.new('RGBA', (1024, 2400))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
