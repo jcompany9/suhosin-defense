@@ -55,26 +55,38 @@ def man(l, p, at=0):
 for l in range(3):
     for p in range(4): add(f'man{l}_{p}', man(l, p), 12, 25)
     add(f'man{l}_4', man(l, 0, 1), 12, 25); add(f'man{l}_5', man(l, 0, 2), 12, 25)
-def boss(p):
-    im, d = new(58, 56); c = RD; b = BB[p] * 1 + 3; a = LG[p]; H = (44, 40, 60)
-    R(d, 18 + a[0] * 2, 44 - a[2] * 2, 9, 10, c[0]); R(d, 32 + a[1] * 2, 44 - a[3] * 2, 9, 10, c[0]); d.ellipse((12, 22 + b, 46, 48 + b), fill=c[0]); d.ellipse((12, 21 + b, 43, 46 + b), fill=c[1]); d.ellipse((17, 26 + b, 36, 42 + b), fill=c[2])
-    R(d, 14, 41 + b, 31, 7, (240, 170, 60))
-    for x in (17, 23, 30, 37, 42): R(d, x, 41 + b, 2, 4, (110, 62, 30))
-    d.rounded_rectangle((16, 5 + b, 42, 25 + b), 6, fill=c[1]); R(d, 17, 9 + b, 2, 12, c[2]); R(d, 39, 9 + b, 3, 13, c[0]); R(d, 17, 5 + b, 25, 5, H); R(d, 25, -1 + b, 8, 7, H); R(d, 26, 2 + b, 6, 1, RED); R(d, 18, 0 + b, 3, 7, (255, 226, 150)); R(d, 38, 0 + b, 3, 7, (255, 226, 150))
-    eye(d, 24, 12 + b, 6, 1); eye(d, 34, 12 + b, 6, 1); R(d, 24, 10 + b, 7, 2, H); R(d, 34, 10 + b, 7, 2, H); R(d, 24, 20 + b, 15, 3, K); R(d, 26, 19 + b, 2, 3, W); R(d, 35, 19 + b, 2, 3, W)
-    R(d, 2, 4 + b, 9, 20, DK[2]); R(d, 2, 4 + b, 2, 20, (196, 140, 98)); R(d, 5, 24 + b, 4, 12, DK[1])
-    for x, y in ((0, 8), (0, 16), (11, 6), (11, 14), (11, 21)): R(d, x, y + b, 2, 2, (190, 196, 210))
-    R(d, 4, 28 + b, 10, 8, c[1]); R(d, 42, 27 + b, 7, 12, c[0]); return out(im)
-for p in range(4): add(f'b_{p}', boss(p), 30, 55)  # 큰 도깨비는 아직 임시 그림 (덩치 그림이 오면 바꾼다)
-# ── 적: 사용자 그림 art/mini/foe (한 칸 96×96, 4칸씩, 발 (40,78), 한 장 50ms). m 이동 16, a 공격 24, x 피격(하얀 첫 두 장은 뺌), k 쓰러짐, b 도깨비불 등장 ──
-# 피격과 쓰러짐은 몸 그림만 쓴다 (효과 겹에 둥글게 퍼지는 점이 있다: 원 효과 금지)
-for n, f in (('s', 'straw'), ('d', 'drum'), ('h', 'onggi'), ('t', 'broom'), ('w', 'blue'), ('f', 'red')):
-    for q, m, i0 in (('m', 'move', 0), ('a', 'attack', 0), ('x', 'hit', 2), ('k', 'death', 1), ('b', 'spawn', 0)):
-        if not os.path.exists(f'art/mini/foe/{f}_{m}.png'): continue
+# ── 적: 사용자 그림 art/mini/foe (4칸씩, 한 장 50ms, 기준점은 motion.json). m 이동, a 공격, k 쓰러짐, x 피격(도깨비불만), b 등장(도깨비불), 덩치 p 긴팔 u 이빨 털기 i 대기, 덧니깨비 v 날기 l 착지 ──
+# 원 효과 금지: 효과 겹이 따로 있으면 몸 그림만 쓰고, 합쳐진 그림은 16번 장부터 앞쪽에 둥글게 흩어지는 잔 점을 지운다. 대장장이·두억시니·장로는 그림만 넣어 두었다(아직 안 쓴다)
+def nodots(im, x0):
+    p = im.load(); seen = set()
+    for y in range(im.height):
+        for x in range(im.width):
+            if not p[x, y][3] or (x, y) in seen: continue
+            st = [(x, y)]; seen.add((x, y)); C = []
+            while st:
+                a, b = st.pop(); C.append((a, b))
+                for q in ((a + u, b + v) for u in (-1, 0, 1) for v in (-1, 0, 1)):
+                    if 0 <= q[0] < im.width and 0 <= q[1] < im.height and q not in seen and p[q][3]: seen.add(q); st.append(q)
+            if len(C) < 9 and min(c[0] for c in C) > x0:
+                for c in C: p[c] = (0, 0, 0, 0)
+    return im
+def foes(n, f, seq, w=96, h=96, ax=40, ay=78):
+    for q, m, i0, st in seq:  # 이름, 파일, 첫 장, 몇 장마다
         _im = Image.open(f'art/mini/foe/{f}_{m}.png').convert('RGBA')
-        for i in range(i0, _im.height // 96 * 4):
-            c = _im.crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96)); b = c.getbbox()
-            if b: add(f'{n}_{q}{i}', c.crop(b), 40 - b[0], 78 - b[1])
+        for j, i in enumerate(range(i0, _im.height // h * 4, st)):
+            c = _im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h))
+            if q == 'a' and i > 15 and n in 'sgwft': c = nodots(c, ax + 8)
+            b = c.getbbox()
+            if b: add(f'{n}_{q}{i0 + j}', c.crop(b), ax - b[0], ay - b[1])
+_ST = (('m', 'walk', 0, 1), ('a', 'attack', 0, 1), ('k', 'death', 1, 1))
+for n, f in (('s', 'straw'), ('g', 'gate'), ('o', 'mask'), ('h', 'onggi'), ('e', 'egg'), ('t', 'broom')): foes(n, f, _ST)
+for n, f in (('w', 'blue'), ('f', 'red')): foes(n, f, _ST + (('x', 'hit', 2, 1), ('b', 'spawn', 0, 1)))
+foes('b', 'giant', _ST + (('p', 'punch', 0, 1), ('u', 'summon', 0, 2), ('i', 'idle', 0, 2)), 192, 128, 72, 106)
+foes('z', 'tooth', (('m', 'run', 0, 1), ('a', 'bite', 0, 1), ('k', 'death', 0, 1), ('l', 'land', 0, 1)), 32, 32, 14, 27); foes('z', 'tooth', (('v', 'flight', 0, 1),), 32, 32, 16, 16)
+def piece(f, i, name):  # 효과 겹에서 한 조각을 가운데 기준으로
+    c = Image.open(f'art/mini/foe/{f}_fx.png').convert('RGBA').crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96)); b = c.getbbox(); add(name, c.crop(b), (b[2] - b[0]) // 2, (b[3] - b[1]) // 2)
+piece('egg', 13, 'egg'); piece('onggi', 13, 'fball')
+for j in range(2): piece('egg', 19 + j, f'eggx{j}'); piece('onggi', 17 + j, f'fballx{j}')
 # ── 물건: 사용자 그림 art/mini/map/objects.png (한 칸 64×64, 초록 바탕, 4×5) ──
 ON = ('pink1', 'pink2', 'pink3', 'young', 'green', 'pine', 'bush', 'bushf', 'rock', 'rocks', 'stump', 'log', 'lamp', 'pagoda', 'fence', 'plot', 'stone0', 'stone1', 'stone2', 'stone3')
 OB = {}; _im = Image.open('art/mini/map/objects.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (0, 255, 0) else q for q in _im.getdata()])

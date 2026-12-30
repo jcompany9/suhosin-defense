@@ -1,290 +1,687 @@
 {
-  "cell": [
-    96,
-    96
-  ],
   "columns": 4,
   "order": "row-major",
   "frameIndexBase": 0,
   "origin": "top-left",
-  "pivot": [
-    40,
-    78
-  ],
   "frameMs": 50,
-  "sequences": {
-    "02_Straw_move": {
-      "file": "sheets/02_Straw_move.png",
-      "frameCount": 16,
-      "loop": true,
-      "compact": {
-        "cell": [
-          64,
-          64
-        ],
-        "pivot": [
-          32,
-          59
-        ],
-        "file": "sheets/02_Straw_move_64.png"
-      }
-    },
-    "02_Straw_attack": {
-      "file": "sheets/02_Straw_attack.png",
-      "frameCount": 24,
-      "loop": false,
-      "hitFrames": [
-        12
+  "facing": "right",
+  "actors": {
+    "01_Blue": {
+      "cell": [
+        96,
+        96
       ],
-      "body": "effects/02_Straw_attack_body.png",
-      "fx": "effects/02_Straw_attack_fx.png"
-    },
-    "02_Straw_hit": {
-      "file": "sheets/02_Straw_hit.png",
-      "frameCount": 8,
-      "loop": false,
-      "body": "effects/02_Straw_hit_body.png",
-      "fx": "effects/02_Straw_hit_fx.png"
-    },
-    "02_Straw_death": {
-      "file": "sheets/02_Straw_death.png",
-      "frameCount": 24,
-      "loop": false,
-      "body": "effects/02_Straw_death_body.png",
-      "fx": "effects/02_Straw_death_fx.png"
-    },
-    "03_Drum_move": {
-      "file": "sheets/03_Drum_move.png",
-      "frameCount": 16,
-      "loop": true,
-      "compact": {
-        "cell": [
-          64,
-          64
-        ],
-        "pivot": [
-          32,
-          59
-        ],
-        "file": "sheets/03_Drum_move_64.png"
-      }
-    },
-    "03_Drum_attack": {
-      "file": "sheets/03_Drum_attack.png",
-      "frameCount": 24,
-      "loop": false,
-      "hitFrames": [
-        8,
-        16
+      "pivot": [
+        40,
+        78
       ],
-      "body": "effects/03_Drum_attack_body.png",
-      "fx": "effects/03_Drum_attack_fx.png"
-    },
-    "03_Drum_hit": {
-      "file": "sheets/03_Drum_hit.png",
-      "frameCount": 8,
-      "loop": false,
-      "body": "effects/03_Drum_hit_body.png",
-      "fx": "effects/03_Drum_hit_fx.png"
-    },
-    "03_Drum_death": {
-      "file": "sheets/03_Drum_death.png",
-      "frameCount": 24,
-      "loop": false,
-      "body": "effects/03_Drum_death_body.png",
-      "fx": "effects/03_Drum_death_fx.png"
-    },
-    "06_Onggi_move": {
-      "file": "sheets/06_Onggi_move.png",
-      "frameCount": 16,
-      "loop": true,
-      "compact": {
-        "cell": [
-          64,
-          64
-        ],
-        "pivot": [
-          32,
-          59
-        ],
-        "file": "sheets/06_Onggi_move_64.png"
-      }
-    },
-    "06_Onggi_attack": {
-      "file": "sheets/06_Onggi_attack.png",
-      "frameCount": 24,
-      "loop": false,
-      "hitFrames": [
-        17
-      ],
-      "fireballRelease": 10,
-      "body": "effects/06_Onggi_attack_body.png",
-      "fx": "effects/06_Onggi_attack_fx.png"
-    },
-    "06_Onggi_hit": {
-      "file": "sheets/06_Onggi_hit.png",
-      "frameCount": 8,
-      "loop": false,
-      "body": "effects/06_Onggi_hit_body.png",
-      "fx": "effects/06_Onggi_hit_fx.png"
-    },
-    "06_Onggi_death": {
-      "file": "sheets/06_Onggi_death.png",
-      "frameCount": 24,
-      "loop": false,
-      "spawn": {
-        "frame": 6,
-        "count": 1,
-        "sequence": "01_Blue_spawn",
-        "offset": [
-          0,
-          0
-        ]
+      "sequences": {
+        "walk": {
+          "file": "sheets/01_Blue_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/01_Blue_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 12,
+            "type": "rush"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/01_Blue_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
       },
-      "body": "effects/06_Onggi_death_body.png",
-      "fx": "effects/06_Onggi_death_fx.png"
+      "version": "기본",
+      "name": "파랑 도깨비불"
     },
-    "08_Broom_move": {
-      "file": "sheets/08_Broom_move.png",
-      "frameCount": 16,
-      "loop": true,
-      "compact": {
-        "cell": [
-          64,
-          64
-        ],
-        "pivot": [
-          32,
-          59
-        ],
-        "file": "sheets/08_Broom_move_64.png"
-      }
-    },
-    "08_Broom_attack": {
-      "file": "sheets/08_Broom_attack.png",
-      "frameCount": 24,
-      "loop": false,
-      "hitFrames": [
-        13
+    "01_Red": {
+      "cell": [
+        96,
+        96
       ],
-      "body": "effects/08_Broom_attack_body.png",
-      "fx": "effects/08_Broom_attack_fx.png"
-    },
-    "08_Broom_hit": {
-      "file": "sheets/08_Broom_hit.png",
-      "frameCount": 8,
-      "loop": false,
-      "body": "effects/08_Broom_hit_body.png",
-      "fx": "effects/08_Broom_hit_fx.png"
-    },
-    "08_Broom_death": {
-      "file": "sheets/08_Broom_death.png",
-      "frameCount": 24,
-      "loop": false,
-      "body": "effects/08_Broom_death_body.png",
-      "fx": "effects/08_Broom_death_fx.png"
-    },
-    "01_Blue_move": {
-      "file": "sheets/01_Blue_move.png",
-      "frameCount": 16,
-      "loop": true,
-      "compact": {
-        "cell": [
-          64,
-          64
-        ],
-        "pivot": [
-          32,
-          59
-        ],
-        "file": "sheets/01_Blue_move_64.png"
-      }
-    },
-    "01_Blue_attack": {
-      "file": "sheets/01_Blue_attack.png",
-      "frameCount": 24,
-      "loop": false,
-      "hitFrames": [
-        12
+      "pivot": [
+        40,
+        78
       ],
-      "body": "effects/01_Blue_attack_body.png",
-      "fx": "effects/01_Blue_attack_fx.png"
+      "sequences": {
+        "walk": {
+          "file": "sheets/01_Red_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/01_Red_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 12,
+            "type": "rush"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/01_Red_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
+      },
+      "version": "기본",
+      "name": "빨강 도깨비불"
     },
-    "01_Blue_hit": {
-      "file": "sheets/01_Blue_hit.png",
-      "frameCount": 8,
-      "loop": false,
-      "body": "effects/01_Blue_hit_body.png",
-      "fx": "effects/01_Blue_hit_fx.png"
-    },
-    "01_Blue_death": {
-      "file": "sheets/01_Blue_death.png",
-      "frameCount": 24,
-      "loop": false,
-      "body": "effects/01_Blue_death_body.png",
-      "fx": "effects/01_Blue_death_fx.png"
-    },
-    "01_Blue_spawn": {
-      "file": "sheets/01_Blue_spawn.png",
-      "frameCount": 16,
-      "loop": false,
-      "body": "effects/01_Blue_spawn_body.png",
-      "fx": "effects/01_Blue_spawn_fx.png"
-    },
-    "01_Red_move": {
-      "file": "sheets/01_Red_move.png",
-      "frameCount": 16,
-      "loop": true,
-      "compact": {
-        "cell": [
-          64,
-          64
-        ],
-        "pivot": [
-          32,
-          59
-        ],
-        "file": "sheets/01_Red_move_64.png"
-      }
-    },
-    "01_Red_attack": {
-      "file": "sheets/01_Red_attack.png",
-      "frameCount": 24,
-      "loop": false,
-      "hitFrames": [
-        12
+    "02_Straw": {
+      "cell": [
+        96,
+        96
       ],
-      "body": "effects/01_Red_attack_body.png",
-      "fx": "effects/01_Red_attack_fx.png"
+      "pivot": [
+        40,
+        78
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/02_Straw_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/02_Straw_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 14,
+            "type": "tackle"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/02_Straw_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
+      },
+      "version": "V2",
+      "name": "짚단귀신"
     },
-    "01_Red_hit": {
-      "file": "sheets/01_Red_hit.png",
-      "frameCount": 8,
-      "loop": false,
-      "body": "effects/01_Red_hit_body.png",
-      "fx": "effects/01_Red_hit_fx.png"
+    "04_Gate": {
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        40,
+        78
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/04_Gate_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/04_Gate_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 14,
+            "type": "guardRush"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/04_Gate_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
+      },
+      "version": "V2",
+      "name": "문짝귀신"
     },
-    "01_Red_death": {
-      "file": "sheets/01_Red_death.png",
-      "frameCount": 24,
-      "loop": false,
-      "body": "effects/01_Red_death_body.png",
-      "fx": "effects/01_Red_death_fx.png"
+    "05_Mask": {
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        40,
+        78
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/05_Mask_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/05_Mask_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 15,
+            "type": "club"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/05_Mask_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
+      },
+      "version": "V3",
+      "name": "외다리 도깨비"
     },
-    "01_Red_spawn": {
-      "file": "sheets/01_Red_spawn.png",
-      "frameCount": 16,
-      "loop": false,
-      "body": "effects/01_Red_spawn_body.png",
-      "fx": "effects/01_Red_spawn_fx.png"
+    "06_Onggi": {
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        40,
+        78
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/06_Onggi_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/06_Onggi_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 10,
+            "type": "fireball"
+          },
+          "label": "공격",
+          "layers": [
+            "layers/06_Onggi_attack_body.png",
+            "layers/06_Onggi_attack_fx.png"
+          ]
+        },
+        "break": {
+          "file": "sheets/06_Onggi_break.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 6,
+            "type": "blueWispAppears",
+            "baked": true,
+            "continueWith": "01_Blue",
+            "nextWalkFrame": 2
+          },
+          "label": "깨짐",
+          "layers": [
+            "layers/06_Onggi_break_jar.png",
+            "layers/06_Onggi_break_wisp.png"
+          ]
+        }
+      },
+      "version": "V2",
+      "name": "도깨비불 항아리"
     },
-    "06_Onggi_death_with_wisp": {
-      "file": "sheets/06_Onggi_death_with_wisp.png",
-      "frameCount": 24,
-      "loop": false,
-      "baked": true,
-      "continueWith": "01_Blue_move",
-      "continueFrame": 2
+    "07_Peddler": {
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        40,
+        78
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/07_Peddler_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/07_Peddler_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 13,
+            "type": "throwEgg"
+          },
+          "label": "공격",
+          "layers": [
+            "layers/07_Peddler_attack_body.png",
+            "layers/07_Peddler_attack_fx.png"
+          ]
+        },
+        "death": {
+          "file": "sheets/07_Peddler_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐",
+          "layers": [
+            "layers/07_Peddler_death_body.png",
+            "layers/07_Peddler_death_fx.png"
+          ]
+        }
+      },
+      "version": "V2",
+      "name": "달걀귀신"
+    },
+    "08_Broom": {
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        40,
+        78
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/08_Broom_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동",
+          "layers": [
+            "layers/08_Broom_walk_body.png",
+            "layers/08_Broom_walk_fx.png"
+          ]
+        },
+        "attack": {
+          "file": "sheets/08_Broom_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 13,
+            "type": "rake"
+          },
+          "label": "공격",
+          "layers": [
+            "layers/08_Broom_attack_body.png",
+            "layers/08_Broom_attack_fx.png"
+          ]
+        },
+        "death": {
+          "file": "sheets/08_Broom_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐",
+          "layers": [
+            "layers/08_Broom_death_body.png",
+            "layers/08_Broom_death_fx.png"
+          ]
+        }
+      },
+      "version": "V2",
+      "name": "빗자루귀신"
+    },
+    "09_Giant": {
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/09_Giant_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동",
+          "layers": [
+            "layers/09_Giant_walk_body.png",
+            "layers/09_Giant_walk_fx.png"
+          ]
+        },
+        "attack": {
+          "file": "sheets/09_Giant_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 14,
+            "type": "stomp"
+          },
+          "label": "발 구르기",
+          "layers": [
+            "layers/09_Giant_attack_body.png",
+            "layers/09_Giant_attack_fx.png"
+          ]
+        },
+        "death": {
+          "file": "sheets/09_Giant_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐",
+          "layers": [
+            "layers/09_Giant_death_body.png",
+            "layers/09_Giant_death_fx.png"
+          ]
+        },
+        "idle_flail": {
+          "file": "sheets/09_Giant_idle_flail.png",
+          "frameCount": 32,
+          "loop": true,
+          "label": "팔 휘젓기"
+        },
+        "long_punch": {
+          "file": "sheets/09_Giant_long_punch.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "type": "long_punch",
+            "frame": 14,
+            "timeMs": 700,
+            "pointFromPivot": [
+              83,
+              -18
+            ]
+          },
+          "label": "긴팔 후려치기",
+          "layers": [
+            "layers/09_Giant_long_punch_body.png",
+            "layers/09_Giant_long_punch_fx.png"
+          ]
+        },
+        "summon": {
+          "file": "sheets/09_Giant_summon.png",
+          "cell": [
+            192,
+            128
+          ],
+          "pivot": [
+            72,
+            106
+          ],
+          "frameCount": 48,
+          "loop": false,
+          "events": [
+            {
+              "frame": 12,
+              "ms": 600,
+              "spawn": "Deotni",
+              "origin": [
+                90,
+                74
+              ],
+              "target": [
+                188,
+                106
+              ],
+              "travelFrames": 13,
+              "height": 38,
+              "spin": 1
+            },
+            {
+              "frame": 19,
+              "ms": 950,
+              "spawn": "Deotni",
+              "origin": [
+                91,
+                73
+              ],
+              "target": [
+                155,
+                106
+              ],
+              "travelFrames": 10,
+              "height": 26,
+              "spin": -1
+            },
+            {
+              "frame": 27,
+              "ms": 1350,
+              "spawn": "Deotni",
+              "origin": [
+                91,
+                74
+              ],
+              "target": [
+                126,
+                106
+              ],
+              "travelFrames": 12,
+              "height": 32,
+              "spin": 1
+            }
+          ],
+          "label": "이빨 털기"
+        }
+      },
+      "version": "V2",
+      "name": "덩치"
+    },
+    "10_Smith": {
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/10_Smith_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/10_Smith_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 14,
+            "type": "hammer"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/10_Smith_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
+      },
+      "version": "기본",
+      "name": "대장장이 도깨비"
+    },
+    "11_Dueoksini": {
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/11_Dueoksini_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/11_Dueoksini_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 14,
+            "type": "doubleSlam"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/11_Dueoksini_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
+      },
+      "version": "기본",
+      "name": "두억시니"
+    },
+    "12_Elder": {
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "sequences": {
+        "walk": {
+          "file": "sheets/12_Elder_walk.png",
+          "frameCount": 16,
+          "loop": true,
+          "label": "이동"
+        },
+        "attack": {
+          "file": "sheets/12_Elder_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 14,
+            "type": "treeStrike"
+          },
+          "label": "공격"
+        },
+        "death": {
+          "file": "sheets/12_Elder_death.png",
+          "frameCount": 24,
+          "loop": false,
+          "label": "쓰러짐"
+        }
+      },
+      "version": "기본",
+      "name": "장로 도깨비"
+    },
+    "Deotni": {
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        14,
+        27
+      ],
+      "version": "신규",
+      "sequences": {
+        "idle": {
+          "file": "sheets/Deotni_idle.png",
+          "cell": [
+            32,
+            32
+          ],
+          "pivot": [
+            14,
+            27
+          ],
+          "frameCount": 8,
+          "loop": true,
+          "label": "대기"
+        },
+        "run": {
+          "file": "sheets/Deotni_run.png",
+          "cell": [
+            32,
+            32
+          ],
+          "pivot": [
+            14,
+            27
+          ],
+          "frameCount": 8,
+          "loop": true,
+          "label": "달리기"
+        },
+        "bite": {
+          "file": "sheets/Deotni_bite.png",
+          "cell": [
+            32,
+            32
+          ],
+          "pivot": [
+            14,
+            27
+          ],
+          "frameCount": 8,
+          "loop": false,
+          "events": [
+            {
+              "frame": 5,
+              "ms": 250,
+              "type": "bite",
+              "point": [
+                26,
+                21
+              ]
+            }
+          ],
+          "label": "물어뜯기"
+        },
+        "death": {
+          "file": "sheets/Deotni_death.png",
+          "cell": [
+            32,
+            32
+          ],
+          "pivot": [
+            14,
+            27
+          ],
+          "frameCount": 8,
+          "loop": false,
+          "label": "쓰러짐"
+        },
+        "flight": {
+          "file": "sheets/Deotni_flight.png",
+          "cell": [
+            32,
+            32
+          ],
+          "pivot": [
+            16,
+            16
+          ],
+          "frameCount": 8,
+          "loop": true,
+          "label": "비행"
+        },
+        "land": {
+          "file": "sheets/Deotni_land.png",
+          "cell": [
+            32,
+            32
+          ],
+          "pivot": [
+            14,
+            27
+          ],
+          "frameCount": 8,
+          "loop": false,
+          "label": "착지"
+        }
+      },
+      "name": "덧니깨비"
     }
   }
 }
