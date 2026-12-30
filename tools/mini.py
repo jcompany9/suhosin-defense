@@ -269,10 +269,10 @@ if __name__ == '__main__':
     def putd(n, i, f, ay=102): b = f.getbbox(); add(f'dg_{n}{i}', f.crop(b), 68 - b[0], ay - b[1])
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('awk', 'awaken')):
         for i, c in enumerate(dg(f)): putd(n, i, c)
-    # 용(진, 뇌명금): art/mini/jin, 한 칸 96×96, 4칸씩, 발 (48,78). 효과: jk 감전, jl 이어지는 전류, jh 벼락이 땅에 닿는 불꽃 (구름 그림은 안 쓴다)
+    # 용(진, 뇌명금): art/mini/jin (2026-12-30 34칸 새 그림). 대기 64×64 발 (32,55), 나머지 160×128 발 (68,102), 4칸씩. 효과: jk 감전, jl 이어지는 전류, jh 벼락이 땅에 닿는 불꽃 (구름 그림은 안 쓴다)
     def cells(f, w, h): im = Image.open(f'art/mini/jin/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('solo', 'skill')):
-        for i, c in enumerate(cells(f, 96, 96)): b = c.getbbox(); add(f'jn_{n}{i}', c.crop(b), 48 - b[0], 78 - b[1])
+        for i, c in enumerate(cells(f, 64, 64) if n == 'idle' else cells(f, 160, 128)): b = c.getbbox(); add(f'jn_{n}{i}', c.crop(b), (32 if n == 'idle' else 68) - b[0], (55 if n == 'idle' else 102) - b[1])
     for i, c in enumerate(cells('shock', 40, 40)[:12]): b = c.getbbox(); add(f'jk{i}', c.crop(b), 20 - b[0], 20 - b[1])
     for i, c in enumerate(cells('link', 64, 32)): add(f'jl{i}', c.crop((5, 4, 59, 28)), 0, 12)
     for i, c in enumerate(cells('strike', 64, 80)[:5]):  # 땅에 닿는 불꽃만 쓴다. 줄기는 kr.js가 그때그때 불규칙하게 그린다. 둥글게 퍼지는 물결은 지운다 (원 효과 금지)

@@ -45,13 +45,11 @@ def main():
     q = Image.new('RGBA', (m.width + 2, m.height + 2)); k = Image.new('RGBA', m.size, K); k.putalpha(m.getchannel('A'))
     for a in ((0, 1), (2, 1), (1, 0), (1, 2)): q.alpha_composite(k, a)
     q.alpha_composite(m, (1, 1)); o, d = done('rb', [(q, 24 - q.width // 2, 1)]); dirt(o, d, 24, 9); R.append(save(o, 'rb'))
-    # 용: 뇌명금을 머리 쪽부터 거꾸로 박는다. 몸통(guitar.png)은 휘두르는 장면 17번에서 떼었고 목은 이어 붙인다
-    c = Image.open('art/mini/jin/guitar.png').convert('RGBA'); nk = c.crop((0, c.height - 7, c.width, c.height)); h = Image.new('RGBA', (c.width, c.height + 7)); h.paste(c, (0, 0)); h.paste(nk, (0, c.height))
-    o, d = done('jn', [(h, 24 - c.width // 2, 2)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'jn'))
+    # 용: 공중에 뜬 뇌명금(guitar.png, 공격 28번 장)을 머리 쪽부터 거꾸로 박는다. 살짝 비스듬한 그대로 쓴다
+    c = Image.open('art/mini/jin/guitar.png').convert('RGBA')
+    o, d = done('jn', [(c, 24 - c.width // 2, 7)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'jn'))
     z = Image.new('RGBA', (240, 48), (122, 170, 92, 255))
     for i, r in enumerate(R): z.alpha_composite(r, (i * 48, 0))
     z.resize((1920, 480), 0).save('/tmp/fall.png')
-RED = None
 if __name__ == '__main__':
-    t = cell('dog/idle', 0, 96, 96, 4); RED = {t.getpixel((x, y))[:3] for x in range(24, 41) for y in range(40, 52) if t.getpixel((x, y))[3] and (lambda p: p[0] > 120 and p[1] < 60)(t.getpixel((x, y)))} | {t.getpixel((x, 40))[:3] for x in range(27, 33) if t.getpixel((x, 40))[3]}
     main()
