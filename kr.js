@@ -185,18 +185,18 @@ function gazeG(f){const X=f.x*MK,Y=f.y*MK;for(const[x,y,a,z]of f.S){const s=f.t-
   if(f.t>z){bx(px-2,py-1,2,1,C[1]);bx(px+2,py+1,1,1,C[2]);continue}
   bx(px-1,py-2,3,1,C[0]);bx(px-3,py-1,7,1,C[1]);bx(px-3,py-1,2,1,C[0]);bx(px-4,py,9,1,C[1]);bx(px-3,py+1,7,1,C[1]);bx(px-1,py+2,3,1,C[2]);bx(px+2,py+1,2,1,C[2]);bx(px-4,py,1,1,C[2])}}
 /* 눈에서 바닥으로 쏟아지는 비치는 빛 부채. 2.5D: 꼭짓점은 눈높이(31칸), 끝은 바닥 부채꼴 둘레에 닿는다. 한 칸씩 셈해서 다섯 밝기로 끊고 바둑판으로 섞어 도트로 보이게 한다 */
-const GFW=150,GFH=196,GFY=64,GB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],GFC=[[40,170,96,58],[70,205,84,104],[128,236,78,146],[204,255,120,190],[248,255,220,228]];
+const GFW=150,GFH=196,GFY=64,GB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],GFC=[[34,160,84,74],[84,214,78,112],[122,232,66,184],[232,255,166,244]];
 let GF=null;const rnd1=(n,q)=>{const i=Math.floor(q),k=q-i,m=n.length,a=n[(i%m+m)%m],b=n[((i+1)%m+m)%m];return a+(b-a)*k*k*(3-2*k)};
 function fanSet(){const R=GAZE.R*MK,c=document.createElement('canvas');c.width=GFW;c.height=GFH;const q=c.getContext('2d'),n=[...Array(97)].map(Math.random),m=[...Array(41)].map(Math.random),P=[];/* 화면 각도 → 바닥 각도·길이 */
  for(let a=-GAZE.A;a<=GAZE.A+.001;a+=.01){const x=R*Math.cos(a)-6,y=31+R*Math.sin(a)*EY;P.push([Math.atan2(y,x),a,Math.hypot(x,y)])}
  const A=new Float32Array(GFW*GFH).fill(9),T=new Float32Array(GFW*GFH);for(let y=0;y<GFH;y++)for(let x=0;x<GFW;x++){const X=x+.5,Y=y-GFY+.5,h=Math.atan2(Y,X);if(h<P[0][0]||h>P[P.length-1][0])continue;let l=0,r=P.length-1;while(r-l>1){const v=l+r>>1;P[v][0]<=h?l=v:r=v}const i=y*GFW+x;A[i]=P[l][1];T[i]=Math.hypot(X,Y)/P[l][2]}
  return{c,q,n,m,A,T,I:q.createImageData(GFW,GFH)}}
-function fan(f){const t=f.t,F=f.f;if(t>1.2)return;const o=GF=GF||fanSet(),D=o.I.data,w=gzw(t)/(GAZE.R*MK),fade=t<.62?1:Math.max(0,1-(t-.62)/.5),tail=Math.max(0,(t-.6)/.7);D.fill(0);
- for(let y=0;y<GFH;y++)for(let x=0;x<GFW;x++){const i=y*GFW+x,a=o.A[i];if(a>8)continue;const T=o.T[i],e=rnd1(o.m,a*13+3+t*2),lim=w*(.9+.16*e);if(T>lim||T<tail*(.5+.5*e))continue;
-  /* 빛살: 굵은 줄과 가는 줄이 서로 반대로 흐른다 */let r=rnd1(o.n,a*11+t*3.2)*.55+rnd1(o.n,a*34-t*5+50)*.45;r=Math.min(1,Math.max(0,(r-.22)*1.75));
-  let I=(.2+.8*r*r)*(1.12-.62*T)*Math.min(1,(GAZE.A-Math.abs(a))/.16+.12)+Math.max(0,.75-T*4.5);if(t<GZT+.06&&T>lim-.1)I+=.45*(1-(lim-T)/.1);
-  /* 끝자락: 안개처럼 뭉게뭉게 */const m=T>.6?rnd1(o.m,x*.11-t*5)*.5+rnd1(o.n,y*.13+x*.05+t*4)*.5:0,g0=m*(T-.6)*2.2;I=(I*(T>.8?1-(T-.8)*2.2:1)+g0*.7)*fade;
-  const L=Math.min(5,Math.floor(I*5+GB[(y&3)*4+(x&3)]/16*.9));if(L<1)continue;const c=GFC[L-1],k=(y*GFW+(F>0?x:GFW-1-x))*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=c[3]}
+function fan(f){const F=f.f,t=Math.floor(f.t*15)/15+.02;/* 1초에 열다섯 장: 도트 그림처럼 넘어간다 */if(f.t>1.2)return;const o=GF=GF||fanSet(),D=o.I.data,w=gzw(t)/(GAZE.R*MK),fade=t<.6?0:(t-.6)/.5,tail=Math.max(0,(t-.55)/.55);D.fill(0);
+ for(let y=0;y<GFH;y++)for(let x=0;x<GFW;x++){const i=y*GFW+x,a=o.A[i];if(a>8)continue;const T=o.T[i];
+  /* 빛살 한 줄의 폭을 끊어서 가장자리가 또렷하다. 줄마다 밝기와 길이가 다르다 */const k1=(a+2)*13+t*2.2,k2=(a+2)*20-t*3,n1=Math.floor(k1),n2=Math.floor(k2),e2=Math.abs(k2-n2-.5)*2,p=o.n[n1%97],q=o.n[(n2+40)%97],len=.84+.16*o.m[n1%41],lim=Math.min(w*(.88+.16*q),len+(q>.6?.05:0));if(T>lim||T<tail*(.55+.6*p))continue;
+  const c0=(x+y)&1;let L=p>.5?2:1;if(q>.62&&e2<1-T*.55)L=3;if(q>.8&&e2<.8-T*.85)L=4;/* 밝은 줄은 끝으로 갈수록 뾰족해진다 */if(T<.05+.2*q*(1-e2*.6))L=4;if(t<GZT+.06&&q>.3&&T>lim-.13*q*(1-e2))L=4;
+  /* 멀수록 한 단계씩 어두워지고, 끝자락만 바둑판으로 흩어진다 */if(T>.74&&L==2)L=1;if(T>.8&&L==3&&c0)L=1;if(T>.88+.08*p&&c0)continue;if(fade>0){if(GB[(y&3)*4+(x&3)]/16<fade)continue;if(fade>.3&&L>1)L--}
+  const c=GFC[L-1],k=(y*GFW+(F>0?x:GFW-1-x))*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=c[3]}
  o.q.putImageData(o.I,0,0);const X=Math.round(f.x*MK)+6*F;g.drawImage(o.c,F>0?X:X-GFW,Math.round(f.y*MK)-31-GFY);
  /* 빛살을 타고 날아가는 빛가루 */for(let i=0;i<22;i++){const a=-.95+1.9*((i*.618)%1),q=t*1.9-(i%7)*.09;if(q<0||q>1)continue;const p=1-(1-q)*(1-q),d=GAZE.R*MK*p,x=f.x*MK+(6*(1-p)+d*Math.cos(a))*F,y=f.y*MK+d*Math.sin(a)*EY-31*(1-p)-2,z=a>.3?2:1;bx(x-3*F*z*Math.cos(a),y-2*z*Math.sin(a),2*z,1,'#a8f060');bx(x,y,z+1,z,'#fbffe0')}}
 function gazeT(f){const t=f.t,F=f.f,ex=f.x*MK+6*F,ey=f.y*MK-31;fan(f);
