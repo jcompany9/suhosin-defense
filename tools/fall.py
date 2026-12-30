@@ -55,9 +55,20 @@ def main():
     t = cell('horse/idle', 0, 64, 64, 8); c = pick(t, lambda x, y: x >= 46 and 24 <= y <= 47); h = Image.new('RGBA', (48, 48)); d = ImageDraw.Draw(h); P = [(round(25 - i * 4 / 20), 22 + i) for i in range(21)]
     for x, y in P: d.line((x - 2, y, x + 2, y), fill=K)
     for x, y in P: d.line((x - 1, y, x + 1, y), fill=(199, 87, 28, 255)); d.point((x + 1, y), fill=(120, 48, 36, 255))
-    h.alpha_composite(c, (24, 9)); o, d = done('hs', [(h, 0, 0)]); dirt(o, d, 21, 7); R.append(save(o, 'hs'))
-    z = Image.new('RGBA', (336, 48), (122, 170, 92, 255))
+    h.alpha_composite(c, (24, 9)); o, d = done('hs', [(h, 0, 6)]); dirt(o, d, 21, 7); R.append(save(o, 'hs'))
+    # 양: 쌍검을 엇갈려 박고, 손잡이에 방울을 건다
+    h = Image.new('RGBA', (48, 48)); d = ImageDraw.Draw(h)
+    for x0, x1 in ((33, 21), (15, 27)):
+        P = [(round(x0 + (x1 - x0) * i / 22), 20 + i) for i in range(23)]
+        for i, (x, y) in enumerate(P): d.line((x - 2, y, x + 2, y), fill=K)
+        for i, (x, y) in enumerate(P):
+            if i < 6: d.line((x - 1, y, x + 1, y), fill=(58, 44, 60, 255) if i % 2 else (82, 66, 87, 255))
+            elif i < 8: d.line((x - 3, y, x + 3, y), fill=(255, 182, 71, 255) if i == 6 else (225, 152, 86, 255))
+            else: d.point((x - 1, y), fill=(234, 255, 251, 255)); d.point((x, y), fill=(234, 255, 251, 255) if i % 5 else (163, 167, 184, 255)); d.point((x + 1, y), fill=(57, 160, 201, 255))
+        d.line((P[0][0] - 1, 19, P[0][0] + 1, 19), fill=K)
+    bell = cell('sheep/idle', 0, 64, 64, 6).crop((31, 42, 39, 49)); d.line((24, 27, 24, 31), fill=(197, 45, 43, 255)); d.line((17, 26, 31, 26), fill=(197, 45, 43, 255)); h.alpha_composite(bell, (20, 30)); o, d = done('sh', [(h, 0, 6)]); dirt(o, d, 24, 9); R.append(save(o, 'sh'))
+    z = Image.new('RGBA', (384, 48), (122, 170, 92, 255))
     for i, r in enumerate(R): z.alpha_composite(r, (i * 48, 0))
-    z.resize((2688, 384), 0).save('/tmp/fall.png')
+    z.resize((1920, 240), 0).save('/tmp/fall.png')
 if __name__ == '__main__':
     main()

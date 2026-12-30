@@ -334,7 +334,7 @@ if __name__ == '__main__':
             for x in range(64):
                 if y < 66 or abs(x - 32) > 8: c.putpixel((x, y), (0, 0, 0, 0))
         b = c.getbbox(); add(f'jh{i}', c.crop(b), 32 - b[0], 72 - b[1])
-    for n in ('rb', 'tg', 'ox', 'dg', 'jn', 'sn', 'hs'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
+    for n in ('rb', 'tg', 'ox', 'dg', 'jn', 'sn', 'hs', 'sh'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     # 뱀(사, 삼지창 무사): art/mini/snake. 대기 64×64 8칸씩 발 (32,55), 나머지 160×128 발 (68,102). po 독방울, du 돌가루, brk 돌 깨짐 (부채꼴 cone.png는 안 쓴다: kr.js gazeG·gazeT가 직접 그린다)
     def sn(f, w, h): im = Image.open(f'art/mini/snake/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f, w, h, px, py in (('sn_idle', 'idle', 64, 64, 32, 55), ('sn_run', 'walk', 160, 128, 68, 102), ('sn_atk', 'attack', 160, 128, 68, 102), ('sn_gz', 'skill', 160, 128, 68, 102), ('po', 'poison', 40, 40, 20, 34), ('du', 'dust', 40, 40, 20, 34), ('brk', 'break', 64, 64, 32, 52)):
@@ -343,6 +343,10 @@ if __name__ == '__main__':
     def hs(f, w, h): im = Image.open(f'art/mini/horse/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f, w, h, px, py in (('hs_idle', 'idle', 64, 64, 32, 55), ('hs_walk', 'walk', 160, 128, 68, 102), ('hs_atk', 'attack', 160, 128, 68, 102), ('hs_r', 'ilseom', 256, 128, 68, 102), ('hs_u', 'ilseom_up', 128, 256, 64, 192), ('hs_d', 'ilseom_down', 128, 256, 64, 72), ('oh', 'hit', 48, 48, 24, 25)):
         for i, c in enumerate(hs(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
+    # 양(미, 방울검객): art/mini/sheep. 대기·걷기 64×64 발 (32,55), 회전 베기 160×128 발 (68,102), 무음참 192×128 발 (96,78, 방울에서 퍼지는 고리는 지웠다). mk1~6 검선 표식 8장, mh1~6 맞는 순간 13장 (가운데 32,32)
+    def sh(f, w, h): im = Image.open(f'art/mini/sheep/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
+    for n, f, w, h, px, py in [('sh_idle', 'idle', 64, 64, 32, 55), ('sh_run', 'walk', 64, 64, 32, 55), ('sh_atk', 'attack', 160, 128, 68, 102), ('sh_si', 'skill', 192, 128, 96, 78)] + [(f'mk{j}_', f'mark_{j}', 64, 64, 32, 32) for j in range(1, 7)] + [(f'mh{j}_', f'hit_{j}', 64, 64, 32, 32) for j in range(1, 7)]:
+        for i, c in enumerate(sh(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; SAME = {}; S = Image.new('RGBA', (4096, 4000))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
