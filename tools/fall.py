@@ -81,8 +81,12 @@ def main():
     d.rectangle((2, 10, 17, 28), fill=K); d.rectangle((3, 11, 16, 28), fill=(163, 167, 184, 255)); d.rectangle((3, 11, 5, 28), fill=(234, 255, 251, 255)); d.rectangle((14, 11, 16, 28), fill=(108, 112, 136, 255)); d.rectangle((12, 13, 13, 14), fill=K)
     for i in range(4): d.line((7 + i, 24 - i * 2, 9 + i, 24 - i * 2), fill=(208, 214, 226, 255))
     o, d = done('hg', [(h, 14, 4)]); dirt(o, d, 24, 9); R.append(save(o, 'hg'))
-    z = Image.new('RGBA', (528, 48), (122, 170, 92, 255))
+    # 쥐: 땅에 꽂은 칼집에 검은 갓을 씌운다
+    t = cell('rat/idle', 0, 144, 112, 8); c = pick(t, lambda x, y: 36 <= x <= 75 and 55 <= y <= 68 - (abs(x - 56) < 12)); h = Image.new('RGBA', (44, 40)); d = ImageDraw.Draw(h); d.rectangle((19, 8, 24, 39), fill=K); d.line((20, 9, 20, 39), fill=(82, 66, 87, 255)); d.line((21, 9, 21, 39), fill=(58, 44, 60, 255)); d.rectangle((20, 21, 23, 22), fill=(255, 182, 71, 255)); d.rectangle((20, 26, 23, 26), fill=(180, 111, 57, 255))
+    for i in range(7): d.point((25 + i // 3, 22 + i), fill=(206, 45, 43, 255)); d.point((26 + i // 3, 22 + i), fill=K)
+    h.alpha_composite(c, (1, 3)); o, d = done('ja', [(h, 2, 3)]); dirt(o, d, 24, 7); R.append(save(o, 'ja'))
+    z = Image.new('RGBA', (576, 48), (122, 170, 92, 255))
     for i, r in enumerate(R): z.alpha_composite(r, (i * 48, 0))
-    z.resize((2640, 240), 0).save('/tmp/fall.png')
+    z.resize((2880, 240), 0).save('/tmp/fall.png')
 if __name__ == '__main__':
     main()

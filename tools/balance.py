@@ -20,7 +20,7 @@ for i,l in enumerate(ls):
         out+=l[pos:m.start()]+f"(DS.s={tag},hit)(";pos=m.end()
     ls[i]=out+l[pos:]
 s='\n'.join(ls);a="function hit(e,a,mg,q){"
-s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{MONK,","return{DS,MONK,")
+s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{RAT,","return{DS,RAT,")
 open(T+'kr.js','w').write(s);print(subprocess.run('npm run build 2>&1 | grep "완성\\|rror"',shell=True,cwd=T,capture_output=True,text=True).stdout)
 
 import asyncio,json,time
@@ -69,7 +69,7 @@ if sys.argv[1]=='fit':
       for z in Z:
         k=fit(D.get(f'{n},{z}',[]))
         for i in range(N):
-          a=[1]*11;a[z]=k;J.append(dict(n=n,z=z,p=PL[i%3],h=[.62,.62,.62,.75][i%4],o=dict(kh=a),**M['노려'],_k=k))
+          a=[1]*12;a[z]=k;J.append(dict(n=n,z=z,p=PL[i%3],h=[.62,.62,.62,.75][i%4],o=dict(kh=a),**M['노려'],_k=k))
     for j,r in zip(J,run(J)):D.setdefault(f"{j['n']},{j['z']}",[]).append([j['_k'],int(r[0]>0)])
     json.dump(D,open(F,'w'))
   K={}
@@ -79,9 +79,9 @@ if sys.argv[1]=='fit':
 
 else:
   import random
-  NN='묘인축술진사오미유신해';J=[dict(n=n,z=z,p=PL[r%3],h=[.62,.75][r%2],**M[m],_m=m) for n in range(1,11) for z in range(11) for m,c in(('노려',6),('막',3),('안씀',2),('장승없이',2)) for r in range(c)]
+  NN='묘인축술진사오미유신해자';J=[dict(n=n,z=z,p=PL[r%3],h=[.62,.75][r%2],**M[m],_m=m) for n in range(1,11) for z in range(12) for m,c in(('노려',6),('막',3),('안씀',2),('장승없이',2)) for r in range(c)]
   random.shuffle(J);R=run(J);Q=lambda f:[r for j,r in zip(J,R) if f(j)];W=lambda L:f"{sum(r[0]>0 for r in L)*100//len(L)}%"
   for m in M:print(m,' '.join(f"1-{n}:{W(Q(lambda j:j['n']==n and j['_m']==m))}" for n in range(1,11)),'전체',W(Q(lambda j:j['_m']==m)))
-  print('장승 몫',' '.join(f"1-{n}:{sum(jang(r[1]) for r in Q(lambda j:j['n']==n and j['_m']=='노려'))*100/66:.0f}%" for n in range(1,11)))
-  for z in range(11):print(NN[z],*[m+' '+W(Q(lambda j:j['z']==z and j['_m']==m)) for m in M])
+  print('장승 몫',' '.join(f"1-{n}:{sum(jang(r[1]) for r in Q(lambda j:j['n']==n and j['_m']=='노려'))*100/72:.0f}%" for n in range(1,11)))
+  for z in range(12):print(NN[z],*[m+' '+W(Q(lambda j:j['z']==z and j['_m']==m)) for m in M])
 
