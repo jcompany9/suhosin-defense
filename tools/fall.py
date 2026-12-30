@@ -20,9 +20,11 @@ def dirt(o, d, cx, w):
 def save(o, n): o.save(f'art/mini/fall/{n}.png'); return o
 def main():
     R = []
-    # 호랑이: 끌고 다니던 대검(sword.png, 걷기 첫 장에서 떼어 세움)을 살짝 비스듬히 꽂는다. 손에 가렸던 손잡이는 이어 그린다
+    # 호랑이: 끌고 다니던 대검(sword.png, 대기 첫 장에서 떼어 세움)을 살짝 비스듬히 꽂는다. 손에 가렸던 손잡이는 이어 그린다
     c = Image.open('art/mini/tiger/sword.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 9)); h.paste(c, (0, 9)); t = [x for x in range(c.width) if c.getpixel((x, 3))[3]]; m = (t[0] + t[-1]) // 2 + 1; e = ImageDraw.Draw(h)
-    e.rectangle((m - 2, 2, m + 2, 11), fill=K); e.line((m - 1, 3, m - 1, 10), fill=(92, 80, 96, 255)); e.line((m, 3, m, 10), fill=(70, 60, 76, 255)); e.line((m + 1, 3, m + 1, 10), fill=(56, 46, 62, 255)); e.rectangle((m - 2, 0, m + 2, 2), fill=K); e.rectangle((m - 1, 0, m + 1, 1), fill=(255, 200, 40, 255)); o, d = done('tg', [(h, 24 - c.width // 2, 6)])
+    e.rectangle((m - 2, 2, m + 2, 11), fill=K); e.line((m - 1, 3, m - 1, 10), fill=(92, 80, 96, 255)); e.line((m, 3, m, 10), fill=(70, 60, 76, 255)); e.line((m + 1, 3, m + 1, 10), fill=(56, 46, 62, 255)); e.rectangle((m - 2, 0, m + 2, 2), fill=K); e.rectangle((m - 1, 0, m + 1, 1), fill=(255, 200, 40, 255))
+    h = h.crop((0, 0, h.width, h.height - 9)); n = Image.new('RGBA', (56, 56)); n.paste(h, (28 - h.width // 2, 56 - h.height)); h = n.resize((448, 448), 0).rotate(14, resample=0, center=(224, 448)).resize((56, 56), 0); h = h.crop(h.getbbox())
+    o, d = done('tg', [(h, 24 - h.width // 2, 44 - h.height)])
     b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'tg'))
     # 소: 귀골봉은 자루를 땅에 박고 해골 머리가 위로
     t = cell('ox/slam', 11, 128, 112, 4); c = pick(t, lambda x, y: 45 <= x <= 59 and y <= 40 or 51 <= x <= 60 and y <= 49)
