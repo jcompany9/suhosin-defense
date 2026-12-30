@@ -48,8 +48,11 @@ def main():
     # 용: 공중에 뜬 뇌명금(guitar.png, 공격 28번 장)을 머리 쪽부터 거꾸로 박는다. 살짝 비스듬한 그대로 쓴다
     c = Image.open('art/mini/jin/guitar.png').convert('RGBA')
     o, d = done('jn', [(c, 24 - c.width // 2, 7)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'jn'))
-    z = Image.new('RGBA', (240, 48), (122, 170, 92, 255))
+    # 뱀: 삼지창은 자루를 땅에 박고 날이 위로. 자루는 이어 그린다
+    c = Image.open('art/mini/snake/trident.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 15)); d = ImageDraw.Draw(h); m = c.width // 2; d.rectangle((m - 2, c.height - 3, m + 2, h.height), fill=K); d.rectangle((m - 1, c.height - 3, m + 1, h.height), fill=(180, 111, 57, 255)); d.line((m + 1, c.height - 3, m + 1, h.height), fill=(134, 71, 45, 255)); h.alpha_composite(c, (0, 0))
+    o, d = done('sn', [(h, 24 - m, 2)]); dirt(o, d, 24, 7); R.append(save(o, 'sn'))
+    z = Image.new('RGBA', (288, 48), (122, 170, 92, 255))
     for i, r in enumerate(R): z.alpha_composite(r, (i * 48, 0))
-    z.resize((1920, 480), 0).save('/tmp/fall.png')
+    z.resize((2304, 384), 0).save('/tmp/fall.png')
 if __name__ == '__main__':
     main()

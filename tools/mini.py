@@ -334,7 +334,11 @@ if __name__ == '__main__':
             for x in range(64):
                 if y < 66 or abs(x - 32) > 8: c.putpixel((x, y), (0, 0, 0, 0))
         b = c.getbbox(); add(f'jh{i}', c.crop(b), 32 - b[0], 72 - b[1])
-    for n in ('rb', 'tg', 'ox', 'dg', 'jn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
+    for n in ('rb', 'tg', 'ox', 'dg', 'jn', 'sn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
+    # 뱀(사, 삼지창 무사): art/mini/snake. 대기 64×64 8칸씩 발 (32,55), 나머지 160×128 발 (68,102). po 독방울, du 돌가루, brk 돌 깨짐, cone 사안개방 부채꼴 섬광
+    def sn(f, w, h): im = Image.open(f'art/mini/snake/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
+    for n, f, w, h, px, py in (('sn_idle', 'idle', 64, 64, 32, 55), ('sn_run', 'walk', 160, 128, 68, 102), ('sn_atk', 'attack', 160, 128, 68, 102), ('sn_gz', 'skill', 160, 128, 68, 102), ('po', 'poison', 40, 40, 20, 34), ('du', 'dust', 40, 40, 20, 34), ('brk', 'break', 64, 64, 32, 52), ('cone', 'cone', 160, 128, 8, 48)):
+        for i, c in enumerate(sn(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; SAME = {}; S = Image.new('RGBA', (2048, 4000))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
