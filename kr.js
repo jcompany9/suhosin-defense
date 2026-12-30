@@ -177,28 +177,30 @@ function gazeStep(u,dt){const p=u.gz,a=p.t;p.t+=hang(a,1.46,1.59,dt);
  if(p.q)p.q=p.q.filter(([e,t])=>{if(p.t<t)return 1;if(e.dead)return 0;if(cc(e,'pet',e.po?GAZE.tp:GAZE.t)){e.pv=0;e.bk=R2(...GAZE.D)*(1+(u.ab||0));fx('du',e.x,e.y,.4)}else hit(e,R2(...GAZE.D)*.5*(1+(u.ab||0)));return 0});
  if(p.t>=3.2){u.gz=null;u.at=9;u.cd=.2}}
 /* 사안개방 그림. GZT: 부채꼴 끝까지 뻗는 시간. 바닥 비늘 자리를 미리 뽑아 둔다(실제로 닿는 넓이와 같다) */
-const GZT=.52,gzw=t=>{const q=Math.min(1,Math.max(0,t/GZT));return GAZE.R*MK*(1-(1-q)*(1-q))};
+const GZT=.36,gzw=t=>{const q=Math.min(1,Math.max(0,t/GZT));return GAZE.R*MK*(1-(1-q)*(1-q))};
 function scales(u){const L=[],R=GAZE.R*MK;for(let j=-20;j<=20;j++)for(let i=1;i<16;i++){const x=i*10+(j&1?5:0),y=j*5,d=Math.hypot(x,y/EY),a=Math.abs(Math.atan2(y/EY,x));if(d<16||d>R||a>GAZE.A)continue;const e=Math.max(d/R,a/GAZE.A);if(Math.random()<(e>.86?.55:.12))continue;/* 가장자리는 듬성듬성 */
   L.push([x*u.f,y,GZT*(1-Math.sqrt(1-d/R))+R2(0,.03),.75+d/R*.35+R2(0,.45)])}return L}
 /* 바닥: 뱀이 지나간 자리에 비늘이 달아올랐다가 돌로 굳고, 하나씩 부스러진다 */
-function gazeG(f){const X=f.x*MK,Y=f.y*MK;for(const[x,y,a,z]of f.S){const s=f.t-a;if(s<0||f.t>z+.12)continue;const C=s<.05?['#fff6d0','#fff6d0','#ffd84a']:s<.12?['#ffd84a','#ff8a2a','#e8302a']:s<.24?['#ff8a2a','#c8242a','#7a1420']:['#e0dcd8','#a8a4a2','#5c5866'],px=X+x,py=Y+y;
+function gazeG(f){const X=f.x*MK,Y=f.y*MK;for(const[x,y,a,z]of f.S){const s=f.t-a;if(s<0||f.t>z+.12)continue;const C=s<.06?['#fbffe0','#d8ff90','#8cf03c']:s<.16?['#d8ff90','#8cf03c','#2ea85a']:s<.3?['#8cf03c','#2ea85a','#1a6a48']:['#e0dcd8','#a8a4a2','#5c5866'],px=X+x,py=Y+y;
   if(f.t>z){bx(px-2,py-1,2,1,C[1]);bx(px+2,py+1,1,1,C[2]);continue}
-  bx(px-1,py-2,3,1,C[0]);bx(px-3,py-1,7,1,C[1]);bx(px-3,py-1,2,1,C[0]);bx(px-4,py,9,1,C[1]);bx(px-3,py+1,7,1,C[1]);bx(px-1,py+2,3,1,C[2]);bx(px+2,py+1,2,1,C[2]);bx(px-4,py,1,1,C[2])}snakes(f,true)}
-/* 눈에서 빛 뱀 일곱 마리가 포물선으로 솟았다가 부채꼴로 떨어진다. 2.5D: 뒤로 가는 뱀(a<0)은 작고 어둡게, 적 뒤로 지나가고(바닥 단계에서 그림) 앞으로 오는 뱀은 커지며 적 앞을 덮는다 */
-const GZA=[-.98,-.66,-.32,0,.34,.68,.98],GZC={k:'#5a0e1c',o:'#ff8a2a',y:'#ffd84a',w:'#ffffff',r:'#e8302a',e:'#2a0a14'},
- GZH=[['.kkk.','kyyyk','koeok','.kkk.'],['..kkkk..','.kywyykk','kooyeyyk','.krrowk.','..kkkk..'],['...kkkkk...','..kyywwykk.','.koyyyyyyyk','kooyyeeyyyk','koooyeeoyyk','krooooookwk','.krrrokwkk.','..krrrrok..','...kkkkk...']];
-function snakes(f,back){const t=f.t,F=f.f,X=f.x*MK,Y=f.y*MK,R=GAZE.R*MK;
- GZA.forEach((a,i)=>{if((a<0)!=back)return;const L=R*(i&1?.86:.97),off=i*3%7*.014,h=Math.min(L,gzw(t-off)),b=Math.min(L,gzw(t-off-.2)),ca=Math.cos(a),sa=Math.sin(a),H=[30,42,36,50,44,52,40][i];
-  /* P: [화면 x, 바닥 y, 높이, 크기]. 몸은 앞뒤·위아래로 함께 도는 나선. 크기는 앞(아래)으로 올수록 커진다 */
-  const P=s=>{const q=s/L,v=s*.15-t*20+i*1.9,z=1+sa*q*.75,w=3.4*Math.min(1,s/20)*z*(1-q*q*.6);return[X+(6*(1-q)+s*ca-Math.sin(v)*w*sa)*F,Y+(s*sa+Math.sin(v)*w*ca*.6)*EY,31*(1-q)+H*4*q*(1-q)+Math.cos(v)*w*Math.min(1,s/20)+2,z]};
-  if(h>3&&h>b+1){const N=[];for(let s=b;s<=h;s+=.7){const q=(s-b)/(h-b),p=P(s);N.push([Math.round(p[0]),Math.round(p[1]-p[2]),Math.max(1,Math.round((1+2.4*Math.min(1,q*1.8))*p[3])),Math.round(p[1]),Math.floor(s/4)%2])}
-   g.globalAlpha=.34;for(const[x,,w,y]of N)bx(x,y,w>2?2:1,1,'#2a0a14');g.globalAlpha=1;
-   const D=back?['#4a0c1a','#b83022','#e86a26','#ffb84a']:['#6a0f1e','#e8402a','#ff8a2a','#fff6d0'];
-   for(const[x,y,w]of N)bx(x,y,w,w+(w<2?1:0),D[0]);for(const[x,y,w,,m]of N)bx(x,y,Math.max(1,w-1),Math.max(1,w-1),D[m?2:1]);for(const[x,y,w]of N)if(w>2)bx(x+(w>4?1:0),y,w>4?2:1,1,D[3]);
-   if(h<L){const p=P(h),M=GZH[p[3]<.8?0:p[3]<1.25?1:2],x=Math.round(p[0]),y=Math.round(p[1]-p[2]),o=M.length>>1;M.forEach((r,v)=>[...r].forEach((c,k)=>c!='.'&&bx(x+(k-(r.length>>2))*F,y+v-o+1,1,1,GZC[c])))}}
-  const o=t-off-GZT*(1-Math.sqrt(1-L/R));/* 떨어진 자리에서 돌조각이 튄다 */if(o>0&&o<.45){const l=P(L),z0=l[3],p=o/.45;for(let k=0;k<8;k++){const v=k*2.4+i,z=Math.max(1,Math.round((k%3?2:3)*z0)),x=l[0]+Math.cos(v)*17*z0*p+F*9*p,y=l[1]+Math.sin(v)*8*z0*p-(34*p-38*p*p)*z0;bx(x,y,z,z,k%3?'#a8a4a2':'#e0dcd8');bx(x,y+z-1,z,1,'#5c5866')}}})}
-function gazeT(f){const t=f.t,F=f.f,ex=f.x*MK+6*F,ey=f.y*MK-31;snakes(f,false);
- /* 눈: 세로로 찢어진 눈동자와 네 갈래 빛 */if(t<.3){const q=1-t/.3,w=Math.round(26*q),h=Math.round(14*q);bx(ex-w,ey,w*2+1,1,'#ff8a2a');bx(ex-w*.6,ey-1,w*1.2+1,3,'#ffd84a');bx(ex,ey-h,1,h*2+1,'#ff8a2a');bx(ex-1,ey-h*.6,3,h*1.2+1,'#ffd84a');bx(ex-2,ey-2,5,5,'#fff6d0');bx(ex,ey-3,1,7,'#7a1420')}}
+  bx(px-1,py-2,3,1,C[0]);bx(px-3,py-1,7,1,C[1]);bx(px-3,py-1,2,1,C[0]);bx(px-4,py,9,1,C[1]);bx(px-3,py+1,7,1,C[1]);bx(px-1,py+2,3,1,C[2]);bx(px+2,py+1,2,1,C[2]);bx(px-4,py,1,1,C[2])}}
+/* 눈에서 바닥으로 쏟아지는 비치는 빛 부채. 2.5D: 꼭짓점은 눈높이(31칸), 끝은 바닥 부채꼴 둘레에 닿는다. 한 칸씩 셈해서 다섯 밝기로 끊고 바둑판으로 섞어 도트로 보이게 한다 */
+const GFW=150,GFH=196,GFY=64,GB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],GFC=[[40,170,96,58],[70,205,84,104],[128,236,78,146],[204,255,120,190],[248,255,220,228]];
+let GF=null;const rnd1=(n,q)=>{const i=Math.floor(q),k=q-i,m=n.length,a=n[(i%m+m)%m],b=n[((i+1)%m+m)%m];return a+(b-a)*k*k*(3-2*k)};
+function fanSet(){const R=GAZE.R*MK,c=document.createElement('canvas');c.width=GFW;c.height=GFH;const q=c.getContext('2d'),n=[...Array(97)].map(Math.random),m=[...Array(41)].map(Math.random),P=[];/* 화면 각도 → 바닥 각도·길이 */
+ for(let a=-GAZE.A;a<=GAZE.A+.001;a+=.01){const x=R*Math.cos(a)-6,y=31+R*Math.sin(a)*EY;P.push([Math.atan2(y,x),a,Math.hypot(x,y)])}
+ const A=new Float32Array(GFW*GFH).fill(9),T=new Float32Array(GFW*GFH);for(let y=0;y<GFH;y++)for(let x=0;x<GFW;x++){const X=x+.5,Y=y-GFY+.5,h=Math.atan2(Y,X);if(h<P[0][0]||h>P[P.length-1][0])continue;let l=0,r=P.length-1;while(r-l>1){const v=l+r>>1;P[v][0]<=h?l=v:r=v}const i=y*GFW+x;A[i]=P[l][1];T[i]=Math.hypot(X,Y)/P[l][2]}
+ return{c,q,n,m,A,T,I:q.createImageData(GFW,GFH)}}
+function fan(f){const t=f.t,F=f.f;if(t>1.2)return;const o=GF=GF||fanSet(),D=o.I.data,w=gzw(t)/(GAZE.R*MK),fade=t<.62?1:Math.max(0,1-(t-.62)/.5),tail=Math.max(0,(t-.6)/.7);D.fill(0);
+ for(let y=0;y<GFH;y++)for(let x=0;x<GFW;x++){const i=y*GFW+x,a=o.A[i];if(a>8)continue;const T=o.T[i],e=rnd1(o.m,a*13+3+t*2),lim=w*(.9+.16*e);if(T>lim||T<tail*(.5+.5*e))continue;
+  /* 빛살: 굵은 줄과 가는 줄이 서로 반대로 흐른다 */let r=rnd1(o.n,a*11+t*3.2)*.55+rnd1(o.n,a*34-t*5+50)*.45;r=Math.min(1,Math.max(0,(r-.22)*1.75));
+  let I=(.2+.8*r*r)*(1.12-.62*T)*Math.min(1,(GAZE.A-Math.abs(a))/.16+.12)+Math.max(0,.75-T*4.5);if(t<GZT+.06&&T>lim-.1)I+=.45*(1-(lim-T)/.1);
+  /* 끝자락: 안개처럼 뭉게뭉게 */const m=T>.6?rnd1(o.m,x*.11-t*5)*.5+rnd1(o.n,y*.13+x*.05+t*4)*.5:0,g0=m*(T-.6)*2.2;I=(I*(T>.8?1-(T-.8)*2.2:1)+g0*.7)*fade;
+  const L=Math.min(5,Math.floor(I*5+GB[(y&3)*4+(x&3)]/16*.9));if(L<1)continue;const c=GFC[L-1],k=(y*GFW+(F>0?x:GFW-1-x))*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=c[3]}
+ o.q.putImageData(o.I,0,0);const X=Math.round(f.x*MK)+6*F;g.drawImage(o.c,F>0?X:X-GFW,Math.round(f.y*MK)-31-GFY);
+ /* 빛살을 타고 날아가는 빛가루 */for(let i=0;i<22;i++){const a=-.95+1.9*((i*.618)%1),q=t*1.9-(i%7)*.09;if(q<0||q>1)continue;const p=1-(1-q)*(1-q),d=GAZE.R*MK*p,x=f.x*MK+(6*(1-p)+d*Math.cos(a))*F,y=f.y*MK+d*Math.sin(a)*EY-31*(1-p)-2,z=a>.3?2:1;bx(x-3*F*z*Math.cos(a),y-2*z*Math.sin(a),2*z,1,'#a8f060');bx(x,y,z+1,z,'#fbffe0')}}
+function gazeT(f){const t=f.t,F=f.f,ex=f.x*MK+6*F,ey=f.y*MK-31;fan(f);
+ /* 눈: 세로로 찢어진 눈동자와 네 갈래 빛 */if(t<.3){const q=1-t/.3,w=Math.round(26*q),h=Math.round(14*q);bx(ex-w,ey,w*2+1,1,'#8cf03c');bx(ex-w*.6,ey-1,w*1.2+1,3,'#d8ff90');bx(ex,ey-h,1,h*2+1,'#8cf03c');bx(ex-1,ey-h*.6,3,h*1.2+1,'#d8ff90');bx(ex-2,ey-2,5,5,'#fbffe0');bx(ex,ey-3,1,7,'#12402a')}}
 function soloStep(u,dt){const p=u.sl;p.t+=hang(p.t,.46,.59,dt);while(p.i<SOLO.n&&p.t>=.6+p.i*.24){p.i++;const L=G0.es.filter(e=>!e.dead&&e.d>30).sort((a,b)=>(p.H.get(a)||0)-(p.H.get(b)||0)||b.d-a.d),P=[],T=[];for(const e of L)if(T.length<SOLO.m&&T.every(o=>Math.abs(o.x-e.x)>64))T.push(e);
   for(let j=0;j<SOLO.k;j++){const e=T[j];let x,y;if(e){p.H.set(e,(p.H.get(e)||0)+1);x=e.x;y=e.y}else for(let k=0;k<12;k++){/* 빈 땅: 서로 떨어진 데로 */x=R2(30,930);y=R2(90,525);if(P.every(q=>Math.abs(q[0]-x)>120))break}P.push([x,y]);G0.sh.push({k:'zap',x,y,e:e||{dead:1},u,t:j?-R2(0,.2):0/* 첫 줄기만 박자에 맞고 나머지는 제멋대로 */,f:Math.random()<.5?1:-1,s:Math.random()*64|0})}}
  if(p.t>=2.88){u.sl=null;u.at=9;u.cd=.3}}
