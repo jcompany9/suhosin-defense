@@ -171,8 +171,30 @@ function jolt(u,e){if(!e){sfx('swd');return}u.nh=(u.nh||0)+1;const c=u.nh%2==0,L
 /* 뇌명 솔로: 그림의 0.6초부터 0.24초마다 한 박자 */
 /* 사안개방: 1.6초에 눈이 번쩍, 앞쪽 부채꼴 석화 한 번 */
 const inCone=(u,f,e)=>{const dx=(e.x-u.x)*f,dy=(e.y-u.y)/EY,d=Math.hypot(dx,dy);return d<GAZE.R&&(d<26||Math.abs(Math.atan2(dy,dx))<=GAZE.A)};
-function gazeStep(u,dt){const p=u.gz,a=p.t;p.t+=hang(a,1.46,1.59,dt);if(a<1.6&&p.t>=1.6){G0.shk=.16;sfx('great');sfx('charge');fx('cone',u.x+6*u.f/MK,u.y-20/MK,.8,{f:u.f});for(const e of G0.es)if(!e.dead&&e.d>20&&inCone(u,u.f,e)){const m=EN[e.k];if(cc(e,'pet',e.po?GAZE.tp:GAZE.t)){e.pv=0;e.bk=R2(...GAZE.D)*(1+(u.ab||0));fx('du',e.x,e.y,.4)}else hit(e,R2(...GAZE.D)*.5*(1+(u.ab||0)))}}
+function gazeStep(u,dt){const p=u.gz,a=p.t;p.t+=hang(a,1.46,1.59,dt);
+ if(a<1.6&&p.t>=1.6){G0.shk=.16;sfx('great');sfx('charge');fx('cone',u.x,u.y,1.7,{f:u.f,S:scales(u)});
+  /* 빛 뱀이 닿는 때에 맞춰 가까운 적부터 차례로 굳는다 */p.q=G0.es.filter(e=>!e.dead&&e.d>20&&inCone(u,u.f,e)).map(e=>[e,1.6+GZT*(1-Math.sqrt(Math.max(0,1-Math.hypot(e.x-u.x,(e.y-u.y)/EY)/GAZE.R)))])}
+ if(p.q)p.q=p.q.filter(([e,t])=>{if(p.t<t)return 1;if(e.dead)return 0;if(cc(e,'pet',e.po?GAZE.tp:GAZE.t)){e.pv=0;e.bk=R2(...GAZE.D)*(1+(u.ab||0));fx('du',e.x,e.y,.4)}else hit(e,R2(...GAZE.D)*.5*(1+(u.ab||0)));return 0});
  if(p.t>=3.2){u.gz=null;u.at=9;u.cd=.2}}
+/* 사안개방 그림. GZT: 부채꼴 끝까지 뻗는 시간. 바닥 비늘 자리를 미리 뽑아 둔다(실제로 닿는 넓이와 같다) */
+const GZT=.42,gzw=t=>{const q=Math.min(1,Math.max(0,t/GZT));return GAZE.R*MK*(1-(1-q)*(1-q))};
+function scales(u){const L=[],R=GAZE.R*MK;for(let j=-20;j<=20;j++)for(let i=1;i<16;i++){const x=i*10+(j&1?5:0),y=j*5,d=Math.hypot(x,y/EY),a=Math.abs(Math.atan2(y/EY,x));if(d<16||d>R||a>GAZE.A)continue;const e=Math.max(d/R,a/GAZE.A);if(Math.random()<(e>.86?.55:.12))continue;/* 가장자리는 듬성듬성 */
+  L.push([x*u.f,y,GZT*(1-Math.sqrt(1-d/R))+R2(0,.03),.75+d/R*.35+R2(0,.45)])}return L}
+/* 바닥: 뱀이 지나간 자리에 비늘이 달아올랐다가 돌로 굳고, 하나씩 부스러진다 */
+function gazeG(f){const X=f.x*MK,Y=f.y*MK;for(const[x,y,a,z]of f.S){const s=f.t-a;if(s<0||f.t>z+.12)continue;const C=s<.05?['#fff6d0','#fff6d0','#ffd84a']:s<.12?['#ffd84a','#ff8a2a','#e8302a']:s<.24?['#ff8a2a','#c8242a','#7a1420']:['#e0dcd8','#a8a4a2','#5c5866'],px=X+x,py=Y+y;
+  if(f.t>z){bx(px-2,py-1,2,1,C[1]);bx(px+2,py+1,1,1,C[2]);continue}
+  bx(px-1,py-2,3,1,C[0]);bx(px-3,py-1,7,1,C[1]);bx(px-3,py-1,2,1,C[0]);bx(px-4,py,9,1,C[1]);bx(px-3,py+1,7,1,C[1]);bx(px-1,py+2,3,1,C[2]);bx(px+2,py+1,2,1,C[2]);bx(px-4,py,1,1,C[2])}}
+/* 위: 눈에서 빛 뱀 일곱 마리가 꿈틀대며 뻗는다. 끝에 닿으면 돌조각으로 부서진다 */
+const GZC={k:'#7a1420',o:'#ff8a2a',y:'#ffd84a',w:'#ffffff',r:'#e8302a',e:'#2a0a14'},GZH=['...kkkk......','..kyyyykk....','.kooyyeyykk..','kooooyyyyyykk','koooooooooyyk','krooookkwkkwk','krrook.......','krrooookkwk..','.krrrooooook.','..kkrrrrrkk..','....kkkkk....'];/* 빛 뱀 머리 (오른쪽을 본다) */
+const GZA=[-.9,-.6,-.3,0,.3,.6,.9];
+function gazeT(f){const t=f.t,F=f.f,X=f.x*MK,Y=f.y*MK,ex=X+6*F,ey=Y-31,R=GAZE.R*MK;
+ GZA.forEach((a,i)=>{const L=R*(i&1?.86:.97),off=i%3*.025,h=Math.min(L,gzw(t-off)),b=Math.min(L,gzw(t-off-.17)),ca=Math.cos(a),sa=Math.sin(a);
+  const P=s=>{const k=Math.min(1,s/34),w=Math.sin(s*.2-t*24+i*1.7)*(1.5+3.2*k),u=1-k;return[X+(6*u+(s*ca-w*sa))*F,Y+(s*sa+w*ca)*EY-31*u*u-3]};
+  if(h>4&&h>b+1){const N=[];for(let s=b;s<=h;s+=2){const q=(s-b)/(h-b);N.push([...P(s),1+Math.round(q*3)])}
+   for(const[x,y,w]of N)bx(x-w/2-1,y-w/2-1,w+2,w+2,'#7a1420');for(const[x,y,w]of N)bx(x-w/2,y-w/2,w,w,'#e8302a');for(const[x,y,w]of N)if(w>1)bx(x-w/2,y-w/2,w-1,w-1,'#ff8a2a');for(const[x,y,w]of N)if(w>2)bx(x-1,y-1,2,1,'#fff6d0');
+   if(h<L){/* 머리: 세모꼴에 벌린 입 */const[x,y]=P(h);GZH.forEach((r,v)=>[...r].forEach((c,k)=>c!='.'&&bx(x+(k-5)*F,y+v-5,1,1,GZC[c])))}}
+  const o=t-off-GZT*(1-Math.sqrt(1-L/R));/* 끝에서 부서지는 돌조각 */if(o>0&&o<.4){const[x,y]=P(L);for(let k=0;k<7;k++){const v=k*2.4+i,p=o/.4,z=k%3?2:3;bx(x+Math.cos(v)*16*p+F*10*p,y+Math.sin(v)*7*p-26*p+44*p*p,z,z,k%3?'#a8a4a2':'#e0dcd8');bx(x+Math.cos(v)*16*p+F*10*p,y+Math.sin(v)*7*p-26*p+44*p*p+z-1,z,1,'#5c5866')}}});
+ /* 눈: 세로로 찢어진 눈동자와 네 갈래 빛 */if(t<.3){const q=1-t/.3,w=Math.round(26*q),h=Math.round(14*q);bx(ex-w,ey,w*2+1,1,'#ff8a2a');bx(ex-w*.6,ey-1,w*1.2+1,3,'#ffd84a');bx(ex,ey-h,1,h*2+1,'#ff8a2a');bx(ex-1,ey-h*.6,3,h*1.2+1,'#ffd84a');bx(ex-2,ey-2,5,5,'#fff6d0');bx(ex,ey-3,1,7,'#7a1420')}}
 function soloStep(u,dt){const p=u.sl;p.t+=hang(p.t,.46,.59,dt);while(p.i<SOLO.n&&p.t>=.6+p.i*.24){p.i++;const L=G0.es.filter(e=>!e.dead&&e.d>30).sort((a,b)=>(p.H.get(a)||0)-(p.H.get(b)||0)||b.d-a.d),P=[],T=[];for(const e of L)if(T.length<SOLO.m&&T.every(o=>Math.abs(o.x-e.x)>64))T.push(e);
   for(let j=0;j<SOLO.k;j++){const e=T[j];let x,y;if(e){p.H.set(e,(p.H.get(e)||0)+1);x=e.x;y=e.y}else for(let k=0;k<12;k++){/* 빈 땅: 서로 떨어진 데로 */x=R2(30,930);y=R2(90,525);if(P.every(q=>Math.abs(q[0]-x)>120))break}P.push([x,y]);G0.sh.push({k:'zap',x,y,e:e||{dead:1},u,t:j?-R2(0,.2):0/* 첫 줄기만 박자에 맞고 나머지는 제멋대로 */,f:Math.random()<.5?1:-1,s:Math.random()*64|0})}}
  if(p.t>=2.88){u.sl=null;u.at=9;u.cd=.3}}
@@ -408,7 +430,7 @@ function foeS(e,m,n,T0,X,Y,fy,zy,fly=0){if(e.pet>0)spG(n,e.x,e.y,e.f,0,fy,Math.m
  if(e.zp>0&&!SHD)sp('jk'+Math.floor(tm/.06+e.ph*3)%12,e.x,e.y,1,0,0,zy);
  if(e.stn>0)star(X,Y+T0-3);
  if(e.hp<e.mx)bar(e.x,e.y,T0-(e.bn?1:3)-(e.stn>0?6:0),m.big?26:12,e.hp/e.mx,'#ff5a4a')}
-function fxG(f){/* 바닥 효과 */const q=f.t/f.D,x=f.x*MK,y=f.y*MK;if(f.k=='quake'){/* 땅이 작은 도트로 솟았다 가라앉는다. 그 자리 바닥 색을 그대로 떠서 쓴다 */for(const c of f.C){const p=(f.t-c.w)/c.l;if(p<=0||p>=1)continue;const h=Math.round(Math.sin(p*3.1416)*c.h);if(h<1)continue;bx(c.x,c.y,2,2,c.k);bx(c.x,c.y-h+1,2,h,c.s);bx(c.x,c.y-h-1,2,2,c.c)}}
+function fxG(f){/* 바닥 효과 */const q=f.t/f.D,x=f.x*MK,y=f.y*MK;if(f.k=='cone')return gazeG(f);if(f.k=='quake'){/* 땅이 작은 도트로 솟았다 가라앉는다. 그 자리 바닥 색을 그대로 떠서 쓴다 */for(const c of f.C){const p=(f.t-c.w)/c.l;if(p<=0||p>=1)continue;const h=Math.round(Math.sin(p*3.1416)*c.h);if(h<1)continue;bx(c.x,c.y,2,2,c.k);bx(c.x,c.y-h+1,2,h,c.s);bx(c.x,c.y-h-1,2,2,c.c)}}
  else if(f.k=='buff')sp('bfl'+(q<.5?0:1),f.x,f.y);
  else if(f.k=='chomp'){/* 콱! 양옆으로 튀는 짧은 금 */for(const s of[-1,1])for(let i=0;i<3;i++){const X=x+s*(15+q*12),L=Math.round((1-q)*7);bx(X-(s<0?L:0),y+1+(i-1)*(5+q*5),L,1,'#fff6c0')}}
  else if(f.k=='root'){const h=Math.round(Math.sin(Math.min(1,q)*3.14)*11);for(const[i,k]of[[-8,.7],[-4,1],[1,.8],[5,1],[8,.6]]){bx(x+i-1,y-h*k-1,4,h*k+2,'#261822');bx(x+i,y-h*k,2,h*k+1,'#8a5a3a')}}
@@ -416,7 +438,7 @@ function fxG(f){/* 바닥 효과 */const q=f.t/f.D,x=f.x*MK,y=f.y*MK;if(f.k=='qu
  else if(f.k=='boom'){/* 도깨비불 터짐: 둘레에 불꽃이 들쭉날쭉 솟는다 */const R=f.R*MK;for(let i=0;i<11;i++){const a=i*2.4,d=R*(.15+(i*53%17)/20)*Math.min(1,q*3),k=(q-(i%4)*.06)/.76;if(k>0&&k<1)flame(x+Math.cos(a)*d,y+4+Math.sin(a)*d*EY-Math.round(Math.sin(k*3.14)*6),k<.5?0:k<.8?1:2,i%2,k>.8?.5:1)}}}
 function fxT(f){/* 위에 뜨는 효과 */const q=f.t/f.D,x=f.x*MK,y=f.y*MK;if(f.k=='bless')for(let i=0;i<9;i++){const a=i*2.4,s=(q*1.4+i*.11)%1;if(s<q*1.4)bx(x+Math.cos(a)*(8+s*5),y+8-s*24+Math.sin(a)*4,i%3?1:2,i%3?1:2,i%2?'#ffe070':'#fffbe0')}
  else if(f.k=='hit'){const r=3+q*8;g.globalAlpha=1-q*q;for(let i=0;i<8;i++){const a=i*.785;bx(x+Math.cos(a)*r-1,y+Math.sin(a)*r-1,q<.5?2:1,q<.5?2:1,i%2?'#ffd040':'#ff6a3a')}if(q<.3)bx(x-3,y-3,6,6,'#fffbe0');g.globalAlpha=1}
- else if(f.k=='cone')sp('cone'+Math.min(15,Math.floor(f.t/.05)),f.x,f.y,f.f);
+ else if(f.k=='cone')gazeT(f);
  else if(f.k=='po')sp('po'+Math.min(11,Math.floor(f.t/.05)),f.e.x,f.e.y);
  else if(f.k=='du')sp('du'+Math.min(7,Math.floor(f.t/.05)),f.x,f.y);
  else if(f.k=='brk')sp('brk'+Math.min(11,Math.floor(f.t/.05)),f.x,f.y);
