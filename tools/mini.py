@@ -1,6 +1,6 @@
 """새 그림체(세로 360칸, 토끼 기준) 그림 묶음 → hub/mini.png + mini.json, 맵 hub/kr_1_4.webp
 사용자 그림: 토끼 art/mini/myo/*.png (한 칸 64×64, 발 (32,54)). 장승은 art/mini/totem, 물건과 바닥은 art/mini/map. 병사와 적은 여기서 그리는 임시 그림이고,
-정식 그림이 오면 art/mini/<이름>/ 에 넣고 load()로 바꿔 끼운다. 맵 길과 터는 kr_map.json (tools/kr_map.py 의 WAY·PLOT, 960×544) 을 2/3 로 줄여 쓴다.
+정식 그림이 오면 art/mini/<이름>/ 에 넣고 load()로 바꿔 끼운다. 맵 길과 터는 kr_maps.json (tools/kr_map.py 의 WAY·PLOT, 960×544) 을 2/3 로 줄여 쓴다.
 쓰는 법: python3 -B tools/mini.py"""
 import json, math, random
 from PIL import Image, ImageDraw
@@ -142,13 +142,50 @@ GR = []; _im = Image.open('art/mini/map/ground.png').convert('RGBA'); _im.putdat
 for i in range(40): c = _im.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32)); GR.append(c.crop(c.getbbox()))
 # ── 맵 ──
 SX, SY = .62, .30  # 그림자 기울기: 키 1점마다 오른쪽·아래로 (kr.js 의 SUN 과 같게)
-def board():
-    m = json.load(open('kr_map.json')); k = 2 / 3; ox, oy = 150, 86; w, h = 640 + ox * 2, 363 + oy * 2; r = random.Random(7); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
-    im = Image.new('RGBA', (w, h), G); d = ImageDraw.Draw(im); P = [(x * k + ox, y * k + oy) for x, y in m['way']]; P[0] = (P[0][0], -10); PL = [(x * k + ox, y * k + oy) for x, y in m['plot']]; sx, sy = m['stone'][0] * k + ox, m['stone'][1] * k + oy
+def smooth(S):
+    o = []
+    for i in range(len(S) - 1):
+        p = [S[max(0, i - 1)], S[i], S[i + 1], S[min(len(S) - 1, i + 2)]]; n = max(4, int(math.dist(S[i], S[i + 1]) / 4))
+        for j in range(n): t = j / n; o.append(tuple(.5 * (2 * p[1][q] + (p[2][q] - p[0][q]) * t + (2 * p[0][q] - 5 * p[1][q] + 4 * p[2][q] - p[3][q]) * t * t + (3 * p[1][q] - p[0][q] - 3 * p[2][q] + p[3][q]) * t ** 3) for q in (0, 1)))
+    return o + [S[-1]]
+def stream(im, W, r):
+    """냇가: 위쪽 둑은 흙벽, 물은 세 겹 빛깔, 잔물결"""
+    w, h = im.size; px = im.load(); D = {}; wob = lambda x, y: (1.1 * math.sin(x / 7.3 + y / 11.1) + .8 * math.sin(y / 5.1 - x / 13.7) + .5 * math.sin(x / 2.9 + y / 3.3)) * .9
+    for y in range(-8, h):
+        N = [q for q in W if abs(q[1] - y) < 40]
+        if not N: continue
+        a, b = int(min(q[0] for q in N)) - 34, int(max(q[0] for q in N)) + 34
+        for x in range(a, b): D[x, y] = min(math.hypot(x - u, y - v) for u, v in N) + wob(x + 40, y)
+    wat = {}; g = lambda x, y: D.get((x, y), 99)
+    for (x, y), q in D.items():
+        if not (0 <= x < w and 0 <= y < h): continue
+        if q < 20:
+            wat[x, y] = q
+            px[x, y] = ((98, 66, 58, 255) if g(x, y - 3) <= 20 else (140, 98, 70, 255)) if g(x, y - 6) > 20 else (96, 190, 214, 255) if q < 11 else (120, 208, 222, 255) if q < 16 else (168, 230, 232, 255)
+        elif q < 21.4: px[x, y] = (74, 122, 72, 255)
+        elif q < 23.2: px[x, y] = (150, 204, 106, 255)
+    for _ in range(420):
+        x, y = r.randrange(w), r.randrange(h); n = r.choice((4, 6, 9))
+        if all(wat.get((x + k, y), 99) < 14 and wat.get((x + k, y + 1), 99) < 14 for k in range(-2, n + 2)):
+            for k in range(n): px[x + k, y] = (226, 250, 246, 255)
+            if n > 4:
+                for k in range(1, n - 2): px[x + k, y + 1] = (74, 166, 200, 255)
+def bridge(im, x, y, D):
+    """다리: 사용자 그림(art/spring)을 새 화풍 색으로 바꿔 놓는다"""
+    PAL = [(35, 19, 35), (92, 52, 46), (142, 84, 56), (184, 116, 68), (216, 152, 92), (240, 196, 132)]; b = Image.open('art/spring/' + ('09_Bridge_EW' if D == 'EW' else '10_Bridge_NS') + '.png').convert('RGBA'); p = b.load()
+    for v in range(b.height):
+        for u in range(b.width):
+            c = p[u, v]
+            if c[3]: l = .3 * c[0] + .59 * c[1] + .11 * c[2]; p[u, v] = PAL[0 if l < 38 else 1 if l < 68 else 2 if l < 96 else 3 if l < 124 else 4 if l < 160 else 5] + (255,)
+    s = Image.new('RGBA', im.size); ImageDraw.Draw(s).rectangle((x - 40, y + 14, x + 42, y + 24) if D == 'EW' else (x + 14, y - 40, x + 26, y + 42), fill=(20, 50, 80, 80)); im.alpha_composite(s); im.alpha_composite(b, (x - b.width // 2, y - b.height // 2))
+def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을 빈자리에 알아서 놓는다 (tools/boards.py 가 부른다)
+    k = 2 / 3; ox, oy = 150, 86; w, h = 640 + ox * 2, 363 + oy * 2; r = random.Random(seed); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
+    im = Image.new('RGBA', (w, h), G); d = ImageDraw.Draw(im); P = [(x * k + ox, y * k + oy) for x, y in m['way']]; ex = lambda x, y: (min(max(x, -10), w + 10), min(max(y, -10), h + 10)); P[0] = (P[0][0] if 0 < P[0][0] - ox < 640 else -10 if P[0][0] < ox else w + 10, P[0][1] if 0 < P[0][1] - oy < 363 else -10 if P[0][1] < oy else h + 10); WT = smooth([(x * k + ox, y * k + oy) for x, y in m['water']]) if 'water' in m else None; PL = [(x * k + ox, y * k + oy) for x, y in m['plot']]; sx, sy = m['stone'][0] * k + ox, m['stone'][1] * k + oy
     def dr(x, y):
         b = 1e9
         for (a, c), (e, f) in zip(P, P[1:]): t = max(0, min(1, ((x - a) * (e - a) + (y - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2))); b = min(b, math.hypot(x - a - (e - a) * t, y - c - (f - c) * t))
         return b
+    def dw(x, y): return min(math.hypot(x - a, y - b) for a, b in WT) if WT else 1e9
     def lay(n, x, y, flip=0): t = GR[n].transpose(0) if flip else GR[n]; X, Y = int(x - t.width // 2), int(y - t.height // 2); im.paste(t, (X, Y), t)
     for _ in range(150):  # 풀밭 얼룩: 밝은 것 여럿, 어두운 것 조금. 두세 개씩 겹쳐 큰 모양으로
         x, y = r.randrange(w), r.randrange(h); n = r.choice((32, 33, 34, 32, 33, 34, 35, 36))
@@ -167,14 +204,16 @@ def board():
             elif q < 21.8: px[x, y] = (206, 156, 104, 255)
             elif q < 23.4: px[x, y] = (178, 126, 80, 255)
             elif q < 25: px[x, y] = (92, 142, 78, 255)
+    if WT: stream(im, WT, r); px = im.load()
     used = []
     def free(x, y, g): 
+        if WT and dw(x, y) < 27: return False
         if any(abs(x - a) < g and abs(y - b) < g * .7 for a, b in used): return False
         used.append((x, y)); return True
     for _ in range(5200):
         x, y = r.randrange(w), r.randrange(h); q = dr(x, y); f = r.random() < .5
         if q < 14 and r.random() < .5:  # 길 위: 자갈·납작돌·금. 바퀴 자국은 가로로 뻗은 길에만
-            lv = abs(x - ox - 230) < 60 and abs(y - P[3][1]) < 6 or abs(x - ox - 440) < 60 and abs(y - P[1][1]) < 6
+            lv = any(c == f and min(a, e) + 40 < x < max(a, e) - 40 and abs(y - c) < 6 for (a, c), (e, f) in zip(P, P[1:]))
             n = r.choice((30, 31)) if lv and r.random() < .6 else r.choice((24, 25, 24, 25, 26, 27, 28, 29))
             if free(x, y, 30): lay(n, x, y, f)
         elif 24 < q < 28 and free(x, y, 11): lay(r.choice((0, 1, 2, 3, 4)), x, y, f)  # 길가에 돋은 풀
@@ -186,13 +225,14 @@ def board():
                 for a, b in ((0, 0), (11, 4), (-8, 7))[:r.choice((1, 2, 3))]: lay(n, x + a, y + b, f)
             elif k < .625 and free(x, y, 46): lay(r.choice((37, 38, 39)), x, y, f)
     O = []
-    def ok(x, y): return dr(x, y) > 33 and dr(x, y - 30) > 34 and dr(x, y - 44) > 27 and all(abs(x - a) > 42 or not b - 26 < y < b + 60 for a, b in PL) and not (abs(x - sx) < 50 and sy - 74 < y < sy + 60)
+    def ok(x, y): return (not WT or dw(x, y) > 30) and dr(x, y) > 33 and dr(x, y - 30) > 34 and dr(x, y - 44) > 27 and all(abs(x - a) > 42 or not b - 26 < y < b + 60 for a, b in PL) and not (abs(x - sx) < 50 and sy - 74 < y < sy + 60)
     IN = (ox + 190, oy + 30, ox + 520, oy + 330)
     KIND = ('pink1',) * 9 + ('pink2',) * 4 + ('pink3',) * 3 + ('green',) * 3 + ('pine',) * 2 + ('young',) * 2
     grove = lambda x, y: math.sin(x / 61 + 1.3) * math.cos(y / 47) + .55 * math.sin((x + y) / 33)  # 무리 지어 자라고 사이사이 빈 풀밭
     for _ in range(14000):
         x, y = r.randrange(-10, w + 10), r.randrange(0, h + 50); X, Y = x - ox, y - oy
-        if IN[0] < x < IN[2] and IN[1] < y < IN[3] or not ok(x, y): continue
+        if fix and IN[0] < x < IN[2] and IN[1] < y < IN[3] or not ok(x, y): continue
+        if not fix and 40 < X < 600 and 30 < Y < 350 and (len([1 for _, a, b in O if 40 < a - ox < 600 and 30 < b - oy < 350]) > 6 or dr(x, y) < 44 or min(math.hypot(x - a, (y - b) * 1.3) for a, b in PL) < 62): continue  # 안쪽에는 드문드문
         if -90 < X < 215 and 262 < Y < 400 or -90 < X < 150 and -30 < Y < 74 or 560 < X < 730 and -30 < Y < 74: continue
         far = min(X, 640 - X, Y, 363 - Y) < -14
         if not far and grove(x, y) < -.25: continue
@@ -200,7 +240,14 @@ def board():
         if any(abs(x - a) < gx and abs(y - b) < gy for _, a, b in O): continue
         O.append((n, x, y))
     TR = list(O)
-    for n, X, Y in (('rocks', 262, 250), ('rock', 398, 306), ('bushf', 312, 166), ('bush', 396, 226), ('bush', 150, 150), ('lamp', 124, 300), ('pagoda', 24, 200), ('stump', 452, 122), ('bushf', 474, 176), ('log', 262, 322), ('fence', 150, 288), ('fence', 181, 288), ('rock', 214, 178), ('bushf', 330, 24), ('young', 352, 36), ('rocks', 224, 30)): O.append((n, X + ox, Y + oy))
+    if fix:
+        for n, X, Y in fix: O.append((n, X + ox, Y + oy))
+    else:  # 소품: 길·터·물·나무를 피해 빈 풀밭에
+        for n in ('rocks', 'rock', 'bushf', 'bush', 'bush', 'lamp', 'stump', 'bushf', 'log', 'rock', 'bushf', 'young', 'rocks', 'bush', 'pagoda', 'bushf', 'rock', 'bush'):
+            for _ in range(300):
+                x, y = ox + r.randint(14, 626), oy + r.randint(26, 350)
+                if dr(x, y) < 31 or n in ('pagoda', 'lamp', 'young') and dr(x, y - 26) < 30 or WT and dw(x, y) < 33 or min(math.hypot(x - a, (y - b) * 1.4) for a, b in PL) < 42 or n in ('pagoda', 'lamp', 'young') and any(abs(x - a) < 34 and 0 < y - b < 58 for a, b in PL) or math.hypot(x - sx, y - sy + 20) < 52 or any(math.hypot(x - a, (y - b) * 1.3) < 34 for _, a, b in O): continue
+                O.append((n, x, y)); break
     for n, x, y in TR:  # 벚나무 아래 떨어진 꽃잎
         if n[:4] == 'pink' or n == 'young':
             lay(r.choice((20, 21, 22, 23) if n != 'young' else (16, 17)), x + r.randint(-6, 6), y + 5, r.random() < .5)
@@ -218,11 +265,12 @@ def board():
                     if 0 <= X < w and 0 <= Y < h: mp[X, Y] = 255
                     if 0 <= X + 1 < w and 0 <= Y < h: mp[X + 1, Y] = 255
     im = Image.composite(Image.blend(im.convert('RGB'), Image.new('RGB', im.size, (34, 62, 92)), .34).convert('RGBA'), im, mk)
+    for X, Y, D in m.get('bridge', ()): bridge(im, int(X * 2 / 3 + ox), int(Y * 2 / 3 + oy), D)
     for n, x, y in sorted(O, key=lambda q: q[2]):
         s = OB[n]; z = Image.new('RGBA', im.size); z.paste(s, (int(x - s.width // 2), int(y - s.height + 1))); im = Image.alpha_composite(im, z)
-    im.convert('RGB').save('hub/kr_1_4.webp', lossless=True, quality=100, method=6); return im, ox, oy
+    im.convert('RGB').save(out, lossless=True, quality=100, method=6); return im, ox, oy
 if __name__ == '__main__':
-    _, mx, my = board(); RB = {}
+    mx, my = 150, 86; RB = {}  # 맵 그림은 tools/boards.py
     # 토끼(귀면토끼 묘 2단계): art/mini/myo, 한 칸 64×64, 4칸씩 여러 줄, 발 (32,54). idle_1·idle_3 은 다음 단계용으로 넣어만 둔다
     def myo(f): im = Image.open(f'art/mini/myo/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 64, y + 64)) for y in range(0, im.height, 64) for x in range(0, 256, 64)]
     def put(n, i, f, ay=54): b = f.getbbox(); add(f'rb_{n}{i}', f.crop(b), 32 - b[0], ay - b[1])
