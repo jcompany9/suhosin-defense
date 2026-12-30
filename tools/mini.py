@@ -278,7 +278,7 @@ if __name__ == '__main__':
     # 토끼(귀면토끼 묘 2단계): art/mini/myo, 한 칸 64×64, 4칸씩 여러 줄, 발 (32,54). idle_1·idle_3 은 다음 단계용으로 넣어만 둔다
     def myo(f): im = Image.open(f'art/mini/myo/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 64, y + 64)) for y in range(0, im.height, 64) for x in range(0, 256, 64)]
     def put(n, i, f, ay=54): b = f.getbbox(); add(f'rb_{n}{i}', f.crop(b), 32 - b[0], ay - b[1])
-    for n, f in (('idle', 'idle_2'), ('run', 'run_2'), ('shoot', 'attack_2')):
+    for n, f in (('idle', 'idle_2'), ('run', 'walk_2'), ('shoot', 'attack_2')):
         L = myo(f); RB[n] = len(L)
         for i, c in enumerate(L): put(n, i, c)
     # 광란의 윤무: 한 칸 128×96, 8칸씩, 발 (64,70). 화살은 32×32, 화살촉 (16,16), 방향마다 따로 그려져 있어 돌리지 않는다
@@ -287,7 +287,7 @@ if __name__ == '__main__':
     im = Image.open('art/mini/myo/whirl_bolts.png').convert('RGBA')
     for i in range(57): c = im.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32)); b = c.getbbox(); add(f'wb{i}', c.crop(b), 16 - b[0], 16 - b[1])
     # 호랑이(인, 사복 대검, 2026-12-30 새 그림): art/mini/tiger. 이동 160×128 발 (68,102), 평소 공격(올려치기→내려찍기 56장) 160×128 발 (68,102), 도약베기 240×192 발 (112,176). 4칸씩 여러 줄
-    for n, f, w, h, px, py in (('idle', 'idle', 160, 128, 68, 102), ('run', 'run', 160, 128, 68, 102), ('whip', 'whip', 160, 128, 68, 102), ('sky', 'sky', 240, 192, 112, 176)):
+    for n, f, w, h, px, py in (('idle', 'idle', 160, 128, 68, 102), ('run', 'walk', 160, 128, 68, 102), ('whip', 'whip', 160, 128, 68, 102), ('sky', 'sky', 240, 192, 112, 176)):
         im = Image.open(f'art/mini/tiger/{f}.png').convert('RGBA')
         L = [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]; L = [c for c in L if c.getbbox()]
         for i, c in enumerate(L): b = c.getbbox(); add(f'tg_{n}{i}', c.crop(b), px - b[0], py - b[1])
@@ -306,8 +306,8 @@ if __name__ == '__main__':
     for i in range(44): c = im.crop((i % 4 * 160, i // 4 * 128, i % 4 * 160 + 160, i // 4 * 128 + 128)); b = c.getbbox(); add(f'ox_slam{i}', c.crop(b), 68 - b[0], 102 - b[1])
     def ox(f): im = Image.open(f'art/mini/ox/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 160, y + 128)) for y in range(0, im.height, 128) for x in range(0, 640, 160)]
     def putx(n, i, f, ay=102): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 68 - b[0], ay - b[1])
-    for n in ('idle', 'run'):
-        for i, c in enumerate(ox(n)): putx(n, i, c)
+    for n, f in (('idle', 'idle'), ('run', 'walk')):  # 지신은 모두 걷는다(사용자): run 이름에 걷는 그림을 넣는다
+        for i, c in enumerate(ox(f)): putx(n, i, c)
     im = Image.open('art/mini/ox/Anvil_Spin.png').convert('RGBA')
     for i in range(24): c = im.crop((i % 8 * 24, i // 8 * 24, i % 8 * 24 + 24, i // 8 * 24 + 24)); b = c.getbbox(); add(f'anv{i}', c.crop(b), 12 - b[0], 12 - b[1])
     im = Image.open('art/mini/ox/Buff_Up.png').convert('RGBA')
@@ -319,11 +319,11 @@ if __name__ == '__main__':
     # 개(술, 살구색 푸들 기관총수, 2026-12-30 새 그림): art/mini/dog, 한 칸 160×128, 발 (68,102). awaken(귀안개방 21발, 88장)은 8칸씩, 나머지는 4칸씩
     def dg(f): im = Image.open(f'art/mini/dog/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 160, y + 128)) for y in range(0, im.height, 128) for x in range(0, im.width, 160)]
     def putd(n, i, f, ay=102): b = f.getbbox(); add(f'dg_{n}{i}', f.crop(b), 68 - b[0], ay - b[1])
-    for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('awk', 'awaken')):
+    for n, f in (('idle', 'idle'), ('run', 'walk'), ('atk', 'attack'), ('awk', 'awaken')):
         for i, c in enumerate(dg(f)): putd(n, i, c)
     # 용(진, 뇌명금): art/mini/jin (2026-12-30 34칸 새 그림). 대기 64×64 발 (32,55), 나머지 160×128 발 (68,102), 4칸씩. 효과: jk 감전, jl 이어지는 전류, jh 벼락이 땅에 닿는 불꽃 (구름 그림은 안 쓴다)
     def cells(f, w, h): im = Image.open(f'art/mini/jin/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
-    for n, f in (('idle', 'idle'), ('run', 'run'), ('atk', 'attack'), ('solo', 'skill')):
+    for n, f in (('idle', 'idle'), ('run', 'walk'), ('atk', 'attack'), ('solo', 'skill')):
         for i, c in enumerate(cells(f, 64, 64) if n == 'idle' else cells(f, 160, 128)): b = c.getbbox(); add(f'jn_{n}{i}', c.crop(b), (32 if n == 'idle' else 68) - b[0], (55 if n == 'idle' else 102) - b[1])
     for i, c in enumerate(cells('shock', 40, 40)[:12]): b = c.getbbox(); add(f'jk{i}', c.crop(b), 20 - b[0], 20 - b[1])
     for i, c in enumerate(cells('link', 64, 32)): add(f'jl{i}', c.crop((5, 4, 59, 28)), 0, 12)
@@ -341,7 +341,7 @@ if __name__ == '__main__':
         for i, c in enumerate(sn(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
     # 말(오, 월도 무사): art/mini/horse. 대기 64×64 발 (32,55), 이동·횡베기 160×128 발 (68,102). 귀월일섬 가로 256×128 (68,102), 위 128×256 (64,192), 아래 (64,72). 돌진 120칸이 그림에 들어 있다. oh 맞은 자리
     def hs(f, w, h): im = Image.open(f'art/mini/horse/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
-    for n, f, w, h, px, py in (('hs_idle', 'idle', 64, 64, 32, 55), ('hs_walk', 'walk', 160, 128, 68, 102), ('hs_run', 'run', 160, 128, 68, 102), ('hs_atk', 'attack', 160, 128, 68, 102), ('hs_r', 'ilseom', 256, 128, 68, 102), ('hs_u', 'ilseom_up', 128, 256, 64, 192), ('hs_d', 'ilseom_down', 128, 256, 64, 72), ('oh', 'hit', 48, 48, 24, 25)):
+    for n, f, w, h, px, py in (('hs_idle', 'idle', 64, 64, 32, 55), ('hs_walk', 'walk', 160, 128, 68, 102), ('hs_atk', 'attack', 160, 128, 68, 102), ('hs_r', 'ilseom', 256, 128, 68, 102), ('hs_u', 'ilseom_up', 128, 256, 64, 192), ('hs_d', 'ilseom_down', 128, 256, 64, 72), ('oh', 'hit', 48, 48, 24, 25)):
         for i, c in enumerate(hs(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
     x = y = rh = 0; J = {}; SAME = {}; S = Image.new('RGBA', (4096, 4000))
