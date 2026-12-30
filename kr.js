@@ -10,17 +10,17 @@ const im=s=>{const i=new Image();i.src=s;return i},IM={map:im(KRMAP_PNG),mini:im
 const TW={},RU=JSD.rules,SELL=JSD.sellRate;for(const t of JSD.totems)TW[t.id]={...t,n:t.name,e:t.description,C:[t.installCost,...t.upgradeCost]};
 const KS=JSD.totems.map(t=>t.id),LV=(k,l)=>TW[k].levels[l-1],lv=t=>LV(t.k,t.l),COL=k=>TW[k].color,kit=()=>G0.kit;
 const EN={/* hp, sp 빠르기, ar 방어, D 때리는 힘, m 혼불, lf 새면 깎이는 목숨. A 때리기까지의 초, T 때리는 동작 길이, M 걷기 장수, top 체력 막대 높이(도트), c 쓰러질 때 튀는 색
-   sh: 멀리서 던진다 {R, cd, k 그림}. pot: 깨지면 나오는 도깨비불의 체력 비율. jump: 처음 막히면 한 번 뛰어넘는 거리 */
+   sh: 멀리서 던진다 {R, cd, k 그림, stay 이만큼 던질 때까지는 다가오지 않고 서서 던진다}. pot: 깨지면 나오는 도깨비불의 체력 비율. jump: 처음 막히면 한 번 뛰어넘는 거리 */
  s:{n:'짚단귀신',hp:60,sp:40,ar:0,D:[2,5],m:3,h:48,r:7,A:.7,top:36,c:['#f0b040','#8a4a20','#fff0b0']},t:{n:'빗자루귀신',hp:215,sp:33,ar:0,D:[6,10],m:8,h:70,r:10,A:.65,top:57,c:['#b87030','#3a4a58','#c03040']},
  g:{n:'문짝귀신',hp:260,sp:28,ar:.5,D:[8,13],m:8,h:62,r:12,A:.7,top:50,c:['#c03028','#3a3440','#ffd84a']},o:{n:'외다리 도깨비',hp:175,sp:46,ar:0,D:[8,13],m:6,h:62,r:10,A:.75,top:52,jump:100,c:['#c83828','#f0c878','#3a4a58']},
- h:{n:'도깨비불 항아리',hp:150,sp:29,ar:.25,D:[7,11],m:5,h:60,r:11,A:.5,top:46,pot:.6,sh:{R:120,cd:3.4,k:'fball'},c:['#3a3440','#58505e','#54caff']},e:{n:'달걀귀신',hp:140,sp:34,ar:0,D:[8,12],m:6,h:62,r:10,A:.65,top:50,sh:{R:160,cd:3.2,k:'egg'},c:['#fff0d8','#b87840','#231323']},
+ h:{n:'도깨비불 항아리',hp:150,sp:29,ar:.25,D:[7,11],m:5,h:60,r:11,A:.5,top:46,pot:.6,sh:{R:120,cd:3.4,k:'fball'},c:['#3a3440','#58505e','#54caff']},e:{n:'달걀귀신',hp:125,sp:34,ar:0,D:[4,7],m:6,h:62,r:10,A:.65,top:50,sh:{R:200,cd:1.8,k:'egg',stay:4},c:['#fff0d8','#b87840','#231323']},
  f:{n:'빨간 도깨비불',hp:102,sp:74,ar:0,D:[4,8],m:4,h:110,r:9,A:.6,top:53,wisp:1,c:['#ff5030','#ffc050','#ffffff']},w:{n:'도깨비불',hp:125,sp:44,ar:0,D:[0,0],m:5,h:84,r:7,fly:1,A:.6,top:53,wisp:1,c:['#2a80ff','#58d8ff','#ffffff']},
- z:{n:'덧니깨비',hp:40,sp:62,ar:0,D:[2,4],m:1,h:26,r:5,A:.25,T:.4,M:8,top:22,c:['#fff0c8','#d8a860','#ffd84a']},b:{n:'덩치',hp:5600,sp:21,ar:.1,D:[22,34],m:50,h:92,r:24,lf:10,big:1,A:.7,top:70,c:['#9a9438','#d87830','#c03028']}},
+ z:{n:'덧니깨비',hp:40,sp:62,ar:0,D:[2,4],m:1,h:26,r:5,A:.25,T:.4,M:8,top:22,c:['#fff0c8','#d8a860','#ffd84a']},b:{n:'덩치',hp:5000,sp:21,ar:.1,D:[22,34],m:50,h:92,r:24,lf:10,big:1,A:.7,top:70,c:['#9a9438','#d87830','#c03028']}},
 /* 덩치. 막히면 발 구르기(stR 안의 모두, stQ배)와 긴팔 후려치기(한 명에게 puQ배)를 번갈아 쓴다. 안 막혀도 puR 앞에 우리 편이 있으면 puC초마다 후려친다.
    이빨 털기: suC초마다 이빨 셋이 앞길에 떨어져 덧니깨비가 된다. 때 T초, 기준점에서 나오는 자리 x·y(도트), 앞으로 d(도트), 나는 시간 D, 높이 h, 도는 쪽 s */
 GIANT={stR:70,stQ:.7,puQ:1.2,puR:135,puC:6,suC:15,su:2.4,L:[{T:.6,x:18,y:32,d:116,D:.65,h:38,s:1},{T:.95,x:19,y:33,d:83,D:.5,h:26,s:-1},{T:1.35,x:19,y:32,d:54,D:.6,h:32,s:1}]},AT=1.2;
 const WV=[/* 웨이브: [적, 수, 사이(초), 처음 기다림] */
- [['s',9,.95,0]],[['s',19,.52,0]],[['t',6,1.5,0],['s',17,.5,3]],[['f',16,.55,0]],[['t',10,1.1,0],['o',5,1.8,3],['w',10,.95,4]],[['g',7,1.9,0],['h',5,2.2,2],['s',30,.34,4]],[['f',17,.48,0],['o',9,1.1,3],['e',6,1.8,5],['t',8,1.1,7],['w',12,.75,9]],[['g',9,1.5,0],['h',7,1.7,3],['t',14,.8,5],['e',7,1.7,7],['s',28,.28,9],['b',1,1,14],['w',12,.65,20]]];
+ [['s',9,.95,0]],[['s',19,.52,0]],[['t',6,1.5,0],['s',17,.5,3]],[['f',16,.55,0]],[['t',10,1.1,0],['o',5,1.8,3],['w',10,.95,4]],[['g',7,1.9,0],['h',5,2.2,2],['s',30,.34,4]],[['f',17,.48,0],['o',9,1.1,3],['e',5,2,5],['t',8,1.1,7],['w',12,.75,9]],[['g',9,1.5,0],['h',7,1.7,3],['t',14,.8,5],['e',5,2.2,7],['s',28,.28,9],['b',1,1,14],['w',12,.65,20]]];
 const GOLD0=330,LIFE=20,HERO={hp:220,D:[9,15],R:150,sp:112,cd:1,rs:15},
 /* 광란의 윤무: 겨누지 않고 사방으로 쏜다. 화살은 곧게 날다가 처음 부딪힌 적만 맞힌다. v 빠르기, D 피해, 마지막 두 발은 v2·D2로 N마리까지 꿰뚫는다. R 둘레 안을 sp로 휘젓고 다닌다 */
 WHIRL={cd:34,v:525,D:[18,25],R:150,sp:300,v2:850,D2:[44,60],N:5},
@@ -188,7 +188,7 @@ function foe(e,dt){const m=EN[e.k];e.fl=Math.max(0,e.fl-dt);e.ci=Math.max(0,(e.c
   e.f=B.x<e.x?-1:1;if(e.ht!=null&&(e.ht-=dt)<=0){e.ht=null;if(dist(B,e)<m.r+30)strike(e,m,B)}
   if(e.cd<=0&&dist(B,e)<m.r+20){e.at=0;e.cd=m.T?1:1.6;e.ht=m.A;if(e.k=='b'){e.cd=2;e.nn=(e.nn||0)+1;e.mv=e.nn%2?'a':'p'}}return}
  if(e.ht!=null){e.ht=null;e.at=9}
- const S=m.sh||(e.k=='b'?{R:GIANT.puR,cd:GIANT.puC,b:1}:0);if(S&&e.d>60){e.lc=S.b?e.lc:Math.max(0,(e.lc==null?.8:e.lc)-dt);if(e.lc<=0){let u=null,d=S.R;for(const o of G0.us){if(o.dead||o.lp||S.b&&((o.x-e.x)*e.f<20||Math.abs(o.y-e.y)>34))continue;const q=ED(e,o.x,o.y);if(q<d){d=q;u=o}}if(u){e.lc=S.cd;e.at=0;e.ht=m.A;e.stg=u;e.mv='p';return}}}
+ const S=m.sh||(e.k=='b'?{R:GIANT.puR,cd:GIANT.puC,b:1}:0);if(S&&e.d>60){e.lc=S.b?e.lc:Math.max(0,(e.lc==null?.8:e.lc)-dt);if(e.lc<=0||S.stay){let u=null,d=S.R;for(const o of G0.us){if(o.dead||o.lp||S.b&&((o.x-e.x)*e.f<20||Math.abs(o.y-e.y)>34))continue;const q=ED(e,o.x,o.y);if(q<d){d=q;u=o}}if(!u)e.nt=0;else if(e.lc<=0){e.nt=(e.nt||0)+1;e.lc=S.cd;e.at=0;e.ht=m.A;e.stg=u;e.mv='p';return}else if(S.stay&&e.nt<S.stay){e.hold=true;e.f=u.x<e.x?-1:1;return}}}
  const x=e.x;e.d+=m.sp*dt;const p=at(e.l,e.d);e.x=p[0];e.y=p[1];if(Math.abs(e.x-x)>.05)e.f=e.x<x?-1:1;
  if(e.d>=LEN){e.out=e.dead=1;const l=m.lf||1;G0.life=Math.max(0,G0.life-l);G0.shk=.3;G0.hurt=.5;fx('minus',KRMAP.stone[0],KRMAP.stone[1]-84,1,{n:l});sfx('leak');if(!G0.life&&!G0.over)end(0)}}
 /* 맞는 순간 */
@@ -199,8 +199,8 @@ function strike(e,m,u){const a=R2(...m.D);if(m.sh){const q=e.k=='e'?[20,48]:[22,
 /* 덩치 이빨 털기: 이빨이 앞길로 날아가 덧니깨비가 된다 */
 function giantSu(e,dt){const a=e.su;e.su+=dt;for(const o of GIANT.L)if(a<o.T&&e.su>=o.T){const d=Math.min(LEN-60,e.d+o.d/MK),l=(e.l+[1,3,0][GIANT.L.indexOf(o)])%5,p=at(l,d);sfx('pop');G0.sh.push({k:'tooth',x:0,y:0,x0:e.x+o.x*e.f/MK,y0:e.y-o.y/MK,x1:p[0],y1:p[1],h:o.h,s:o.s,D:o.D,t:0,l,d})}if(e.su>=GIANT.su){e.su=null;e.at=9;e.cd=.4}}
 function toothStep(b,dt){b.t+=dt;if(b.t>=b.D){b.end=1;const m=EN.z;G0.es.push({k:'z',l:b.l,d:b.d,x:b.x1,y:b.y1,hp:m.hp,mx:m.hp,f:-1,at:9,cd:.3,fl:0,ph:Math.random()*9,ld:0});dust(b.x1,b.y1,5,['#c08a58','#e0b078'],70);sfx('put')}}
-/* 달걀·불덩이: 우리 편을 따라가 터진다. 달걀을 맞으면 잠깐 어질어질해 다음 공격이 0.6초 늦다 */
-function ebStep(b,dt){b.t+=dt;const u=b.u,q=Math.min(1,b.t/b.D);b.x=b.x0+(u.x-b.x0)*q;b.y=b.y0+(u.y-18-b.y0)*q-(b.g=='egg'?Math.sin(q*3.1416)*22:0);if(q>=1){b.end=1;fx('ebx',b.x,b.y,.14,{g:b.g});sfx('pop');if(!u.dead){hurtU(u,b.a);if(b.g=='egg'&&!u.dead)u.cd=Math.max(u.cd,0)+.6}}}
+/* 달걀·불덩이: 우리 편을 따라가 터진다. 달걀을 맞으면 잠깐 어질어질해 다음 공격이 0.3초 늦다 */
+function ebStep(b,dt){b.t+=dt;const u=b.u,q=Math.min(1,b.t/b.D);b.x=b.x0+(u.x-b.x0)*q;b.y=b.y0+(u.y-18-b.y0)*q-(b.g=='egg'?Math.sin(q*3.1416)*22:0);if(q>=1){b.end=1;fx('ebx',b.x,b.y,.14,{g:b.g});sfx('pop');if(!u.dead){hurtU(u,b.a);if(b.g=='egg'&&!u.dead)u.cd=Math.min(Math.max(u.cd,0)+.3,2.5)}}}
 /* 쓰러진 적: 그림대로 넘어졌다가 도트로 흩어진다. 항아리는 0.3초에 깨지면서 도깨비불 하나(셋에 하나는 빨강)를 내놓는다 */
 const CPT=1.25,CPD=.5;function cpStep(c,dt){c.t+=dt;if(c.pot&&c.t>=.3){const k=Math.random()<.34?'f':'w',h=EN[k].hp*c.pot;c.pot=0;G0.es.push({k,l:c.l,d:c.d,x:c.x,y:c.y,hp:h,mx:h,f:c.f,at:9,cd:.6,fl:0,ph:Math.random()*9,sb:0});sfx('pop')}if(c.t>(EN[c.k].wisp?1:c.st?.4:c.k=='z'?.4:CPT+CPD))c.end=1}
 /* ── 웨이브 ── */
