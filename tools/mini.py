@@ -179,7 +179,8 @@ def bridge(im, x, y, D):
             if c[3]: l = .3 * c[0] + .59 * c[1] + .11 * c[2]; p[u, v] = PAL[0 if l < 38 else 1 if l < 68 else 2 if l < 96 else 3 if l < 124 else 4 if l < 160 else 5] + (255,)
     s = Image.new('RGBA', im.size); ImageDraw.Draw(s).rectangle((x - 40, y + 14, x + 42, y + 24) if D == 'EW' else (x + 14, y - 40, x + 26, y + 42), fill=(20, 50, 80, 80)); im.alpha_composite(s); im.alpha_composite(b, (x - b.width // 2, y - b.height // 2))
 def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을 빈자리에 알아서 놓는다 (tools/boards.py 가 부른다)
-    k = 2 / 3; ox, oy = 150, 86; w, h = 640 + ox * 2, 363 + oy * 2; r = random.Random(seed); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
+    k = 2 / 3; ox, oy = 340, 200; w, h = 640 + ox * 2, 363 + oy * 2;  # 둘레 숲을 넉넉히: 화면을 축소해도 빈 데가 안 보이게 (kr.js 의 view)
+    r = random.Random(seed); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
     im = Image.new('RGBA', (w, h), G); d = ImageDraw.Draw(im); P = [(x * k + ox, y * k + oy) for x, y in m['way']]; ex = lambda x, y: (min(max(x, -10), w + 10), min(max(y, -10), h + 10)); P[0] = (P[0][0] if 0 < P[0][0] - ox < 640 else -10 if P[0][0] < ox else w + 10, P[0][1] if 0 < P[0][1] - oy < 363 else -10 if P[0][1] < oy else h + 10); WT = smooth([(x * k + ox, y * k + oy) for x, y in m['water']]) if 'water' in m else None; PL = [(x * k + ox, y * k + oy) for x, y in m['plot']]; sx, sy = m['stone'][0] * k + ox, m['stone'][1] * k + oy
     def dr(x, y):
         b = 1e9
@@ -187,7 +188,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
         return b
     def dw(x, y): return min(math.hypot(x - a, y - b) for a, b in WT) if WT else 1e9
     def lay(n, x, y, flip=0): t = GR[n].transpose(0) if flip else GR[n]; X, Y = int(x - t.width // 2), int(y - t.height // 2); im.paste(t, (X, Y), t)
-    for _ in range(150):  # 풀밭 얼룩: 밝은 것 여럿, 어두운 것 조금. 두세 개씩 겹쳐 큰 모양으로
+    for _ in range(300):  # 풀밭 얼룩: 밝은 것 여럿, 어두운 것 조금. 두세 개씩 겹쳐 큰 모양으로
         x, y = r.randrange(w), r.randrange(h); n = r.choice((32, 33, 34, 32, 33, 34, 35, 36))
         for _ in range(r.choice((1, 2, 3))): lay(n if n > 34 else r.choice((32, 33, 34)), x + r.randint(-16, 16), y + r.randint(-6, 6), r.random() < .5)
     # 길: 점마다 가운데 줄까지 거리를 재고, 가장자리를 1~2점씩 구불구불하게. 안쪽 모서리도 둥글린다
@@ -210,7 +211,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
         if WT and dw(x, y) < 27: return False
         if any(abs(x - a) < g and abs(y - b) < g * .7 for a, b in used): return False
         used.append((x, y)); return True
-    for _ in range(5200):
+    for _ in range(10400):
         x, y = r.randrange(w), r.randrange(h); q = dr(x, y); f = r.random() < .5
         if q < 14 and r.random() < .5:  # 길 위: 자갈·납작돌·금. 바퀴 자국은 가로로 뻗은 길에만
             lv = any(c == f and min(a, e) + 40 < x < max(a, e) - 40 and abs(y - c) < 6 for (a, c), (e, f) in zip(P, P[1:]))
@@ -229,7 +230,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
     IN = (ox + 190, oy + 30, ox + 520, oy + 330)
     KIND = ('pink1',) * 9 + ('pink2',) * 4 + ('pink3',) * 3 + ('green',) * 3 + ('pine',) * 2 + ('young',) * 2
     grove = lambda x, y: math.sin(x / 61 + 1.3) * math.cos(y / 47) + .55 * math.sin((x + y) / 33)  # 무리 지어 자라고 사이사이 빈 풀밭
-    for _ in range(14000):
+    for _ in range(30000):
         x, y = r.randrange(-10, w + 10), r.randrange(0, h + 50); X, Y = x - ox, y - oy
         if fix and IN[0] < x < IN[2] and IN[1] < y < IN[3] or not ok(x, y): continue
         if not fix and 40 < X < 600 and 30 < Y < 350 and (len([1 for _, a, b in O if 40 < a - ox < 600 and 30 < b - oy < 350]) > 6 or dr(x, y) < 44 or min(math.hypot(x - a, (y - b) * 1.3) for a, b in PL) < 62): continue  # 안쪽에는 드문드문
@@ -267,10 +268,10 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
     im = Image.composite(Image.blend(im.convert('RGB'), Image.new('RGB', im.size, (34, 62, 92)), .34).convert('RGBA'), im, mk)
     for X, Y, D in m.get('bridge', ()): bridge(im, int(X * 2 / 3 + ox), int(Y * 2 / 3 + oy), D)
     for n, x, y in sorted(O, key=lambda q: q[2]):
-        s = OB[n]; z = Image.new('RGBA', im.size); z.paste(s, (int(x - s.width // 2), int(y - s.height + 1))); im = Image.alpha_composite(im, z)
+        s = OB[n]; im.paste(s, (int(x - s.width // 2), int(y - s.height + 1)), s)
     im.convert('RGB').save(out, lossless=True, quality=100, method=6); return im, ox, oy
 if __name__ == '__main__':
-    mx, my = 150, 86; RB = {}  # 맵 그림은 tools/boards.py
+    mx, my = 340, 200; RB = {}  # 맵 그림은 tools/boards.py
     # 토끼(귀면토끼 묘 2단계): art/mini/myo, 한 칸 64×64, 4칸씩 여러 줄, 발 (32,54). idle_1·idle_3 은 다음 단계용으로 넣어만 둔다
     def myo(f): im = Image.open(f'art/mini/myo/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 64, y + 64)) for y in range(0, im.height, 64) for x in range(0, 256, 64)]
     def put(n, i, f, ay=54): b = f.getbbox(); add(f'rb_{n}{i}', f.crop(b), 32 - b[0], ay - b[1])
