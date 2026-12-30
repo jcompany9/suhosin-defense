@@ -1,7 +1,7 @@
 """지신별 이길 확률 맞추기(kh). python3 tools/balance.py 판,판 되풀이 판수 시간(초) [지신번호] → /tmp/w/kh.json, 그 값을 kr_stage.json의 kh에 옮긴다"""
 import asyncio,sys,json
 from playwright.async_api import async_playwright
-JS=r'''(P)=>{const K=__g.kr,Q=__g.Q,n=P.n;const J=[1,1,1,1,1,1,1,1],T=[3,2,1,10,4,5,6,7];T.forEach((t,i)=>{const[l,x]=J[i]<=n?Q.lvAt(n-J[i]):[0,0];Q.S.lv[t]=l;Q.S.m.xp[t]=x});Object.assign(K.STG[n],P.o||{});if(P.k)Object.assign(K.SOLOU.k,P.k);K.load(n,P.z??0);const S=()=>K.S;S().dry=1;S().man=1;
+JS=r'''(P)=>{const K=__g.kr,Q=__g.Q,n=P.n;const J=[1,1,1,1,1,1,1,1,1],T=[3,2,1,10,4,5,6,7,9];T.forEach((t,i)=>{const[l,x]=J[i]<=n?Q.lvAt(n-J[i]):[0,0];Q.S.lv[t]=l;Q.S.m.xp[t]=x});Object.assign(K.STG[n],P.o||{});if(P.k)Object.assign(K.SOLOU.k,P.k);K.load(n,P.z??0);const S=()=>K.S;S().dry=1;S().man=1;
  const map=K.map,LEN=K.LEN;const cov=p=>{let c=0;for(let d=100;d<LEN;d+=10){const q=K.at(2,d);if(Math.hypot(q[0]-p[0],(q[1]-p[1])/.72)<140)c+=.6+.4*d/LEN}return c};
  const PL=map.plot.map((p,i)=>[i,cov(p)]).sort((a,b)=>b[1]-a[1]).map(q=>q[0]);const kit=S().kit;
  const pri={mix:['ji','ch','bm','ro','ji','bs','ch','gr','mb'],mag:['ji','ji','ch','ji','bm','ji','ch'],foot:['ro','ch','ji','ro','bs','ch','ji'],}[P.p].filter(k=>kit.includes(k));
@@ -17,6 +17,7 @@ JS=r'''(P)=>{const K=__g.kr,Q=__g.Q,n=P.n;const J=[1,1,1,1,1,1,1,1],T=[3,2,1,10,
    if(ok(2)&&Z.av<=0&&L.length>4){const h=U[2];if(h)K.cast('anv',h.x,h.y-16)}
    if(ok(3)&&Z.gn<=0){const[b,m]=best(110,e=>Math.hypot(e.x-U[3].x,e.y-U[3].y)<230&&Math.abs(e.y-U[3].y)<Math.abs(e.x-U[3].x));if(b&&m>200)K.cast('gun',b.x,b.y)}
    if(ok(4)&&Z.so<=0&&L.length>=6)K.cast('solo');
+   if(ok(8)&&Z.ya<=0&&(L.length>=7||L.some(e=>K.EN[e.k].big)))K.cast('star');
    if(ok(7)&&Z.si<=0){const v=L.filter(e=>Math.hypot(e.x-U[7].x,(e.y-U[7].y)/.72)<330);if(v.length>=5||v.some(e=>K.EN[e.k].big))K.cast('sil')}
    {const sn=Z.es.filter(e=>e.sg&&!e.dead),H=U[K.us[0]],g=sn.length>0&&(!!Z.bg||sn.length>1||sn.some(e=>K.EN[e.k].big)||!L.some(e=>!e.sg&&Math.hypot(e.x-H.x,e.y-H.y)<130));if(g!=!!Z.bg){Z.bg=g;const q=g?K.at(2,LEN-70):K.at(2,mid);K.heroGo(q[0],q[1],K.us[0])}}
    if(ok(6)&&Z.il<=0){let b=null,m=0;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=L.filter(e=>{const p=(e.x-U[6].x)*a+(e.y-U[6].y)*c,q=Math.abs((e.x-U[6].x)*c+(e.y-U[6].y)*a);return p>0&&p<195&&q<34}).reduce((s,o)=>s+Math.min(o.hp,110),0);if(v>m){m=v;b=[a,c]}}if(m>220)K.cast('ils',U[6].x+b[0]*50,U[6].y+b[1]*50)}
@@ -27,7 +28,7 @@ JS=r'''(P)=>{const K=__g.kr,Q=__g.Q,n=P.n;const J=[1,1,1,1,1,1,1,1],T=[3,2,1,10,
 
 import math,time
 TG={1:15.5,2:14,3:12.5,4:11,5:11,6:9.5,7:9,8:8,9:7.5,10:7.5}
-ZZ=[int(c) for c in sys.argv[5]] if len(sys.argv)>5 else range(8)
+ZZ=[int(c) for c in sys.argv[5]] if len(sys.argv)>5 else range(9)
 NS=[int(x) for x in sys.argv[1].split(',')];F='/tmp/w/kh.json'
 try:KH=json.load(open(F))
 except Exception:KH={}
@@ -44,7 +45,7 @@ async def main():
             if time.time()-T0>LIM:return
             n,z=q.get_nowait();c=KH.setdefault(str(n),{}).setdefault(str(z),dict(P=[]));
             async def ev(k):
-                a=[1]*8;a[z]=k;R=[]
+                a=[1]*9;a[z]=k;R=[]
                 for _ in range(RP):
                     for x in PS:
                         l=(await S(f"({JS})({json.dumps(dict(n=n,z=z,sk=1,o=dict(kh=a),**x))})")).split(' | ');R.append(int(l[3]))
@@ -58,5 +59,5 @@ async def main():
                 m,wn,N=await ev(k);c['P'].append([k,m,wn,N]);c['P']=c['P'][-9:]
             c['k']=round(fit(),2);json.dump(KH,open(F,'w'))
     await asyncio.gather(go(),go(),go());await b.close()
-    for n in NS:print(n,' '.join(f"{'묘인축술진사오미'[int(z)]}{c.get('k')}({c['P'][-1][1]:.0f},{c['P'][-1][2]}/{c['P'][-1][3]})" for z,c in sorted(KH.get(str(n),{}).items())),flush=True)
+    for n in NS:print(n,' '.join(f"{'묘인축술진사오미유'[int(z)]}{c.get('k')}({c['P'][-1][1]:.0f},{c['P'][-1][2]}/{c['P'][-1][3]})" for z,c in sorted(KH.get(str(n),{}).items())),flush=True)
 asyncio.run(main())
