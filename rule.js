@@ -717,7 +717,7 @@ function pushView(u){/* 고른 지신의 미는 스킬이 닿는 길과 방향: 
  if(k.f=='kickrow')for(let d=rt.on*KU;d<L-20*KU;d+=22*KU){const p=at(rt,d);for(let i=0;i<4;i++)if(inArm(u,i,p[0],p[1])){add(d,pushDir(rt,d,KDIR[i][0],KDIR[i][1]));break}}
  if(k.f=='quake'){const o=oxFront(u,rt),c=nearD(rt,o[0],o[1]);for(let i=1;i<=6;i++){if(c-i*22*KU>rt.on*KU)add(c-i*22*KU,-1);if(c+i*22*KU<L-30*KU)add(c+i*22*KU,1)}}
  return O}
-if(WD&&!SW)Object.assign(BIGS[8],{f:'kickrow',d:'위아래·양옆 한 줄에 든 적을 힘껏 차서, 원숭이한테서 멀어지는 쪽으로 밀어낸다. 어느 쪽에 세우느냐에 따라 왔던 길로 돌려보내기도, 수호물 쪽으로 보내기도 한다',cd:22,need:u=>kickArm(u).n>=2});
+if(WD&&!SW)Object.assign(BIGS[8],{f:'kickrow',d:'위아래·양옆 한 줄에 든 적을 힘껏 차서, 신한테서 멀어지는 쪽으로 밀어낸다. 어느 쪽에 세우느냐에 따라 왔던 길로 돌려보내기도, 수호물 쪽으로 보내기도 한다',cd:22,need:u=>kickArm(u).n>=2});
 const bigCd=u=>BIGS[u.t].cd*(.5+.5*stat(u.t).c)*skCdM(u.t,BIGS[u.t].n)*(1-upv(u.t,'cd'))/* 쿨 줄이기는 절반만 먹는다 */;
 const bigOf=t=>BIGS[t],bigReady=u=>{const k=BIGS[u.t];return k&&u.on&&S.lv[u.t]>=BIGU&&skHas(u.t,k.n)&&!(u.bc>0)&&!u.ul&&!u.fk&&!(u.fkp>0)&&!(u.st>0)&&!(u.hold>0)};
 /* 저절로 쓸 때 (가로판): 몇 마리 모였나 따지지 않는다. 닿는 적이 하나라도 있으면 차는 대로 쓴다 (2026-12-28 사용자) */
@@ -822,7 +822,7 @@ const ULV=[
  [{f:'clones',n:'분신술',d:'제자리에서 분신 여섯을 불러낸다. 분신이 주먹과 발차기를 섞어 여러 적을 두들긴다'},{f:'upper',n:'어퍼컷',d:'맨 앞 적 앞으로 뛰어들어 하늘로 날려 버린다. 날아간 적은 길 시작점에 쿵 떨어진다. 바로 옆 적도 둘까지 같이 날아간다 (보스는 길의 4분의 1만큼만 돌아감)'},{f:'flurry',n:'연타',d:'적 앞으로 뛰어들어 주먹을 마흔 대 넘게 미친 듯이 날리고, 마지막에 센 한 방을 꽂는다. 맞힐 때마다 공격 속도도 빨라진다'},{f:'vital',n:'급소타격',d:'체력이 가장 많은 적 앞으로 뛰어들어 급소를 찬다. 아주 큰 피해를 입히고 1.2초 동안 휘청거리게 한다'}],
  [{f:'lavaCast',n:'용암',d:'길에 용암을 뿜는다. 밟은 적은 화상을 입는다'},{f:'fanfire',n:'불부채',d:'부채를 세 번 크게 휘두른다. 휘두를 때마다 화구 네 개가 적들에게 날아가 터지고 화상을 입힌다'},{f:'fanburn',n:'화상 부채질',d:'부채를 크게 부쳐 화상 입은 적의 불을 확 키운다. 화염에 휩싸인 적은 훨씬 크게 타오르고 아프다. 화상 입은 적이 없으면 가까운 적 셋에게 불을 붙인다'},{f:'phoenix',n:'봉황',d:'적이 몰린 곳 위에 봉황을 불러낸다. 불티가 모여 봉황이 되면 아래로 불을 뿜어 둘레 적을 태운다'}]/* 새벽 울음(dawn)은 나중에 쓸 버프로 남겨 둠 */,
  [{f:'dgmg',n:'난사',d:'기관총을 꺼내 마구 갈긴다. 총알 일흔 발이 사거리 안 적에게 아무렇게나 날아가 맞고, 맞은 적은 조금씩 밀려난다'},{f:'dgshot',n:'샷건',d:'앞으로 산탄을 세 번 쏜다. 가까운 적일수록 더 아프게 맞고 멀리 밀려난다'},{f:'dgnade',n:'수류탄',d:'적이 몰린 곳에 수류탄을 던진다. 펑 터지며 둘레 적을 날려 버린다'},{f:'dgflash',n:'섬광탄',d:'섬광탄을 던져 번쩍! 둘레 적의 눈을 멀게 한다. 5초 동안 공격하지 못하고 비틀거리며 느리게 걷는다 (보스는 2.5초). 수호물을 때리는 적부터 노린다'}]/* 소총 연사(dgrif)·약점 포착(mark)은 빼고 코드만 남겨 둠 */,
- [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'적이 몰린 길로 뛰어내려 여섯 칸을 거꾸로 달리며 들이받아 밀친 뒤 제자리로 돌아온다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 돼지 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 돼지 체력이 남아 있는 동안 적이 지나가지 못한다. 체력은 천천히 줄고, 적과 부딪히면 적의 공격력만큼 더 준다. 분노하면 체력 +50% (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
+ [{f:'axeb',n:'도끼 튕기기',d:'도끼를 던진다. 도끼가 빙글빙글 돌며 범위 안 적들을 차례로 튕겨 맞히고, 더 맞힐 적이 없으면 돌아온다'},{f:'rush',n:'멧돼지 돌진',d:'적이 몰린 길로 뛰어내려 여섯 칸을 거꾸로 달리며 들이받아 밀친 뒤 제자리로 돌아온다'},{f:'chainp',n:'쇠사슬',d:'사슬을 던져 적 최대 다섯 마리를 해 앞 길로 끌어온다. 끌려온 적은 잠깐 쓰러진다 (보스는 반만 끌려옴)'},{f:'iwall',n:'철벽',d:'몸을 두 배로 키워 수호물 앞 길을 막고 선다. 해의 체력이 남아 있는 동안 적이 지나가지 못한다. 체력은 천천히 줄고, 적과 부딪히면 적의 공격력만큼 더 준다. 분노하면 체력 +50% (보스는 느려지기만 함)'}]]/* 도발(taunt)은 놀이터 후보로 */;
 // 버프와 저주 필살기
 function qi(u){const R=rng(u)*1.6*ulSz(u.t),L=placed().filter(a=>Math.hypot(a.x-u.x,a.y-u.y)<R);for(const a of L){a.ba=8;a.bav=.3}u.hold=.5;FX.on('buff',u,{L,c:'#ffd070',n:'공격 UP'})}
 function dawn(u){const L=placed();for(const a of L){a.bs=6;a.bsv=.35}u.hold=.5;FX.on('buff',u,{L,c:'#ff9a50',n:'속도 UP',cry:1})}
@@ -1086,7 +1086,7 @@ const NSK={
  '물고 늘어지기':{c:'b',cd:24,d:'수호물을 때리는 적에게 달려가 물고 4초 동안 못 움직이게 한다',f(u){let b=null,bs=-1;for(const e of B.es){if(e.dead||!e.atS)continue;const s=(e.k=='b'?1e12:0)+e.hp;if(s>bs){bs=s;b=e}}b=b||frontOf(u,1e9);if(!b)return 0;stunE(b,4);b.bite=4;b.psn=4;b.pd=Math.max(b.pd||0,power(u)*.4);bolt([[u.x,u.y-8],[b.x,b.y-8]],'#ffd070');pop(b.x,b.y-8,['#ffffff','#ff6a5a'],'pop',10,80);return 1}},
  '사냥개 추적':{c:'b',cd:28,d:'적 하나(보스 먼저)에 표시. 10초 동안 받는 피해 +50%',f(u){const b=strongOf(u,1e9);if(!b)return 0;b.cs=10;b.cv=Math.max(b.cv||0,.5);b.hunted=10;ring(b.x,b.y,22,'#ff4a3a',.6);return 1}},
  '배치기':{c:'u',cd:12,d:'배로 쿵 들이받아 둘레를 크게 밀친다',f(u){const L=foes(u.x,u.y,50);if(!L.length&&!S.lab)return 0;for(const e of L){strike(e,power(u)*1.2,11,u);if(!e.dead){e.kb=(e.kb||0)+(e.k=='b'?20:120)*KU;e.atS=0}}ring(u.x,u.y,50,'#ffd0a0',.4);pop(u.x,u.y,['#c09060','#ffffff'],'pop',16,110);return 1}},
- '진흙탕':{c:'b',cd:28,d:'넓은 진흙 늪을 깐다. 적이 느려지고 돼지 쪽으로 끌려온다',f(u){const b=frontOf(u,rng(u)*1.4);if(!b)return 0;const rt=PR(b);zone({k:'mud',rt,d:nearD(rt,u.x,u.y),r:64,t:6});return 1}}};
+ '진흙탕':{c:'b',cd:28,d:'넓은 진흙 늪을 깐다. 적이 느려지고 해 쪽으로 끌려온다',f(u){const b=frontOf(u,rng(u)*1.4);if(!b)return 0;const rt=PR(b);zone({k:'mud',rt,d:nearD(rt,u.x,u.y),r:64,t:6});return 1}}};
 function nskStep(dt){if(!B)return;mvStep(dt);huntStep(dt);if(B.nq&&B.nq.length){for(const q of B.nq){q.t-=dt;if(q.t<=0)q.f()}B.nq=B.nq.filter(q=>q.t>0)}
  if(B.nr)B.nr=B.nr.filter(o=>(o.t-=dt)>0);if(B.nl)B.nl=B.nl.filter(o=>(o.t-=dt)>0);
  for(const u of S.units){if(u.hunt>0){u.hunt-=dt;u.bs=.3;u.bsv=Math.min(1.5,.15*(run.kills-u.hk))}}
