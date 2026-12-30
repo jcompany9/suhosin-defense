@@ -30,13 +30,15 @@ def main():
     c = Image.open('art/mini/ox/club.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 6)); h.paste(c, (0, 0))  # club.png: 공격 11번 장에서 떼어 냄. 손에 가렸던 자루는 이어 그린다
     for i in range(6): h.paste(c.crop((0, c.height - 6 + i, c.width, c.height - 5 + i)), (0, c.height + i))
     o, d = done('ox', [(h, 18, 43 - h.height)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'ox'))
-    # 개: 귀안기관총을 총구부터, 위에 고글과 두건
-    t = cell('dog/run', 0, 96, 96, 4); g = pick(t, lambda x, y: x >= 54 and 57 <= y <= 64 and not (58 <= x <= 62 and y >= 64) or 66 <= x <= 71 and 64 <= y <= 71).transpose(Image.ROTATE_270)
-    t = cell('dog/idle', 0, 96, 96, 4); go = pick(t, lambda x, y: 41 <= x <= 58 and 35 <= y <= 43); sc = pick(t, lambda x, y: x <= 40 and 40 <= y <= 52 and t.getpixel((x, y))[:3] in RED)
-    st = Image.new('RGBA', (9, 9)); d = ImageDraw.Draw(st); d.rectangle((0, 0, 8, 8), fill=K); d.rectangle((1, 1, 7, 8), fill=(75, 82, 112, 255)); d.rectangle((1, 1, 2, 8), fill=(120, 135, 172, 255))
-    X = 48 // 2 - 4; top = 42 - g.height + 3
-    o, d = done('dg', [(g, 48 // 2 - 11 + 0, 3)]); gx = [x for x in range(48) if o.getpixel((x, max(0, top) + 1))[3]]; x0 = gx[0]
-    o.alpha_composite(st, (x0, max(0, top - 7))); o.alpha_composite(sc, (max(0, x0 - sc.width + 2), max(0, top - 5))); o.alpha_composite(go, (x0 - 5, max(0, top - 9))); d = ImageDraw.Draw(o); dirt(o, d, x0 + 4, 7); R.append(save(o, 'dg'))
+    # 개: 기관총을 총구부터 박고, 개머리판에 빨간 머리띠를 묶는다
+    t = cell('dog/idle', 0, 160, 128, 4); g = pick(t, lambda x, y: x >= 70 and 90 <= y <= 97)
+    for y in range(g.height):  # 총을 쥔 손의 살색은 외곽선으로 덮는다 (금빛 탄알은 남긴다)
+        for x in range(g.width):
+            c = g.getpixel((x, y))
+            if c[3] and c[0] > 120 and c[0] - c[2] > 50 and not (c[2] < 80 and c[1] > 190): g.putpixel((x, y), K)
+    g = g.transpose(Image.ROTATE_270); sc = pick(t, lambda x, y: 46 <= x <= 59 and 72 <= y <= 85 and (t.getpixel((x, y))[1] < 80 or t.getpixel((x, y))[1] < 115 and t.getpixel((x, y))[0] > 240))
+    st = Image.new('RGBA', (g.width, g.height + 4)); st.paste(g, (0, 4)); d = ImageDraw.Draw(st); gx = [x for x in range(g.width) if g.getpixel((x, 1))[3]]; d.rectangle((gx[0], 0, gx[-1], 5), fill=K); d.rectangle((gx[0] + 1, 1, gx[-1] - 1, 5), fill=(81, 66, 87, 255)); d.rectangle((gx[0] + 1, 4, gx[-1] - 1, 5), fill=(197, 45, 43, 255))
+    o, d = done('dg', [(st, 24 - st.width // 2, 4)]); top = 42 - st.height + 4; o.alpha_composite(sc, (24 - st.width // 2 + gx[0] - sc.width + 1, top + 1)); dirt(o, ImageDraw.Draw(o), 24, 7); R.append(save(o, 'dg'))
     # 토끼: 귀면탈만 땅에 놓는다
     t = cell('myo/idle_2', 0, 64, 64, 4); m = pick(t, lambda x, y: 24 <= x <= 40 and 32 <= y <= 44)
     for a in ((0, 0), (1, 0), (0, 1), (m.width - 1, 0), (m.width - 2, 0), (m.width - 1, 1), (0, m.height - 1), (1, m.height - 1), (0, m.height - 2), (m.width - 1, m.height - 1), (m.width - 2, m.height - 1), (m.width - 1, m.height - 2)): m.putpixel(a, (0, 0, 0, 0))  # 모서리를 둥글게
