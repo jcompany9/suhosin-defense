@@ -1,10 +1,10 @@
 (P)=>{const K=__g.kr;K.DS.m={};const Q=__g.Q,n=P.n;const J=[1,1,1,1,1,1,1,1,1,1,1,1],T=[3,2,1,10,4,5,6,7,9,8,11,0];T.forEach((t,i)=>{const[l,x]=J[i]<=n?Q.lvAt(n-J[i]):[0,0];Q.S.lv[t]=l+(P.xl||0);Q.S.m.xp[t]=x});Object.assign(K.STG[n],P.o||{});if(P.k)Object.assign(K.SOLOU.k,P.k);K.load(n,P.z??0);const S=()=>K.S;S().dry=1;S().man=1;
- const map=K.map,LEN=K.LEN;const cov=p=>{let c=0;for(let d=100;d<LEN;d+=10){const q=K.at(2,d);if(Math.hypot(q[0]-p[0],(q[1]-p[1])/.72)<140)c+=.6+.4*d/LEN}return c};
+ const map=K.map,LEN=K.LEN,RT=K.STG[n].rt||[0];const cov=p=>{let c=0;for(const r of RT)for(let d=100;d<LEN;d+=10){const q=K.at(r*5+2,d);if(Math.hypot(q[0]-p[0],(q[1]-p[1])/.72)<140)c+=(.6+.4*d/LEN)/RT.length}return c};
  const PL=map.plot.map((p,i)=>[i,cov(p)]).sort((a,b)=>b[1]-a[1]).map(q=>q[0]);const kit=S().kit;
  const pri={mix:['ji','ch','bm','ro','ji','bs','ch','gr','mb'],mag:['ji','ji','ch','ji','bm','ji','ch'],foot:['ro','ch','ji','ro','bs','ch','ji'],}[P.p].filter(k=>kit.includes(k));
  const O=[];const m=PL.length;/* 두 개 짓고 키우고, 또 짓고 */let a=0;const put=()=>{if(a<m){O.push([PL[a],pri[a%pri.length]]);a++}};put();put();O.push([PL[0]]);put();O.push([PL[1]]);put();O.push([PL[0]]);O.push([PL[2]]);put();O.push([PL[1]]);O.push([PL[3]]);put();O.push([PL[2]]);while(a<m)put();for(const l of[1,2])for(let i=0;i<m;i++)O.push([PL[i]]);
  let ui=0,f=0,log=[],lw=0,stall=0;const at=i=>S().tw.find(t=>t.i==i);
- const mid=LEN*(P.h||.62);let hp=0;const ST=K.STG[n];K.us.forEach((i,k)=>{const q=K.at(2,mid-k*55);K.heroGo(q[0]+(i==0||i==3?20:0),q[1]+(i==0||i==3?30:0),i)});
+ const mid=RT.length>1?Math.max(LEN*(P.h||.62),K.MG+15):LEN*(P.h||.62),ML=RT[0]*5+2;let hp=0;const ST=K.STG[n];K.us.forEach((i,k)=>{const q=K.at(ML,mid-k*55);K.heroGo(q[0]+(i==0||i==3?20:0),q[1]+(i==0||i==3?30:0),i)});
  while(!S().over&&f<30*1100){f++;K.step(1/30);const Z=S();Z.fx=[];Z.pt=[];if(f%10)continue;
   while(!P.nt&&ui<O.length){const[i,k]=O[ui],t=at(i);if(t&&t.l>=3||!t&&!k){ui++;continue}const c=t?K.cost(t.k,t.l):K.cost(k,0);if(Z.gold<c)break;K.build(i,k);ui++}
   if(Z.nx&&!Z.w&&f>60)K.callWave();if(Z.w!=lw){lw=Z.w;log.push(Z.life)}
@@ -18,8 +18,8 @@
    if(ok(4)&&Z.so<=0&&L.length>=6)K.cast('solo');
    if(ok(8)&&Z.ya<=0&&(L.length>=7||L.some(e=>K.EN[e.k].big)))K.cast('star');
    if(ok(7)&&Z.si<=0){const v=L.filter(e=>Math.hypot(e.x-U[7].x,(e.y-U[7].y)/.72)<330);if(v.length>=5||v.some(e=>K.EN[e.k].big))K.cast('sil')}
-   {const sn=Z.es.filter(e=>e.sg&&!e.dead),H=U[K.us[0]],g=sn.length>0&&(!!Z.bg||sn.length>1||sn.some(e=>K.EN[e.k].big)||!L.some(e=>!e.sg&&Math.hypot(e.x-H.x,e.y-H.y)<130));if(g!=!!Z.bg){Z.bg=g;const q=g?K.at(2,LEN-70):K.at(2,mid);K.heroGo(q[0],q[1],K.us[0])}}
+   {const sn=Z.es.filter(e=>e.sg&&!e.dead),H=U[K.us[0]],g=sn.length>0&&(!!Z.bg||sn.length>1||sn.some(e=>K.EN[e.k].big)||!L.some(e=>!e.sg&&Math.hypot(e.x-H.x,e.y-H.y)<130));if(g!=!!Z.bg){Z.bg=g;const q=g?K.at(2,LEN-70):K.at(ML,mid);K.heroGo(q[0],q[1],K.us[0])}}
    if(ok(6)&&Z.il<=0){let b=null,m=0;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=L.filter(e=>{const p=(e.x-U[6].x)*a+(e.y-U[6].y)*c,q=Math.abs((e.x-U[6].x)*c+(e.y-U[6].y)*a);return p>0&&p<195&&q<34}).reduce((s,o)=>s+Math.min(o.hp,110),0);if(v>m){m=v;b=[a,c]}}if(m>220)K.cast('ils',U[6].x+b[0]*50,U[6].y+b[1]*50)}
    if(ok(5)&&Z.gz<=0)for(const f of[1,-1]){const v=L.filter(e=>{const x=(e.x-U[5].x)*f,y=(e.y-U[5].y)/.72;return Math.hypot(x,y)<200&&Math.abs(Math.atan2(y,x))<1});if(v.length>=5||v.some(e=>K.EN[e.k].big)){K.cast('gaze',U[5].x+f*50,U[5].y);break}}
-   if(Z.cl<=0){const g=L.filter(e=>e.k!='w'&&!e.hold&&e.d>LEN*.4).sort((a,b)=>b.d-a.d)[0];if(g){const p=K.at(2,Math.min(LEN-30,g.d+50));K.cast('call',p[0],p[1])}}}}
+   if(Z.cl<=0){const g=L.filter(e=>e.k!='w'&&!e.hold&&e.d>LEN*.4).sort((a,b)=>b.d-a.d)[0];if(g){const p=K.at(g.l-g.l%5+2,Math.min(LEN-30,g.d+50));K.cast('call',p[0],p[1])}}}}
  const Z=S();return[(P.c||0)+':'+((P.cs||0)/(P.c||1)).toFixed(2),P.p+(P.sk?'':' 스킬없이'),Z.over==1?'이김':'짐',Z.over==1?Math.max(1,Math.round(Z.life/5)):0,'웨이브 '+Z.w+'/'+K.WV.length,Math.round(Z.t)+'초','남은혼불 '+(Z.gold|0),log.join(' '),Z.tw.map(t=>t.k+t.l).join(' ')].concat([JSON.stringify(K.DS.m)]).join(' | ')}

@@ -1,5 +1,5 @@
 """승률 맞추기와 재기. 피해를 어디서 줬는지 세는 시험용 빌드를 /tmp/w/tb에 따로 만든다. 놀이 손은 tools/balance_play.js
-맞추기: python3 -B tools/balance.py fit 지신번호,번호 되풀이 판수  → /tmp/w/kh_out.json, 그 값을 kr_stage.json의 kh에 옮긴다 (앞 기록 /tmp/w/khd.json은 숫자를 바꾸면 지운다)
+맞추기: python3 -B tools/balance.py fit 지신번호,번호 되풀이 판수 [판,판]  → /tmp/w/kh_out.json, 그 값을 kr_stage.json의 kh에 옮긴다 (앞 기록 /tmp/w/khd.json은 숫자를 바꾸면 지운다)
 재기:   python3 -B tools/balance.py ver  → 노려 쓰기/막 쓰기/안 쓰기/장승 없이 승률과 장승이 준 피해 몫"""
 import sys,os
 os.makedirs('/tmp/w/tb/dist',exist_ok=True)
@@ -48,7 +48,7 @@ if sys.argv[1]=='fit':
   sys.argv.pop(1)
   # 지신·판마다 '노려 쓰기' 승률을 80%로: python3 fit.py 번호들 되풀이 판수
   import math,os
-  Z=[int(c) for c in sys.argv[1].split(',')];IT=int(sys.argv[2]);N=int(sys.argv[3]);F='/tmp/w/khd.json'
+  NS=[int(c) for c in sys.argv[4].split(',')] if len(sys.argv)>4 else range(1,11);Z=[int(c) for c in sys.argv[1].split(',')];IT=int(sys.argv[2]);N=int(sys.argv[3]);F='/tmp/w/khd.json'
   D=json.load(open(F)) if os.path.exists(F) else {}
   B=5;lg=lambda p:math.log(p/(1-p))
   def fit(L):
@@ -64,7 +64,7 @@ if sys.argv[1]=='fit':
   TG={1:.9,2:.88,3:.85,4:.85,5:.83,6:.8,7:.8,8:.78,9:.76,10:.75};NN=1
   for it in range(IT):
     J=[]
-    for n in range(1,11):
+    for n in NS:
       NN=n
       for z in Z:
         k=fit(D.get(f'{n},{z}',[]))
@@ -73,7 +73,7 @@ if sys.argv[1]=='fit':
     for j,r in zip(J,run(J)):D.setdefault(f"{j['n']},{j['z']}",[]).append([j['_k'],int(r[0]>0)])
     json.dump(D,open(F,'w'))
   K={}
-  for n in range(1,11):
+  for n in NS:
     NN=n;K[n]={z:round(fit(D[f'{n},{z}']),2) for z in Z};print(n,K[n],flush=True)
   json.dump(K,open('/tmp/w/kh_out.json','w'))
 

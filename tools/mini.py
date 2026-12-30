@@ -135,6 +135,7 @@ for j in range(2): piece('egg', 19 + j, f'eggx{j}'); piece('onggi', 17 + j, f'fb
 ON = ('pink1', 'pink2', 'pink3', 'young', 'green', 'pine', 'bush', 'bushf', 'rock', 'rocks', 'stump', 'log', 'lamp', 'pagoda', 'fence', 'plot', 'stone0', 'stone1', 'stone2', 'stone3')
 OB = {}; _im = Image.open('art/mini/map/objects.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (0, 255, 0) else q for q in _im.getdata()])
 for i, n in enumerate(ON): c = _im.crop((i % 4 * 64, i // 4 * 64, i % 4 * 64 + 64, i // 4 * 64 + 64)); OB[n] = c.crop(c.getbbox())
+for n in ('rock', 'rocks', 'log', 'bush'): add('ob_' + n, OB[n], OB[n].width // 2, OB[n].height - 2)  # 막힌 길에 쌓는 것
 add('plot', OB['plot'], OB['plot'].width // 2, OB['plot'].height // 2)
 for k in range(4): add(f'stone{k}', OB[f'stone{k}'], OB[f'stone{k}'].width // 2, OB[f'stone{k}'].height - 3)
 # ── 바닥 조각: 사용자 그림 art/mini/map/ground.png (한 칸 32×32, 자홍 바탕, 8×5: 풀·꽃·꽃잎·길·얼룩) ──
@@ -184,11 +185,13 @@ def bridge(im, x, y, D):
 def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을 빈자리에 알아서 놓는다 (tools/boards.py 가 부른다)
     k = 2 / 3; ox, oy = 340, 200; w, h = 640 + ox * 2, 363 + oy * 2;  # 둘레 숲을 넉넉히: 화면을 축소해도 빈 데가 안 보이게 (kr.js 의 view)
     r = random.Random(seed); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
-    im = Image.new('RGBA', (w, h), G); d = ImageDraw.Draw(im); P = [(x * k + ox, y * k + oy) for x, y in m['way']]; ex = lambda x, y: (min(max(x, -10), w + 10), min(max(y, -10), h + 10)); P[0] = (P[0][0] if 0 < P[0][0] - ox < 640 else -10 if P[0][0] < ox else w + 10, P[0][1] if 0 < P[0][1] - oy < 363 else -10 if P[0][1] < oy else h + 10); WT = smooth([(x * k + ox, y * k + oy) for x, y in m['water']]) if 'water' in m else None; PL = [(x * k + ox, y * k + oy) for x, y in m['plot']]; sx, sy = m['stone'][0] * k + ox, m['stone'][1] * k + oy
-    def dr(x, y):
-        b = 1e9
-        for (a, c), (e, f) in zip(P, P[1:]): t = max(0, min(1, ((x - a) * (e - a) + (y - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2))); b = min(b, math.hypot(x - a - (e - a) * t, y - c - (f - c) * t))
-        return b
+    im = Image.new('RGBA', (w, h), G); d = ImageDraw.Draw(im); PP = []
+    for W in m.get('ways') or [m['way']]:
+        P = [(x * k + ox, y * k + oy) for x, y in W]; P[0] = (P[0][0] if 0 < P[0][0] - ox < 640 else -10 if P[0][0] < ox else w + 10, P[0][1] if 0 < P[0][1] - oy < 363 else -10 if P[0][1] < oy else h + 10); PP.append(P)
+    SG = [q for P in PP for q in zip(P, P[1:])]; WT = smooth([(x * k + ox, y * k + oy) for x, y in m['water']]) if 'water' in m else None; PL = [(x * k + ox, y * k + oy) for x, y in m['plot']]; sx, sy = m['stone'][0] * k + ox, m['stone'][1] * k + oy
+    import numpy as np; YY, XX = np.mgrid[-60:h + 60, -60:w + 60].astype(np.float32); DM = np.full(YY.shape, 1e9, np.float32)  # 점마다 길 가운데 줄까지 거리
+    for (a, c), (e, f) in SG: t = np.clip(((XX - a) * (e - a) + (YY - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2 + 1e-9), 0, 1); np.minimum(DM, np.hypot(XX - a - (e - a) * t, YY - c - (f - c) * t), out=DM)
+    def dr(x, y): return float(DM[min(max(int(y) + 60, 0), DM.shape[0] - 1), min(max(int(x) + 60, 0), DM.shape[1] - 1)])
     def dw(x, y): return min(math.hypot(x - a, y - b) for a, b in WT) if WT else 1e9
     def lay(n, x, y, flip=0): t = GR[n].transpose(0) if flip else GR[n]; X, Y = int(x - t.width // 2), int(y - t.height // 2); im.paste(t, (X, Y), t)
     for _ in range(300):  # 풀밭 얼룩: 밝은 것 여럿, 어두운 것 조금. 두세 개씩 겹쳐 큰 모양으로
@@ -196,7 +199,8 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
         for _ in range(r.choice((1, 2, 3))): lay(n if n > 34 else r.choice((32, 33, 34)), x + r.randint(-16, 16), y + r.randint(-6, 6), r.random() < .5)
     # 길: 점마다 가운데 줄까지 거리를 재고, 가장자리를 1~2점씩 구불구불하게. 안쪽 모서리도 둥글린다
     def ds(x, y):
-        L = sorted(math.hypot(x - a - (e - a) * t, y - c - (f - c) * t) for (a, c), (e, f) in zip(P, P[1:]) for t in (max(0, min(1, ((x - a) * (e - a) + (y - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2))),))
+        if len(SG) > 30 or dr(x, y) > 40: return dr(x, y)  # 곡선 길(tools/curve.py)은 이미 둥글다
+        L = sorted(math.hypot(x - a - (e - a) * t, y - c - (f - c) * t) for (a, c), (e, f) in SG for t in (max(0, min(1, ((x - a) * (e - a) + (y - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2))),))
         a, b = L[0], L[1]; k = 9; m = max(k - abs(a - b), 0) / k; return a - m * m * k * .25 * (a > 12)  # 두 길이 만나는 안쪽을 부드럽게
     px = im.load()
     for y in range(h):
@@ -217,7 +221,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
     for _ in range(10400):
         x, y = r.randrange(w), r.randrange(h); q = dr(x, y); f = r.random() < .5
         if q < 14 and r.random() < .5:  # 길 위: 자갈·납작돌·금. 바퀴 자국은 가로로 뻗은 길에만
-            lv = any(c == f and min(a, e) + 40 < x < max(a, e) - 40 and abs(y - c) < 6 for (a, c), (e, f) in zip(P, P[1:]))
+            lv = any(c == f and min(a, e) + 40 < x < max(a, e) - 40 and abs(y - c) < 6 for (a, c), (e, f) in SG)
             n = r.choice((30, 31)) if lv and r.random() < .6 else r.choice((24, 25, 24, 25, 26, 27, 28, 29))
             if free(x, y, 30): lay(n, x, y, f)
         elif 24 < q < 28 and free(x, y, 11): lay(r.choice((0, 1, 2, 3, 4)), x, y, f)  # 길가에 돋은 풀
