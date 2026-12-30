@@ -185,15 +185,17 @@ function gazeG(f){const X=f.x*MK,Y=f.y*MK;for(const[x,y,a,z]of f.S){const s=f.t-
   if(f.t>z){bx(px-2,py-1,2,1,C[1]);bx(px+2,py+1,1,1,C[2]);continue}
   bx(px-1,py-2,3,1,C[0]);bx(px-3,py-1,7,1,C[1]);bx(px-3,py-1,2,1,C[0]);bx(px-4,py,9,1,C[1]);bx(px-3,py+1,7,1,C[1]);bx(px-1,py+2,3,1,C[2]);bx(px+2,py+1,2,1,C[2]);bx(px-4,py,1,1,C[2])}}
 /* 위: 눈에서 빛 뱀 일곱 마리가 꿈틀대며 뻗는다. 끝에 닿으면 돌조각으로 부서진다 */
-const GZC={k:'#7a1420',o:'#ff8a2a',y:'#ffd84a',w:'#ffffff',r:'#e8302a',e:'#2a0a14'},GZH=['...kkkk......','..kyyyykk....','.kooyyeyykk..','kooooyyyyyykk','koooooooooyyk','krooookkwkkwk','krrook.......','krrooookkwk..','.krrrooooook.','..kkrrrrrkk..','....kkkkk....'];/* 빛 뱀 머리 (오른쪽을 본다) */
+const GZC={k:'#7a1420',o:'#ff8a2a',y:'#ffd84a',w:'#ffffff',r:'#e8302a',e:'#2a0a14'},GZH=['..kkkk..','.kywyykk','kooyeyyk','.krrowk.','..kkkk..'];/* 빛 뱀 머리 (오른쪽을 본다) */
 const GZA=[-.9,-.6,-.3,0,.3,.6,.9];
 function gazeT(f){const t=f.t,F=f.f,X=f.x*MK,Y=f.y*MK,ex=X+6*F,ey=Y-31,R=GAZE.R*MK;
  GZA.forEach((a,i)=>{const L=R*(i&1?.86:.97),off=i%3*.025,h=Math.min(L,gzw(t-off)),b=Math.min(L,gzw(t-off-.17)),ca=Math.cos(a),sa=Math.sin(a);
-  const P=s=>{const k=Math.min(1,s/34),w=Math.sin(s*.2-t*24+i*1.7)*(1.5+3.2*k),u=1-k;return[X+(6*u+(s*ca-w*sa))*F,Y+(s*sa+w*ca)*EY-31*u*u-3]};
-  if(h>4&&h>b+1){const N=[];for(let s=b;s<=h;s+=2){const q=(s-b)/(h-b);N.push([...P(s),1+Math.round(q*3)])}
-   for(const[x,y,w]of N)bx(x-w/2-1,y-w/2-1,w+2,w+2,'#7a1420');for(const[x,y,w]of N)bx(x-w/2,y-w/2,w,w,'#e8302a');for(const[x,y,w]of N)if(w>1)bx(x-w/2,y-w/2,w-1,w-1,'#ff8a2a');for(const[x,y,w]of N)if(w>2)bx(x-1,y-1,2,1,'#fff6d0');
-   if(h<L){/* 머리: 세모꼴에 벌린 입 */const[x,y]=P(h);GZH.forEach((r,v)=>[...r].forEach((c,k)=>c!='.'&&bx(x+(k-5)*F,y+v-5,1,1,GZC[c])))}}
-  const o=t-off-GZT*(1-Math.sqrt(1-L/R));/* 끝에서 부서지는 돌조각 */if(o>0&&o<.4){const[x,y]=P(L);for(let k=0;k<7;k++){const v=k*2.4+i,p=o/.4,z=k%3?2:3;bx(x+Math.cos(v)*16*p+F*10*p,y+Math.sin(v)*7*p-26*p+44*p*p,z,z,k%3?'#a8a4a2':'#e0dcd8');bx(x+Math.cos(v)*16*p+F*10*p,y+Math.sin(v)*7*p-26*p+44*p*p+z-1,z,1,'#5c5866')}}});
+  /* P: [화면 x, 바닥 y, 뜬 높이]. 몸이 물결치며 살짝 들려서 바닥 그림자와 떨어진다 */const P=s=>{const k=Math.min(1,s/34),v=s*.2-t*24+i*1.7,w=Math.sin(v)*(1.5+3.2*k),u=1-k;return[X+(6*u+(s*ca-w*sa))*F,Y+(s*sa+w*ca)*EY,31*u*u+4+k*(1+Math.cos(v))*2.2]};
+  if(h>4&&h>b+1){const N=[];for(let s=b;s<=h;s++){const q=(s-b)/(h-b),p=P(s);N.push([Math.round(p[0]),Math.round(p[1]-p[2]),q<.3?1:q<.94?3:2,Math.round(p[1]),Math.floor(s/4)%2])}
+   g.globalAlpha=.42;for(const[x,,w,y]of N)bx(x,y+1,w>1?2:1,1,'#2a0a14');g.globalAlpha=1;
+   /* 얇고 둥근 몸(3칸): 오른쪽 아래 그늘 → 가운데 → 왼쪽 위 빛. 등에는 마디 무늬 */
+   for(const[x,y,w]of N)bx(x,y,w,w+(w<2?1:0),'#6a0f1e');for(const[x,y,w,,m]of N)bx(x,y,w>1?w-1:1,w>1?w-1:1,w<2?'#c8242a':m?'#ff8a2a':'#e8402a');for(const[x,y,w,,m]of N)if(w>2)bx(x,y,1,1,m?'#fff6d0':'#ffc04a')
+   if(h<L){/* 머리: 갸름한 세모꼴에 벌린 입 */const p=P(h),x=Math.round(p[0]),y=Math.round(p[1]-p[2]);g.globalAlpha=.42;bx(x-3,p[1]+1,7,2,'#2a0a14');g.globalAlpha=1;GZH.forEach((r,v)=>[...r].forEach((c,k)=>c!='.'&&bx(x+(k-2)*F,y+v-1,1,1,GZC[c])))}}
+  const o=t-off-GZT*(1-Math.sqrt(1-L/R));/* 끝에서 부서지는 돌조각 */if(o>0&&o<.4){const l=P(L),x=l[0],y=l[1]-l[2];for(let k=0;k<7;k++){const v=k*2.4+i,p=o/.4,z=k%3?2:3;bx(x+Math.cos(v)*16*p+F*10*p,y+Math.sin(v)*7*p-26*p+44*p*p,z,z,k%3?'#a8a4a2':'#e0dcd8');bx(x+Math.cos(v)*16*p+F*10*p,y+Math.sin(v)*7*p-26*p+44*p*p+z-1,z,1,'#5c5866')}}});
  /* 눈: 세로로 찢어진 눈동자와 네 갈래 빛 */if(t<.3){const q=1-t/.3,w=Math.round(26*q),h=Math.round(14*q);bx(ex-w,ey,w*2+1,1,'#ff8a2a');bx(ex-w*.6,ey-1,w*1.2+1,3,'#ffd84a');bx(ex,ey-h,1,h*2+1,'#ff8a2a');bx(ex-1,ey-h*.6,3,h*1.2+1,'#ffd84a');bx(ex-2,ey-2,5,5,'#fff6d0');bx(ex,ey-3,1,7,'#7a1420')}}
 function soloStep(u,dt){const p=u.sl;p.t+=hang(p.t,.46,.59,dt);while(p.i<SOLO.n&&p.t>=.6+p.i*.24){p.i++;const L=G0.es.filter(e=>!e.dead&&e.d>30).sort((a,b)=>(p.H.get(a)||0)-(p.H.get(b)||0)||b.d-a.d),P=[],T=[];for(const e of L)if(T.length<SOLO.m&&T.every(o=>Math.abs(o.x-e.x)>64))T.push(e);
   for(let j=0;j<SOLO.k;j++){const e=T[j];let x,y;if(e){p.H.set(e,(p.H.get(e)||0)+1);x=e.x;y=e.y}else for(let k=0;k<12;k++){/* 빈 땅: 서로 떨어진 데로 */x=R2(30,930);y=R2(90,525);if(P.every(q=>Math.abs(q[0]-x)>120))break}P.push([x,y]);G0.sh.push({k:'zap',x,y,e:e||{dead:1},u,t:j?-R2(0,.2):0/* 첫 줄기만 박자에 맞고 나머지는 제멋대로 */,f:Math.random()<.5?1:-1,s:Math.random()*64|0})}}
