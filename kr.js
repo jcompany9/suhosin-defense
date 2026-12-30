@@ -144,7 +144,8 @@ function leapLand(u,x,y){for(const o of[96,80,65,50]){if(Math.abs(x-u.x)<o-20)co
 function leapTo(u,x,y){/* 뛸 수 있는 거리 안으로 당긴 내려찍을 자리 */const d=ED(u,x,y);if(d>LEAP.R){const k=LEAP.R/d;x=u.x+(x-u.x)*k;y=u.y+(y-u.y)*k}return onRoad(x,y,WALK.tg)}
 /* 그림에 든 높이(66) 말고 더 띄울 높이. 위쪽 길에서는 머리가 화면 밖으로 안 나가게 도로 내린다 */
 const leapH=(p,q,y)=>{const w=Math.sin(q*3.1416);const b=66*Math.min(1,w*1.4);return Math.min(p.H*w,Math.max(-b,y*MK+TY-b-48))};
-const leapTau=p=>p.t<.35?p.t:p.t<.35+p.A?.35+(p.t-.35)/p.A*.5:.85+p.t-.35-p.A;
+/* 도약베기 시간표. 호랑이 혼자만 느려진다(적·다른 지신은 그대로): 오르기(멀수록 길게) → 칼을 등 뒤로 넘긴 순간 HANG초 동안 느리게 → DIVE초 만에 확 내려찍기 → 닿는 순간 STOP초 멈춤 → 추스름 */
+const HANG=.36,DIVE=.08,STOP=.06,leapTau=p=>{let t=p.t;if(t<.35)return t;t-=.35;const U=p.A*.62;if(t<U)return .35+t/U*.31;t-=U;if(t<HANG)return .66+t/HANG*.11;t-=HANG;if(t<DIVE)return .77+t/DIVE*.08;t-=DIVE;return .85+Math.max(0,t-STOP)};
 function leapStep(u,dt){const p=u.lp,a=leapTau(p);p.t+=dt;const T=leapTau(p);p.q=Math.max(0,Math.min(1,(T-.32)/.53));u.x=p.x0+(p.x1-p.x0)*p.q;u.y=p.y0+(p.y1-p.y0)*p.q;p.h=leapH(p,p.q,u.y);
  if(a<.35&&T>=.35){quake(p.x0,p.y0,52,.45,8);dust(p.x0,p.y0+3,16,['#c08a58','#e0b078','#fff0d0'],110);sfx('swd')}
  if(a<.39&&T>=.39)/* 뛰어오르며 앞을 올려벤다 */for(const e of G0.es)if(!e.dead&&(e.x-p.x0)*u.f>-14&&ED(e,p.x0,p.y0)<=LEAP.r1){e.hop=.2;hit(e,R2(...LEAP.D1)*(1+(u.ab||0))*(held(e)?RU.shatter:1));fx('hit',e.x,e.y-EN[e.k].h*.4,.25)}
