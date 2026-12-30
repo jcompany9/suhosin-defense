@@ -51,8 +51,13 @@ def main():
     # 뱀: 삼지창은 자루를 땅에 박고 날이 위로. 자루는 이어 그린다
     c = Image.open('art/mini/snake/trident.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 15)); d = ImageDraw.Draw(h); m = c.width // 2; d.rectangle((m - 2, c.height - 3, m + 2, h.height), fill=K); d.rectangle((m - 1, c.height - 3, m + 1, h.height), fill=(180, 111, 57, 255)); d.line((m + 1, c.height - 3, m + 1, h.height), fill=(134, 71, 45, 255)); h.alpha_composite(c, (0, 0))
     o, d = done('sn', [(h, 24 - m, 2)]); dirt(o, d, 24, 7); R.append(save(o, 'sn'))
-    z = Image.new('RGBA', (288, 48), (122, 170, 92, 255))
+    # 말: 월도는 대기 첫 장에서 날과 술을 떼고, 자루를 이어 그려 비스듬히 박는다
+    t = cell('horse/idle', 0, 64, 64, 8); c = pick(t, lambda x, y: x >= 46 and 24 <= y <= 47); h = Image.new('RGBA', (48, 48)); d = ImageDraw.Draw(h); P = [(round(25 - i * 4 / 20), 22 + i) for i in range(21)]
+    for x, y in P: d.line((x - 2, y, x + 2, y), fill=K)
+    for x, y in P: d.line((x - 1, y, x + 1, y), fill=(199, 87, 28, 255)); d.point((x + 1, y), fill=(120, 48, 36, 255))
+    h.alpha_composite(c, (24, 9)); o, d = done('hs', [(h, 0, 0)]); dirt(o, d, 21, 7); R.append(save(o, 'hs'))
+    z = Image.new('RGBA', (336, 48), (122, 170, 92, 255))
     for i, r in enumerate(R): z.alpha_composite(r, (i * 48, 0))
-    z.resize((2304, 384), 0).save('/tmp/fall.png')
+    z.resize((2688, 384), 0).save('/tmp/fall.png')
 if __name__ == '__main__':
     main()

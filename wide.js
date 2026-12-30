@@ -137,7 +137,7 @@ let wpK='';function widePt(){wideTalks();if(WSW){if($('wpt'))swCards();return}co
 
 /* ───── 판마다 적 체력 배수, 합류, 대사 ───── */
 const WHPS={1:2.1,2:5.4,4:8.5,5:5.7,6:3.4,7:5.4,8:7,9:3.9,10:4.6,11:3.5,12:13,13:8,14:4.9,15:5.1,16:4.9,17:11,18:7.6,19:4.9,20:4.8,21:3.2}/* 자동 플레이로 맞춘 값 (2026-12-28, 맵을 전부 키우고 걸음을 0.75배로 늦춘 뒤): 지형 자리를 쓰면 돌이 4~9할 남는다. 맵이나 웨이브를 바꾸면 다시 맞춘다 */;
-const WJOIN=[[2,2],[1,5],[10,7],[4,9],[5,10],[8,12],[11,17]]/* [지신, 열리는 판(안쪽 번호)]: 토끼, 1-2 호랑이, 1-4 소, 1-6 개, 1-8 용, 1-9 뱀 (kr.js의 HJOIN과 같게), 1-11 원숭이, 1-16 돼지 */;
+const WJOIN=[[2,2],[1,5],[10,7],[4,9],[5,10],[6,11],[8,12],[11,17]]/* [지신, 열리는 판(안쪽 번호)]: 토끼, 1-2 호랑이, 1-4 소, 1-6 개, 1-8 용, 1-9 뱀, 1-10 말 (kr.js의 HJOIN과 같게), 1-11 원숭이, 1-16 돼지 */;
 const WLVS=()=>[0,0,0,0];
 function wideJoin(){/* 판을 깨면 지신이 하나씩 열린다. 새로 열린 지신 번호를 돌려준다 */const m=Q.S.m,st=Math.max(m.wmx||1,Q.MS().st),o=m.got||[3],g=[3,...WJOIN.filter(([t,s])=>st>=s||t==2&&STF().tg12).map(q=>q[0])];if(STF().ch1&&!g.includes(4))g.push(4)/* 1-20을 깨면 용 */;const n=g.find(t=>!o.includes(t));m.got=g;return n==null?null:n}
 async function wideTalk(k){/* 대사 한 묶음: 한 번만 */if(!STL[k]||STF()[k])return;CUT=1;STY=1;CUTSKIP=0;skipBtn(1);await say(k);skipBtn(0);CUTSKIP=0;CUT=0;STY=0;save()}

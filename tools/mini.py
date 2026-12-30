@@ -334,18 +334,22 @@ if __name__ == '__main__':
             for x in range(64):
                 if y < 66 or abs(x - 32) > 8: c.putpixel((x, y), (0, 0, 0, 0))
         b = c.getbbox(); add(f'jh{i}', c.crop(b), 32 - b[0], 72 - b[1])
-    for n in ('rb', 'tg', 'ox', 'dg', 'jn', 'sn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
+    for n in ('rb', 'tg', 'ox', 'dg', 'jn', 'sn', 'hs'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     # 뱀(사, 삼지창 무사): art/mini/snake. 대기 64×64 8칸씩 발 (32,55), 나머지 160×128 발 (68,102). po 독방울, du 돌가루, brk 돌 깨짐 (부채꼴 cone.png는 안 쓴다: kr.js gazeG·gazeT가 직접 그린다)
     def sn(f, w, h): im = Image.open(f'art/mini/snake/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f, w, h, px, py in (('sn_idle', 'idle', 64, 64, 32, 55), ('sn_run', 'walk', 160, 128, 68, 102), ('sn_atk', 'attack', 160, 128, 68, 102), ('sn_gz', 'skill', 160, 128, 68, 102), ('po', 'poison', 40, 40, 20, 34), ('du', 'dust', 40, 40, 20, 34), ('brk', 'break', 64, 64, 32, 52)):
         for i, c in enumerate(sn(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
+    # 말(오, 월도 무사): art/mini/horse. 대기 64×64 발 (32,55), 이동·횡베기 160×128 발 (68,102). 귀월일섬 가로 256×128 (68,102), 위 128×256 (64,192), 아래 (64,72). 돌진 120칸이 그림에 들어 있다. oh 맞은 자리
+    def hs(f, w, h): im = Image.open(f'art/mini/horse/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
+    for n, f, w, h, px, py in (('hs_idle', 'idle', 64, 64, 32, 55), ('hs_walk', 'walk', 160, 128, 68, 102), ('hs_run', 'run', 160, 128, 68, 102), ('hs_atk', 'attack', 160, 128, 68, 102), ('hs_r', 'ilseom', 256, 128, 68, 102), ('hs_u', 'ilseom_up', 128, 256, 64, 192), ('hs_d', 'ilseom_down', 128, 256, 64, 72), ('oh', 'hit', 48, 48, 24, 25)):
+        for i, c in enumerate(hs(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
-    x = y = rh = 0; J = {}; SAME = {}; S = Image.new('RGBA', (2048, 4000))
+    x = y = rh = 0; J = {}; SAME = {}; S = Image.new('RGBA', (4096, 4000))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
         q = (im.size, im.convert('RGBA').tobytes())  # 똑같은 그림은 한 번만 넣고 자리를 같이 쓴다
         if q in SAME: J[n] = [*SAME[q], im.width, im.height, ax, ay]; continue
-        if x + im.width + 1 > 2048: x = 0; y += rh + 1; rh = 0
+        if x + im.width + 1 > 4096: x = 0; y += rh + 1; rh = 0
         SAME[q] = (x, y); S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
     assert y + rh <= 4000, '그림 묶음이 넘침'
-    S = S.crop((0, 0, 2048, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
+    S = S.crop((0, 0, 4096, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
     t = Image.new('RGBA', S.size, (122, 176, 92, 255)); t.alpha_composite(S); t.convert('RGB').save('/tmp/tw.png')
