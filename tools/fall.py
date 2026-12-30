@@ -27,8 +27,9 @@ def main():
     o, d = done('tg', [(h, 24 - h.width // 2, 44 - h.height)])
     b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'tg'))
     # 소: 귀골봉은 자루를 땅에 박고 해골 머리가 위로
-    t = cell('ox/slam', 11, 128, 112, 4); c = pick(t, lambda x, y: 45 <= x <= 59 and y <= 40 or 51 <= x <= 60 and y <= 49)
-    o, d = done('ox', [(c, 15, 1)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'ox'))
+    c = Image.open('art/mini/ox/club.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 6)); h.paste(c, (0, 0))  # club.png: 공격 11번 장에서 떼어 냄. 손에 가렸던 자루는 이어 그린다
+    for i in range(6): h.paste(c.crop((0, c.height - 6 + i, c.width, c.height - 5 + i)), (0, c.height + i))
+    o, d = done('ox', [(h, 18, 43 - h.height)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'ox'))
     # 개: 귀안기관총을 총구부터, 위에 고글과 두건
     t = cell('dog/run', 0, 96, 96, 4); g = pick(t, lambda x, y: x >= 54 and 57 <= y <= 64 and not (58 <= x <= 62 and y >= 64) or 66 <= x <= 71 and 64 <= y <= 71).transpose(Image.ROTATE_270)
     t = cell('dog/idle', 0, 96, 96, 4); go = pick(t, lambda x, y: 41 <= x <= 58 and 35 <= y <= 43); sc = pick(t, lambda x, y: x <= 40 and 40 <= y <= 52 and t.getpixel((x, y))[:3] in RED)

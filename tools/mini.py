@@ -234,31 +234,30 @@ if __name__ == '__main__':
     for i in range(96): c = im.crop((i % 8 * 128, i // 8 * 96, i % 8 * 128 + 128, i // 8 * 96 + 96)); b = c.getbbox(); add(f'rb_whirl{i}', c.crop(b), 64 - b[0], 70 - b[1])
     im = Image.open('art/mini/myo/whirl_bolts.png').convert('RGBA')
     for i in range(57): c = im.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32)); b = c.getbbox(); add(f'wb{i}', c.crop(b), 16 - b[0], 16 - b[1])
-    # 호랑이(인, 사복 대검, 2026-12-30 새 그림): art/mini/tiger. 이동 160×128 발 (68,102), 평소 공격(도약 공격의 올려치기를 땅으로 내린 것) 240×192 발 (112,176), 도약베기 240×192 발 (112,176). 4칸씩 여러 줄
-    for n, f, w, h, px, py in (('idle', 'idle', 160, 128, 68, 102), ('run', 'run', 160, 128, 68, 102), ('whip', 'whip', 240, 192, 112, 176), ('sky', 'sky', 240, 192, 112, 176)):
+    # 호랑이(인, 사복 대검, 2026-12-30 새 그림): art/mini/tiger. 이동 160×128 발 (68,102), 평소 공격(올려치기→내려찍기 56장) 160×128 발 (68,102), 도약베기 240×192 발 (112,176). 4칸씩 여러 줄
+    for n, f, w, h, px, py in (('idle', 'idle', 160, 128, 68, 102), ('run', 'run', 160, 128, 68, 102), ('whip', 'whip', 160, 128, 68, 102), ('sky', 'sky', 240, 192, 112, 176)):
         im = Image.open(f'art/mini/tiger/{f}.png').convert('RGBA')
         L = [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]; L = [c for c in L if c.getbbox()]
         for i, c in enumerate(L): b = c.getbbox(); add(f'tg_{n}{i}', c.crop(b), px - b[0], py - b[1])
     # 도약 잔상: 칼·칼빛 없이 몸만 (칼빛까지 겹치면 둥근 고리처럼 보인다)
     im = Image.open('art/mini/tiger/skyman.png').convert('RGBA')
-    for i in range(8, 24): c = im.crop((i % 4 * 240, i // 4 * 192, i % 4 * 240 + 240, i // 4 * 192 + 192)); b = c.getbbox(); add(f'tg_man{i}', c.crop(b), 112 - b[0], 176 - b[1])
+    for i in range(8, 26): c = im.crop((i % 4 * 240, i // 4 * 192, i % 4 * 240 + 240, i // 4 * 192 + 192)); b = c.getbbox(); add(f'tg_man{i}', c.crop(b), 112 - b[0], 176 - b[1])
     # 시전 신호 16장: 이어 붙인 시트의 앞 16칸
     for p, f, w, h, px, py, n in (('rb', 'myo/castwhirl_2', 128, 96, 64, 70, 8),):
         im = Image.open(f'art/mini/{f}.png').convert('RGBA')
         for i in range(16): c = im.crop((i % n * w, i // n * h, i % n * w + w, i // n * h + h)); b = c.getbbox(); add(f'{p}_cast{i}', c.crop(b), px - b[0], py - b[1])
-    # 소(축): 시전+모루 강타 160×112, 8칸씩 88장, 발 (68,92). 
+    # 소(축): 모든 그림 160×128, 발 (68,102). 시전+모루 강타는 8칸씩 88장, 나머지는 4칸씩
     im = Image.open('art/mini/ox/skill.png').convert('RGBA')
-    for i in range(88): c = im.crop((i % 8 * 160, i // 8 * 112, i % 8 * 160 + 160, i // 8 * 112 + 112)); b = c.getbbox(); add(f'ox_sk{i}', c.crop(b), 68 - b[0], 92 - b[1])
-    # 서기·달리기 96×96, 4칸씩, 발 (48,78).
-    # 내려찍기(평소 공격) 128×112, 4칸씩 44장, 발 (56,92)
+    for i in range(88): c = im.crop((i % 8 * 160, i // 8 * 128, i % 8 * 160 + 160, i // 8 * 128 + 128)); b = c.getbbox(); add(f'ox_sk{i}', c.crop(b), 68 - b[0], 102 - b[1])
+    # 내려찍기(평소 공격) 44장
     im = Image.open('art/mini/ox/slam.png').convert('RGBA')
-    for i in range(44): c = im.crop((i % 4 * 128, i // 4 * 112, i % 4 * 128 + 128, i // 4 * 112 + 112)); b = c.getbbox(); add(f'ox_slam{i}', c.crop(b), 56 - b[0], 92 - b[1])
-    def ox(f): im = Image.open(f'art/mini/ox/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 96, y + 96)) for y in range(0, im.height, 96) for x in range(0, 384, 96)]
-    def putx(n, i, f, ay=78): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 48 - b[0], ay - b[1])
+    for i in range(44): c = im.crop((i % 4 * 160, i // 4 * 128, i % 4 * 160 + 160, i // 4 * 128 + 128)); b = c.getbbox(); add(f'ox_slam{i}', c.crop(b), 68 - b[0], 102 - b[1])
+    def ox(f): im = Image.open(f'art/mini/ox/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 160, y + 128)) for y in range(0, im.height, 128) for x in range(0, 640, 160)]
+    def putx(n, i, f, ay=102): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 68 - b[0], ay - b[1])
     for n in ('idle', 'run'):
         for i, c in enumerate(ox(n)): putx(n, i, c)
     im = Image.open('art/mini/ox/Anvil_Spin.png').convert('RGBA')
-    for i in range(24): c = im.crop((i % 8 * 28, i // 8 * 28, i % 8 * 28 + 28, i // 8 * 28 + 28)); b = c.getbbox(); add(f'anv{i}', c.crop(b), 14 - b[0], 14 - b[1])
+    for i in range(24): c = im.crop((i % 8 * 24, i // 8 * 24, i % 8 * 24 + 24, i // 8 * 24 + 24)); b = c.getbbox(); add(f'anv{i}', c.crop(b), 12 - b[0], 12 - b[1])
     im = Image.open('art/mini/ox/Buff_Up.png').convert('RGBA')
     for i in range(8): c = im.crop((i % 4 * 20, i // 4 * 28, i % 4 * 20 + 20, i // 4 * 28 + 28)); b = c.getbbox(); add(f'bup{i}', c.crop(b), 10 - b[0], 20 - b[1])
     im = Image.open('art/mini/ox/Buff_Flash.png').convert('RGBA')  # 별빛 두 장만. 뒤쪽 장은 퍼지는 고리라 안 쓴다
@@ -285,10 +284,12 @@ if __name__ == '__main__':
         b = c.getbbox(); add(f'jh{i}', c.crop(b), 32 - b[0], 72 - b[1])
     for n in ('rb', 'tg', 'ox', 'dg', 'jn'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
     im = Image.open('art/mini/myo/bolt.png').convert('RGBA'); add('bolt', im, 8, 3)
-    x = y = rh = 0; J = {}; S = Image.new('RGBA', (2048, 4000))
+    x = y = rh = 0; J = {}; SAME = {}; S = Image.new('RGBA', (2048, 4000))
     for n, (im, ax, ay) in sorted(A.items(), key=lambda t: -t[1][0].height):
+        q = (im.size, im.convert('RGBA').tobytes())  # 똑같은 그림은 한 번만 넣고 자리를 같이 쓴다
+        if q in SAME: J[n] = [*SAME[q], im.width, im.height, ax, ay]; continue
         if x + im.width + 1 > 2048: x = 0; y += rh + 1; rh = 0
-        S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
+        SAME[q] = (x, y); S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
     assert y + rh <= 4000, '그림 묶음이 넘침'
     S = S.crop((0, 0, 2048, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
     t = Image.new('RGBA', S.size, (122, 176, 92, 255)); t.alpha_composite(S); t.convert('RGB').save('/tmp/tw.png')
