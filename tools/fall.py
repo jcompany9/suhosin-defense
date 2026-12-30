@@ -20,14 +20,10 @@ def dirt(o, d, cx, w):
 def save(o, n): o.save(f'art/mini/fall/{n}.png'); return o
 def main():
     R = []
-    # 호랑이: 귀안검을 살짝 기울여 날을 땅에(세 줄마다 한 칸씩). 그림엔 비스듬한 칼뿐이라 같은 색으로 곧게 옮겨 그린다. K 테 r 붉은 줄 R 진한 붉은 w 흰 날 y 노랑 Y 밝은 노랑
-    T = ['..KKKK..', '..KyYK..', '..KKKK..', '..KRrK..', '..KyyK..', '..KRrK..', '..KRrK..', '..KyyK..', '..KRrK..', '.KKKKKK.', 'KRryYrRK', 'KryKYyrK', 'KryKYyrK', 'KRryYrRK', '.KKKKKK.'] + ['..KrwK..', '..KRwK..', '..KrwK..'] * 7
-    CL = {'K': K, 'r': (190, 34, 56, 255), 'R': (124, 22, 44, 255), 'w': (255, 250, 240, 255), 'y': (255, 219, 36, 255), 'Y': (255, 246, 170, 255)}
-    h = Image.new('RGBA', (8 + len(T) // 3, len(T)))
-    for y, l in enumerate(T):
-        for x, q in enumerate(l):
-            if q in CL: h.putpixel((x + y // 3, y), CL[q])
-    o, d = done('tg', [(h, 20 - (len(T) - 1) // 3, 3)]); dirt(o, d, 24, 6); R.append(save(o, 'tg'))
+    # 호랑이: 끌고 다니던 대검(sword.png, 걷기 첫 장에서 떼어 세움)을 살짝 비스듬히 꽂는다. 손에 가렸던 손잡이는 이어 그린다
+    c = Image.open('art/mini/tiger/sword.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 9)); h.paste(c, (0, 9)); t = [x for x in range(c.width) if c.getpixel((x, 3))[3]]; m = (t[0] + t[-1]) // 2 + 1; e = ImageDraw.Draw(h)
+    e.rectangle((m - 2, 2, m + 2, 11), fill=K); e.line((m - 1, 3, m - 1, 10), fill=(92, 80, 96, 255)); e.line((m, 3, m, 10), fill=(70, 60, 76, 255)); e.line((m + 1, 3, m + 1, 10), fill=(56, 46, 62, 255)); e.rectangle((m - 2, 0, m + 2, 2), fill=K); e.rectangle((m - 1, 0, m + 1, 1), fill=(255, 200, 40, 255)); o, d = done('tg', [(h, 24 - c.width // 2, 6)])
+    b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'tg'))
     # 소: 귀골봉은 자루를 땅에 박고 해골 머리가 위로
     t = cell('ox/slam', 11, 128, 112, 4); c = pick(t, lambda x, y: 45 <= x <= 59 and y <= 40 or 51 <= x <= 60 and y <= 49)
     o, d = done('ox', [(c, 15, 1)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'ox'))
