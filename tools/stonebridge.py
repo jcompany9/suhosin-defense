@@ -1,53 +1,45 @@
-"""돌다리(가로): 코드로 찍은 도트. 길 폭을 꽉 채운다. tools/boards.py 가 냇가 건너는 곳에 놓는다 (2026-12-30, 사용자)"""
+"""돌 징검다리: 냇가가 길을 건너는 자리의 물 위에 납작한 돌을 띄엄띄엄 놓는다. 코드로 찍은 도트 (2026-12-30, 사용자)"""
 import random
-from PIL import Image, ImageDraw
-K=(38,24,34,255);C={'hi':(222,220,214,255),'l':(190,188,190,255),'m':(162,162,172,255),'d':(130,134,150,255),'dd':(98,92,112,255),'x':(66,54,74,255),'g':(122,176,92,255),'gd':(83,132,73,255)}
-def stone_ew():
-    """돌다리: 길 폭(43점)을 꽉 채우는 너럭돌 바닥, 위아래 낮은 돌난간, 앞쪽에 물이 지나는 무지개 구멍"""
-    W,H=92,78;im=Image.new('RGBA',(W,H));d=ImageDraw.Draw(im);r=random.Random(4);hump=lambda x:round(4*(1-((x-W/2)/(W/2))**2))  # 가운데가 살짝 솟음
-    top,bot=16,58
-    # 앞면(홍예): 바닥 아래로 드러난 돌벽
-    for x in range(4,W-4):
-        h=hump(x);y0=bot-h+4
-        for y in range(y0,y0+13):
-            c=C['d'] if (y-y0)<2 else C['dd']
-            if (x+(((y-y0)//5)%2)*5)%10==0 or (y-y0)%5==4:c=C['x']
-            im.putpixel((x,y),c)
-        im.putpixel((x,y0+13),K)
-    for cx in(46,):  # 물 구멍
-        for x in range(cx-19,cx+20):
-            q=1-((x-cx)/19.5)**2;hh=round(12*q**.5)if q>0 else 0
-            for y in range(76-0-hh-4,76):
-                if 0<=y<H:
-                    e=y==76-hh-4
-                    im.putpixel((x,y),K if e else (40,74,104,255) if y<76-hh+1 else (66,128,160,255) if y<72 else (0,0,0,0))
-    # 바닥 너럭돌
-    for x in range(3,W-3):
-        h=hump(x)
-        for y in range(top-h,bot-h+4):
-            row=(y-(top-h))//11;off=(row%2)*8;q=(x+off)%17;s=(y-(top-h))%11
-            n=(x+off)//17*7+row*13
-            c=(C['l'],C['m'],C['l'],(176,172,176,255))[n%4]
-            if q==0 or s==10:c=C['dd']
-            elif q==1 or s==0:c=C['hi']
-            elif q==16 or s==9:c=C['d']
-            elif r.random()<.05:c=C['d']
-            im.putpixel((x,y),c)
-    # 난간: 돌기둥과 가로돌
-    def rail(y,front):
-        for x in range(3,W-3):
-            h=hump(x);b=y-h
-            for k,c in enumerate((K,C['hi'],C['l'],C['m'],C['d'],K)):im.putpixel((x,b+k),c)
-            if front:
-                im.putpixel((x,b+6),K)
-        for px in(4,25,46,67,88):
-            X=min(max(px,4),W-5);b=y-hump(X)
-            d.rectangle((X-4,b-7,X+3,b+8),fill=K);d.rectangle((X-3,b-3,X+2,b+7),fill=C['m']);d.rectangle((X-3,b-3,X-2,b+7),fill=C['hi']);d.rectangle((X+2,b-3,X+2,b+7),fill=C['dd'])
-            d.rectangle((X-3,b-8,X+2,b-4),fill=K);d.rectangle((X-2,b-7,X+1,b-5),fill=C['l']);d.point((X-2,b-7),fill=C['hi']);d.point((X-1,b-7),fill=C['hi'])  # 연꽃 봉오리
-    rail(top-3,0);rail(bot,1)
-    # 이끼
-    for x,y,n in((10,56,5),(33,52,4),(60,53,6),(80,57,4),(20,13,4),(72,11,5),(52,30,3),(30,41,3),(9,66,6),(76,66,5)):
-        for i in range(n):
-            X,Y=x+i,y-hump(x)+4+(i%2)
-            if im.getpixel((X,Y))[3]:im.putpixel((X,Y),C['g'] if i%3 else C['gd'])
-    return im
+K = (38, 24, 34, 255); HI = (232, 228, 214, 255); L = (198, 194, 190, 255); M = (167, 166, 172, 255); D = (124, 124, 140, 255); DD = (84, 78, 98, 255); G = (122, 176, 92, 255); GD = (83, 132, 73, 255); F = (214, 246, 246, 255); S = (58, 138, 172, 255)
+wet = lambda c: c[2] > c[0] + 40 and c[2] > 150
+def stone(p, cx, cy, w, h, r, moss):
+    """돌 하나: 납작한 윗면 w×h, 옆면 3점, 물에 닿는 곳에 흰 물결"""
+    top = {}; e = r.choice((2.3, 2.7, 3.2)); sk = r.uniform(-.12, .12)
+    for y in range(-h, h + 1):
+        for x in range(-w, w + 1):
+            if abs((x + y * sk * 3) / (w + .3)) ** e + abs(y / (h + .3)) ** e <= 1: top[x, y] = 1
+    side = {(x, y + k) for x, y in top for k in (1, 2, 3)} - set(top); body = set(top) | side
+    edge = {(x + a, y + b) for x, y in body for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))} - body
+    foam = {(x + a, y + b) for x, y in edge for a, b in ((1, 0), (-1, 0), (0, 1))} - edge - body
+    def put(x, y, c):
+        if p.get(cx + x, cy + y): p.set(cx + x, cy + y, c)
+    for x, y in foam: put(x, y, F if y > 0 and (x + cx) % 5 else S)
+    for x, y in edge: p.set(cx + x, cy + y, K)
+    for x, y in side: p.set(cx + x, cy + y, D if (x, y - 1) in top else DD)
+    for x in top:
+        a, b = x; up = (a, b - 1) not in top or (a - 1, b) not in top; dn = (a, b + 1) not in top or (a + 1, b) not in top
+        p.set(cx + a, cy + b, HI if up else M if dn else L)
+    for _ in range(3): a, b = r.choice(sorted(top)); p.set(cx + a, cy + b, M)
+    if r.random() < .5:  # 금
+        a, b = r.randint(-2, 2), -1
+        for k in range(3):
+            if (a + k, b + k // 2) in top: p.set(cx + a + k, cy + b + k // 2, D)
+    if moss:
+        a = r.choice((-w + 2, w - 5))
+        for k in range(5):
+            for q in (a + k, h - 1 - k % 2), (a + k, h):
+                if q in top: p.set(cx + q[0], cy + q[1], G if (k + q[1]) % 3 else GD)
+class Px:
+    def __init__(s, im): s.p = im.load(); s.w, s.h = im.size; s.o = im.copy().load()
+    def get(s, x, y): return 0 <= x < s.w and 0 <= y < s.h and wet(s.o[x, y])
+    def set(s, x, y, c):
+        if 0 <= x < s.w and 0 <= y < s.h: s.p[x, y] = c
+def steps(im, x, y):
+    """(x, y): 길 가운데와 냇가가 만나는 점. 길 폭(위아래 21점)만큼 네 줄을 어긋나게"""
+    p = Px(im); r = random.Random(x * 7 + y)
+    for j, dy in enumerate((-17, -6, 5, 16)):
+        v = y + dy; X = [u for u in range(x - 45, x + 46) if p.get(u, v)]
+        if not X: continue
+        a, b = min(X), max(X); g = b - a  # 한 줄에 두 개씩, 줄마다 어긋나게: 사이로 물이 보인다
+        for f in ((.2, .66), (.36, .84))[j % 2]:
+            w = r.choice((5, 5, 6)); stone(p, round(a + g * f) + r.choice((-1, 0, 1)), v + r.choice((-1, 0, 0)), w, 3, r, r.random() < .4)
