@@ -56,7 +56,7 @@ for l in range(3):
     for p in range(4): add(f'man{l}_{p}', man(l, p), 12, 25)
     add(f'man{l}_4', man(l, 0, 1), 12, 25); add(f'man{l}_5', man(l, 0, 2), 12, 25)
 # ── 적: 사용자 그림 art/mini/foe (4칸씩, 한 장 50ms, 기준점은 motion.json). m 이동, a 공격, k 쓰러짐, x 피격(도깨비불만), b 등장(도깨비불), 덩치 p 긴팔 u 이빨 털기 i 대기, 덧니깨비 v 날기 l 착지 ──
-# 원 효과 금지: 효과 겹이 따로 있으면 몸 그림만 쓰고, 합쳐진 그림은 16번 장부터 앞쪽에 둥글게 흩어지는 잔 점을 지운다. 장로는 그림만 넣어 두었다(아직 안 쓴다)
+# 원 효과 금지: 효과 겹이 따로 있으면 몸 그림만 쓰고, 합쳐진 그림은 16번 장부터 앞쪽에 둥글게 흩어지는 잔 점을 지운다.
 def nodots(im, x0):
     p = im.load(); seen = set()
     for y in range(im.height):
@@ -105,6 +105,18 @@ for i in range(24):
         for x in range(192):
             if i > 18 or i > 14 and (abs(x - 118) > 27 or y > 107) or i <= 14 and y > 100: p[x, y] = (0, 0, 0, 0)
     c.alpha_composite(f); put1(f'q_a{i}', c, 72, 106)
+# 장로 도깨비 (n). u 산울림 포효(두 장에 한 장), er 솟는 뿌리, ec 땅 금, st 기절 별. 둥글게 모이는 빛살(포효 20번 장 앞)과 지팡이 자국의 바닥 고리는 뺀다. 쓰러짐은 초기 그림
+foes('n', 'elder', (('m', 'walk', 0, 1), ('k', 'death', 1, 1), ('i', 'idle', 0, 2)), 192, 128, 72, 106)
+for i in range(24):
+    c = cut('elder_attack', i, 192, 128)
+    if i < 16: c.alpha_composite(cut('elder_attack_fx', i, 192, 128))
+    put1(f'n_a{i}', c, 72, 106)
+for i in range(0, 80, 2):
+    c = cut('elder_roar', i, 192, 128)
+    if i >= 20: c.alpha_composite(cut('elder_roar_fx', i, 192, 128))
+    put1(f'n_u{i // 2}', c, 72, 106)
+for i in range(16): put1(f'er{i}', cut('elder_roots', i, 96, 96), 48, 80); put1(f'st{i}', cut('stun', i, 32, 20), 16, 19)
+for i in range(8): c = cut('elder_crack', i, 192, 128); add(f'ec{i}', c.crop((92, 98, 156, 112)), 0, 8)
 def noring(c, y0):  # 바닥 고리가 있는 줄 아래로, 가로로 이어진 점만 지운다
     p = c.load(); w, h = c.size
     for y in range(y0, h):

@@ -1,0 +1,140 @@
+{
+  "columns": 4,
+  "order": "row-major",
+  "frameIndexBase": 0,
+  "origin": "top-left",
+  "frameMs": 50,
+  "facing": "right",
+  "actors": {
+    "12_Elder": {
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "sequences": {
+        "idle": {
+          "file": "sheets/12_Elder_idle.png",
+          "frameCount": 32,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheets/12_Elder_walk.png",
+          "frameCount": 16,
+          "loop": true
+        },
+        "attack": {
+          "file": "sheets/12_Elder_attack.png",
+          "frameCount": 24,
+          "loop": false,
+          "event": {
+            "frame": 14,
+            "type": "treeStrike",
+            "action": "spawnRootEffect",
+            "damage": false
+          },
+          "staffContact": [
+            92,
+            106
+          ]
+        },
+        "roar": {
+          "file": "sheets/12_Elder_roar.png",
+          "frameCount": 80,
+          "loop": false,
+          "event": {
+            "frame": 20,
+            "type": "mapStun",
+            "scope": "entireMap",
+            "targets": [
+              "playerHeroes",
+              "playerTowers"
+            ],
+            "oncePerCast": true,
+            "durationMs": 2200,
+            "damage": false
+          },
+          "layers": {
+            "body": "layers/12_Elder_roar_body.png",
+            "localFx": "layers/12_Elder_roar_fx.png"
+          }
+        }
+      }
+    }
+  },
+  "effects": {
+    "roots": {
+      "file": "sheets/12_Elder_roots.png",
+      "frameCount": 16,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        80
+      ],
+      "loop": false,
+      "event": {
+        "frame": 4,
+        "type": "rootHit",
+        "damage": true,
+        "once": true
+      }
+    },
+    "crack": {
+      "file": "layers/12_Elder_crack.png",
+      "frameCount": 8,
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "loop": false,
+      "optional": true,
+      "damage": false
+    },
+    "roarScreen": {
+      "file": "layers/12_Elder_roar_screen.png",
+      "cell": [
+        320,
+        180
+      ],
+      "frameCount": 80,
+      "loop": false,
+      "space": "screen",
+      "syncTo": "roar",
+      "startFrame": 0
+    },
+    "stun": {
+      "file": "sheets/12_Elder_stun.png",
+      "cell": [
+        32,
+        20
+      ],
+      "pivot": [
+        16,
+        19
+      ],
+      "frameCount": 16,
+      "loop": true,
+      "attach": "aboveHead",
+      "whileStatus": "stunned"
+    }
+  },
+  "preview": {
+    "targetOffset": [
+      76,
+      0
+    ],
+    "rootStartFrame": 14,
+    "crackStartFrame": 14,
+    "damageFrame": 18
+  }
+}
