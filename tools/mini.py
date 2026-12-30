@@ -171,7 +171,15 @@ def stream(im, W, r):
             if n > 4:
                 for k in range(1, n - 2): px[x + k, y + 1] = (74, 166, 200, 255)
 def bridge(im, x, y, D):
-    """다리: 사용자 그림(art/spring)을 새 화풍 색으로 바꿔 놓는다"""
+    """다리. 가로 길은 돌다리(tools/stonebridge.py), 세로 길은 아직 사용자 나무다리 그림(art/spring)을 새 화풍 색으로"""
+    if D == 'EW':
+        from stonebridge import stone_ew
+        s = Image.new('RGBA', im.size); p = im.load(); q = s.load()
+        for v in range(y + 36, y + 43):  # 그림자는 물 위에만
+            for u in range(x - 38, x + 43):
+                c = p[u, v]
+                if c[2] > c[0] + 40: q[u, v] = (20, 50, 80, 80)
+        im.alpha_composite(s); im.alpha_composite(stone_ew(), (x - 46, y - 36)); return
     PAL = [(35, 19, 35), (92, 52, 46), (142, 84, 56), (184, 116, 68), (216, 152, 92), (240, 196, 132)]; b = Image.open('art/spring/' + ('09_Bridge_EW' if D == 'EW' else '10_Bridge_NS') + '.png').convert('RGBA'); p = b.load()
     for v in range(b.height):
         for u in range(b.width):
