@@ -32,9 +32,9 @@
    "installCost": 120,
    "upgradeCost": [190, 280],
    "levels": [
-    { "range": 106, "cooldown": 2.8, "damage": [11, 17] },
-    { "range": 120, "cooldown": 2.7, "damage": [23, 35] },
-    { "range": 128, "cooldown": 2.6, "damage": [34, 52], "stun": 0.8 }
+    { "range": 106, "cooldown": 2.8, "damage": [25, 38] },
+    { "range": 120, "cooldown": 2.7, "damage": [38, 56] },
+    { "range": 128, "cooldown": 2.6, "damage": [46, 69], "stun": 0.8 }
    ]
   },
   {
@@ -52,9 +52,9 @@
    "installCost": 80,
    "upgradeCost": [120, 180],
    "levels": [
-    { "range": 150, "cooldown": 0.9, "damage": [3, 6], "shots": 1 },
-    { "range": 166, "cooldown": 0.72, "damage": [6, 9], "shots": 1 },
-    { "range": 174, "cooldown": 1.05, "damage": [5, 8], "shots": 3 }
+    { "range": 150, "cooldown": 0.9, "damage": [7, 13], "shots": 1 },
+    { "range": 166, "cooldown": 0.72, "damage": [11, 17], "shots": 1 },
+    { "range": 174, "cooldown": 1.05, "damage": [7, 11], "shots": 3 }
    ]
   },
   {
@@ -72,9 +72,9 @@
    "installCost": 70,
    "upgradeCost": [110, 160],
    "levels": [
-    { "range": 150, "cooldown": 10, "damage": [2, 4], "hp": 55, "armor": 0, "summon": 3, "pierce": 1 },
-    { "range": 155, "cooldown": 10, "damage": [4, 7], "hp": 100, "armor": 0.15, "summon": 3, "pierce": 1 },
-    { "range": 160, "cooldown": 9, "damage": [7, 11], "hp": 155, "armor": 0.3, "summon": 3, "pierce": 3 }
+    { "range": 150, "cooldown": 10, "damage": [4, 7], "hp": 90, "armor": 0, "summon": 3, "pierce": 1 },
+    { "range": 155, "cooldown": 10, "damage": [6, 11], "hp": 150, "armor": 0.15, "summon": 3, "pierce": 1 },
+    { "range": 160, "cooldown": 9, "damage": [10, 15], "hp": 210, "armor": 0.3, "summon": 3, "pierce": 3 }
    ]
   },
   {
@@ -152,9 +152,9 @@
    "installCost": 90,
    "upgradeCost": [140, 210],
    "levels": [
-    { "range": 140, "cooldown": 2.1, "burn": 6.5, "duration": 4, "spread": 0, "spreadRange": 0, "explode": [0, 0] },
-    { "range": 146, "cooldown": 1.9, "burn": 10, "duration": 4.5, "spread": 2, "spreadRange": 62, "explode": [0, 0] },
-    { "range": 152, "cooldown": 1.7, "burn": 15, "duration": 5, "spread": 3, "spreadRange": 70, "explode": [14, 22] }
+    { "range": 140, "cooldown": 2.1, "burn": 12, "duration": 4, "spread": 0, "spreadRange": 0, "explode": [0, 0] },
+    { "range": 146, "cooldown": 1.9, "burn": 16, "duration": 4.5, "spread": 2, "spreadRange": 62, "explode": [0, 0] },
+    { "range": 152, "cooldown": 1.7, "burn": 20, "duration": 5, "spread": 3, "spreadRange": 70, "explode": [20, 30] }
    ]
   },
   {

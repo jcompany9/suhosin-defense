@@ -71,8 +71,18 @@ def main():
     t = cell('rooster/attack', 18, 64, 64, 6); c = pick(t, lambda x, y: x >= 43 and 20 <= y <= 52).transpose(Image.ROTATE_90); h = Image.new('RGBA', (c.width, c.height + 9)); d = ImageDraw.Draw(h); m = c.width // 2
     d.rectangle((m - 2, c.height - 3, m + 2, h.height), fill=K); d.rectangle((m - 1, c.height - 3, m + 1, h.height), fill=(180, 111, 57, 255)); d.line((m + 1, c.height - 3, m + 1, h.height), fill=(134, 71, 45, 255)); h.alpha_composite(c, (0, 0))
     o, d = done('yu', [(h, 24 - m, 2)]); dirt(o, d, 24, 7); R.append(save(o, 'yu'))
-    z = Image.new('RGBA', (432, 48), (122, 170, 92, 255))
+    # 원숭이: 말뚝에 묶은 검은 띠. 돼지: 도마 토막에 박힌 식칼
+    h = Image.new('RGBA', (26, 40)); d = ImageDraw.Draw(h); d.rectangle((9, 0, 16, 39), fill=K); d.rectangle((10, 1, 15, 39), fill=(180, 111, 57, 255)); d.line((10, 1, 10, 39), fill=(225, 152, 86, 255)); d.line((15, 1, 15, 39), fill=(134, 71, 45, 255)); d.line((11, 1, 14, 1), fill=(255, 224, 160, 255))
+    d.rectangle((7, 9, 18, 14), fill=K); d.rectangle((8, 10, 17, 13), fill=(58, 44, 60, 255)); d.line((8, 10, 17, 10), fill=(110, 92, 116, 255)); d.rectangle((14, 8, 19, 15), fill=K); d.rectangle((15, 9, 18, 14), fill=(82, 66, 87, 255))
+    for i in range(13): d.line((16 + i // 4, 15 + i, 19 + i // 4, 15 + i), fill=K); d.point((17 + i // 4, 15 + i), fill=(110, 92, 116, 255)); d.point((18 + i // 4, 15 + i), fill=(58, 44, 60, 255))
+    for i in range(9): d.line((13 - i // 5, 15 + i, 16 - i // 5, 15 + i), fill=K); d.point((14 - i // 5, 15 + i), fill=(82, 66, 87, 255))
+    d.rectangle((17, 26, 21, 27), fill=(255, 182, 71, 255)); o, d = done('ss', [(h, 11, 3)]); dirt(o, d, 24, 7); R.append(save(o, 'ss'))
+    h = Image.new('RGBA', (20, 30)); d = ImageDraw.Draw(h); d.rectangle((11, 0, 15, 11), fill=K); d.rectangle((12, 1, 14, 10), fill=(134, 71, 45, 255)); d.line((12, 1, 12, 10), fill=(225, 152, 86, 255)); d.point([(13, 3), (13, 7)], fill=(255, 224, 160, 255))
+    d.rectangle((2, 10, 17, 28), fill=K); d.rectangle((3, 11, 16, 28), fill=(163, 167, 184, 255)); d.rectangle((3, 11, 5, 28), fill=(234, 255, 251, 255)); d.rectangle((14, 11, 16, 28), fill=(108, 112, 136, 255)); d.rectangle((12, 13, 13, 14), fill=K)
+    for i in range(4): d.line((7 + i, 24 - i * 2, 9 + i, 24 - i * 2), fill=(208, 214, 226, 255))
+    o, d = done('hg', [(h, 14, 4)]); dirt(o, d, 24, 9); R.append(save(o, 'hg'))
+    z = Image.new('RGBA', (528, 48), (122, 170, 92, 255))
     for i, r in enumerate(R): z.alpha_composite(r, (i * 48, 0))
-    z.resize((2160, 240), 0).save('/tmp/fall.png')
+    z.resize((2640, 240), 0).save('/tmp/fall.png')
 if __name__ == '__main__':
     main()
