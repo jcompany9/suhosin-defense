@@ -56,7 +56,7 @@ for l in range(3):
     for p in range(4): add(f'man{l}_{p}', man(l, p), 12, 25)
     add(f'man{l}_4', man(l, 0, 1), 12, 25); add(f'man{l}_5', man(l, 0, 2), 12, 25)
 # ── 적: 사용자 그림 art/mini/foe (4칸씩, 한 장 50ms, 기준점은 motion.json). m 이동, a 공격, k 쓰러짐, x 피격(도깨비불만), b 등장(도깨비불), 덩치 p 긴팔 u 이빨 털기 i 대기, 덧니깨비 v 날기 l 착지 ──
-# 원 효과 금지: 효과 겹이 따로 있으면 몸 그림만 쓰고, 합쳐진 그림은 16번 장부터 앞쪽에 둥글게 흩어지는 잔 점을 지운다. 대장장이·두억시니·장로는 그림만 넣어 두었다(아직 안 쓴다)
+# 원 효과 금지: 효과 겹이 따로 있으면 몸 그림만 쓰고, 합쳐진 그림은 16번 장부터 앞쪽에 둥글게 흩어지는 잔 점을 지운다. 두억시니·장로는 그림만 넣어 두었다(아직 안 쓴다)
 def nodots(im, x0):
     p = im.load(); seen = set()
     for y in range(im.height):
@@ -83,6 +83,30 @@ for n, f in (('s', 'straw'), ('g', 'gate'), ('o', 'mask'), ('h', 'onggi'), ('e',
 for n, f in (('w', 'blue'), ('f', 'red')): foes(n, f, _ST + (('x', 'hit', 2, 1), ('b', 'spawn', 0, 1)))
 foes('b', 'giant', _ST + (('p', 'punch', 0, 1), ('u', 'summon', 0, 2), ('i', 'idle', 0, 2)), 192, 128, 72, 106)
 foes('z', 'tooth', (('m', 'run', 0, 1), ('a', 'bite', 0, 1), ('k', 'death', 0, 1), ('l', 'land', 0, 1)), 32, 32, 14, 27); foes('z', 'tooth', (('v', 'flight', 0, 1),), 32, 32, 16, 16)
+# 대장장이 (y): u 모루 파쇄 56장(몸+불티), v 날아오는 모루, 불기둥 fg, 불티 fr, 화살표 fi, 쇳조각 sd. 둥근 고리는 뺀다: 망치 자국의 바닥 줄, 불티가 동그랗게 퍼지는 31번 뒤, 불기둥·불티 그림의 바닥 고리
+def cut(f, i, w, h): return Image.open(f'art/mini/foe/{f}.png').convert('RGBA').crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h))
+def put1(name, c, ax, ay):
+    b = c.getbbox()
+    if b: add(name, c.crop(b), ax - b[0], ay - b[1])
+foes('y', 'smith', (('m', 'walk', 0, 1), ('k', 'death', 1, 1)), 192, 128, 72, 106)
+for i in range(24):
+    c = cut('smith_attack', i, 192, 128)
+    if i < 16: c.alpha_composite(cut('smith_attack_fx', i, 192, 128).crop((0, 0, 192, 100)))
+    put1(f'y_a{i}', c, 72, 106)
+for i in range(56):
+    c = cut('smith_swing', i, 192, 128)
+    if i < 31: c.alpha_composite(cut('smith_sparks', i, 192, 128))
+    put1(f'y_u{i}', c, 72, 106); put1(f'y_v{i}', cut('smith_anvil', i, 288, 128), 72, 106)
+def noring(c, y0):  # 바닥 고리가 있는 줄 아래로, 가로로 이어진 점만 지운다
+    p = c.load(); w, h = c.size
+    for y in range(y0, h):
+        for x in range(w): p[x, y] = (0, 0, 0, 0)
+    return c
+for i in range(12): put1(f'fg{i}', noring(cut('forge_ignite', i, 80, 96), 70), 40, 78)
+for i in range(16): put1(f'fr{i}', noring(cut('forge_ring', i, 64, 88), 64), 32, 74)
+for i in range(8): put1(f'fi{i}', cut('forge_icon', i, 32, 32), 16, 16)
+for k in range(4):
+    for i in range(12): put1(f'sd{k}_{i}', cut(f'shard_{k}', i, 24, 24), 12, 12)
 def piece(f, i, name):  # 효과 겹에서 한 조각을 가운데 기준으로
     c = Image.open(f'art/mini/foe/{f}_fx.png').convert('RGBA').crop((i % 4 * 96, i // 4 * 96, i % 4 * 96 + 96, i // 4 * 96 + 96)); b = c.getbbox(); add(name, c.crop(b), (b[2] - b[0]) // 2, (b[3] - b[1]) // 2)
 piece('egg', 13, 'egg'); piece('onggi', 13, 'fball')

@@ -1,0 +1,288 @@
+{
+  "actor": "10_Smith",
+  "skill": "anvil_shatter",
+  "name": "모루 파쇄",
+  "frameIndexBase": 0,
+  "order": "row-major",
+  "origin": "top-left",
+  "facing": "right",
+  "frameMs": 50,
+  "frames": 56,
+  "loop": false,
+  "sheets": {
+    "combined": {
+      "file": "sheets/10_Smith_anvil.png",
+      "cell": [
+        288,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "frames": 56,
+      "columns": 4,
+      "loop": false
+    },
+    "body": {
+      "file": "layers/10_Smith_body.png",
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "frames": 56,
+      "columns": 4,
+      "loop": false
+    },
+    "anvil": {
+      "file": "layers/10_Smith_anvil.png",
+      "cell": [
+        288,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "frames": 56,
+      "columns": 4,
+      "loop": false
+    },
+    "sparks": {
+      "file": "layers/10_Smith_sparks.png",
+      "cell": [
+        192,
+        128
+      ],
+      "pivot": [
+        72,
+        106
+      ],
+      "frames": 56,
+      "columns": 4,
+      "loop": false
+    },
+    "shard0": {
+      "file": "fx/Shard_0.png",
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "frames": 12,
+      "columns": 4,
+      "loop": true
+    },
+    "shard1": {
+      "file": "fx/Shard_1.png",
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "frames": 12,
+      "columns": 4,
+      "loop": true
+    },
+    "shard2": {
+      "file": "fx/Shard_2.png",
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "frames": 12,
+      "columns": 4,
+      "loop": true
+    },
+    "shard3": {
+      "file": "fx/Shard_3.png",
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "frames": 12,
+      "columns": 4,
+      "loop": true
+    },
+    "ignite": {
+      "file": "fx/Forge_ignite.png",
+      "cell": [
+        80,
+        96
+      ],
+      "pivot": [
+        40,
+        78
+      ],
+      "frames": 12,
+      "columns": 4,
+      "loop": false
+    },
+    "ring": {
+      "file": "fx/Forge_ring.png",
+      "cell": [
+        64,
+        88
+      ],
+      "pivot": [
+        32,
+        74
+      ],
+      "frames": 16,
+      "columns": 4,
+      "loop": true
+    },
+    "icon": {
+      "file": "fx/Forge_icon.png",
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": 8,
+      "columns": 4,
+      "loop": true
+    },
+    "demo": {
+      "file": "example/Smith_four_paths.png",
+      "cell": [
+        344,
+        176
+      ],
+      "pivot": [
+        119,
+        119
+      ],
+      "frames": 56,
+      "columns": 8,
+      "loop": false
+    }
+  },
+  "events": [
+    {
+      "frame": 12,
+      "timeMs": 600,
+      "event": "pitch"
+    },
+    {
+      "frame": 29,
+      "timeMs": 1450,
+      "event": "contact",
+      "offset": [
+        73,
+        -34
+      ],
+      "targets": "other_living_allies",
+      "projectilesPerTarget": 1
+    },
+    {
+      "frame": 30,
+      "timeMs": 1500,
+      "event": "shatter",
+      "hideAnvil": true,
+      "spawn": "shards"
+    }
+  ],
+  "onArrival": {
+    "removeShard": true,
+    "effects": [
+      "ignite",
+      "ring",
+      "icon"
+    ],
+    "buff": "attack_up"
+  },
+  "demo": {
+    "start": [
+      192,
+      85
+    ],
+    "pivot": [
+      119,
+      119
+    ],
+    "paths": [
+      {
+        "target": "02_Straw",
+        "shard": 0,
+        "control": [
+          128,
+          4
+        ],
+        "end": [
+          62,
+          103
+        ],
+        "arrivalFrame": 44
+      },
+      {
+        "target": "08_Broom",
+        "shard": 1,
+        "control": [
+          245,
+          24
+        ],
+        "end": [
+          301,
+          90
+        ],
+        "arrivalFrame": 43
+      },
+      {
+        "target": "05_Mask",
+        "shard": 2,
+        "control": [
+          247,
+          108
+        ],
+        "end": [
+          255,
+          119
+        ],
+        "arrivalFrame": 41
+      },
+      {
+        "target": "07_Peddler",
+        "shard": 3,
+        "control": [
+          150,
+          104
+        ],
+        "end": [
+          159,
+          142
+        ],
+        "arrivalFrame": 42
+      }
+    ],
+    "curve": "quadraticBezier",
+    "durationFromFrame": 29
+  },
+  "suggestedBalance": {
+    "attackMultiplier": 1.25,
+    "durationMs": 6000,
+    "stacking": "refresh",
+    "dealDamage": false
+  }
+}
