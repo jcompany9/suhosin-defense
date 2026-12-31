@@ -36,4 +36,21 @@ for i, n in enumerate(('HP70', 'HP40', 'HP20')):
             for q in G: p[q] = (0, 0, 0, 0)
     o.paste(im, ((i + 1) * 192, 0))
 o.save('art/mini/map/carrot_big.png')
+# 토끼가 심어 둔 가짜: 같은 모양을 진짜 당근 색으로 (몸 주황, 잎 초록, 둘레 바위는 그대로) → carrot_fake.png
+def fill(im, S):  # 테두리(어두운 점) 안쪽을 채운 자리
+    p = im.load(); T = [s for s in S if p[s][3]]; G = set(T)
+    while T:
+        x, y = T.pop()
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= q[0] < 192 and 0 <= q[1] < 192 and q not in G and p[q][3] and sum(p[q][:3]) > 170: G.add(q); T.append(q)
+    return G
+BODY, LEAF = fill(R, [(95, 90)]), fill(R, [(96, 25), (60, 36), (132, 36)]); f = o.copy(); z = f.load()
+OR = ((150, 60, 34), (196, 88, 36), (236, 122, 44), (250, 150, 62), (255, 186, 104), (255, 224, 164)); GN = ((40, 84, 52), (62, 122, 58), (92, 164, 66), (122, 192, 78), (160, 218, 100), (206, 240, 150))
+for i in range(4):
+    for S, P in ((BODY, OR), (LEAF, GN)):
+        for x, y in S:
+            c = z[i * 192 + x, y]
+            if not c[3] or sum(c[:3]) < 170: continue
+            l = (c[0] * 3 + c[1] * 5 + c[2] * 2) / 10; z[i * 192 + x, y] = (*P[0 if l < 110 else 1 if l < 150 else 2 if l < 180 else 3 if l < 200 else 4 if l < 225 else 5], 255)
+f.save('art/mini/map/carrot_fake.png')
 if __name__ == '__main__': b = Image.new('RGBA', o.size, (122, 170, 92, 255)); b.alpha_composite(o); b.resize((1536, 384), 0).save('/tmp/carrot.png')

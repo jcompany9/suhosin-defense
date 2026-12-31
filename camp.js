@@ -68,7 +68,7 @@ function home(){back(IB,.3);petals(30);const fy=FY();shrine(fy);const L=SEAT.sli
  if(tip&&clock-tip.t<2){const w=g.font&&(g.font=`bold 9px ${F.t}`,g.measureText(tip.s).width)+18,x=Math.max(w/2+4,Math.min(W-w/2-4,tip.x));wash(x-w/2,tip.y-8,w,16,'#0f1b2af1');text(tip.s,x,tip.y,9,tip.c||gold)}
  if(pop=='book')return;const n=KR.STG[sel+1],p=g.createLinearGradient(0,H-62,0,H);p.addColorStop(0,'#10142300');p.addColorStop(1,'#101423e8');g.fillStyle=p;g.fillRect(0,H-62,W,62);
  const l=SAFE[3],r=W-SAFE[1];wash(l+10,10,102,26,'#111626e8');stamp(l+15,13,32,20,'제1장',9);serif('춘화산',l+78,23,13);gear(r-24,24);hit('set',r-44,4,40,40);bookBtn(l);
- /* 전투 준비와 판 고르기 */const w=150,x=r-w-26,y=H-52-SAFE[2]*.5;redBtn('fight',x,y,w,42,'전투 준비',`1-${sel+1}  ${n?n.n:''}`);
+ /* 전투 준비와 판 고르기 */const w=150,x=r-w-26,y=H-52-SAFE[2]*.5;redBtn('fight',x,y,w,42,'전투 준비',`${KR.DAYN[sel+1]}  ${n&&n.day?n.day.t.split(' · ')[1]:''}`);
  if(sel>0)arr('prev',x-15,y+20,-1);if(sel<top())arr('next',x+w+13,y+20,1);if(sel<wmDone())for(let i=0;i<1;i++){const a=x+w-30,b=y-3;cut(a,b,28,12,'#142a2aee',2);text('깬 판',a+14,b+6.3,7.5,jade)}}
 function arr(k,x,y,d){hit(k,x-13,y-20,26,42);disc(x,y,10,down==k?'#8e202a':'#141628ed');for(let i=-4;i<=4;i++)box(x+d*(2-Math.abs(i))-1,y+i,2,1,gold)}
 /* ── 장승 도감 ── 글과 숫자는 모두 jangseung.json 에서 읽는다(kr.js dogam). 왼쪽 여덟 칸, 오른쪽 큰 그림과 설명 */

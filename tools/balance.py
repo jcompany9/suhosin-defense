@@ -21,7 +21,7 @@ for i,l in enumerate(ls):
         out+=l[pos:m.start()]+f"(DS.s={tag},hit)(";pos=m.end()
     ls[i]=out+l[pos:]
 s='\n'.join(ls);a="function hit(e,a,mg,q){"
-s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{dogam,RAT,","return{DS,dogam,RAT,")
+s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{DAYN,","return{DS,DAYN,")
 open(T+'kr.js','w').write(s);print(subprocess.run('npm run build 2>&1 | grep "완성\\|rror"',shell=True,cwd=T,capture_output=True,text=True).stdout)
 
 import asyncio,json,time
