@@ -43,8 +43,11 @@ def village(v):
     if 'water' in v: m['water'] = v['water']
     near = [p for w in O for p in w if X0 - 60 < p[0] < X1 + 60 and Y0 - 60 < p[1] < Y1 + 60]
     m['plot'] = plots(near, v['stone'], v['n'], [(x - 62, y - 62, x + 62, y + 62) for x, y in curve(v['water'], 30)] + [(355, 40, 605, 420)] if 'water' in v else (), (X0 + 40, Y0 + 40, X1 - 40, Y1 - 30)); print('길이', round(L), [round(ln(w)) for w in W]); return m
-for n, v in VIL.items(): M[n] = village(v)
-for n, m in M.items(): m.pop('bridge', None); B = cross(m); (B and m.__setitem__('bridge', B))
+for n, v in VIL.items():
+    if n in only: M[n] = village(v)  # 다시 그리는 판만 바꾼다. 나머지 판의 나무 자리는 그대로 둔다
+for n, m in M.items():
+    if n not in only: continue
+    m.pop('bridge', None); B = cross(m); (B and m.__setitem__('bridge', B))
 json.dump(M, open('kr_maps.json', 'w'), separators=(',', ':'))
 for n in only:
     if 'area' in M[n]: board(M[n], f'hub/kr_1_{n}b.webp', 100 + int(n) * 13, None, True)
