@@ -21,7 +21,7 @@ for i,l in enumerate(ls):
         out+=l[pos:m.start()]+f"(DS.s={tag},hit)(";pos=m.end()
     ls[i]=out+l[pos:]
 s='\n'.join(ls);a="function hit(e,a,mg,q){"
-s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{RAT,","return{DS,RAT,")
+s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{dogam,RAT,","return{DS,dogam,RAT,")
 open(T+'kr.js','w').write(s);print(subprocess.run('npm run build 2>&1 | grep "완성\\|rror"',shell=True,cwd=T,capture_output=True,text=True).stdout)
 
 import asyncio,json,time
@@ -48,7 +48,7 @@ def jang(m):
 if sys.argv[1]=='pair':
   # 지신 둘(교대)로 판마다 이길 확률을 맞춘다. 적 체력에 곱할 값을 찾는다: pair 목표(.6) 되풀이 판수 → /tmp/w/hp_out.json
   import math,random
-  G=float(sys.argv[2]);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))[str(n)]['hp'] for n in range(1,11)};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
+  G=float(sys.argv[2]);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))[str(n)]['hp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
   for it in range(IT):
     J=[]
     for n in H0:
@@ -69,7 +69,7 @@ if sys.argv[1]=='pver':
   # 둘 데려가기 승률: 노려/막/교대·스킬 안 씀/혼자
   import random
   Z=int(sys.argv[2]) if len(sys.argv)>2 else 8;NN='묘인축술진사오미유신해자';J=[]
-  for n in range(1,11):
+  for n in range(*(map(int,sys.argv[3].split("-")) if len(sys.argv)>3 else (1,11))):
     for a in range(12):
       for m,c in(('노려',Z),('막',2),('안씀',1),('혼자',1)):
         for r in range(c):J.append(dict(n=n,z=a,p=PL[r%3],h=[.62,.75][r%2],_m=m,**({} if m=='혼자' else dict(z2=random.choice([q for q in range(12) if q!=a]))),**M['노려' if m=='혼자' else m]))

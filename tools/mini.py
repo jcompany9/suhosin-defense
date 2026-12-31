@@ -135,7 +135,7 @@ for j in range(2): piece('egg', 19 + j, f'eggx{j}'); piece('onggi', 17 + j, f'fb
 ON = ('pink1', 'pink2', 'pink3', 'young', 'green', 'pine', 'bush', 'bushf', 'rock', 'rocks', 'stump', 'log', 'lamp', 'pagoda', 'fence', 'plot', 'stone0', 'stone1', 'stone2', 'stone3')
 OB = {}; _im = Image.open('art/mini/map/objects.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (0, 255, 0) else q for q in _im.getdata()])
 for i, n in enumerate(ON): c = _im.crop((i % 4 * 64, i // 4 * 64, i % 4 * 64 + 64, i // 4 * 64 + 64)); OB[n] = c.crop(c.getbbox())
-for n in ('rock', 'rocks', 'log', 'bush'): add('ob_' + n, OB[n], OB[n].width // 2, OB[n].height - 2)  # 막힌 길에 쌓는 것
+for i, n in enumerate(ON[:15]): add(f'tr{i}', OB[n], OB[n].width // 2, OB[n].height - 1)  # 안 열린 길을 덮는 나무와, 그 위에 다시 그릴 맵 소품
 add('plot', OB['plot'], OB['plot'].width // 2, OB['plot'].height // 2)
 _im = Image.open('art/mini/map/carrot_big.png').convert('RGBA')  # 한가운데 큰 돌당근 (tools/carrot.py)
 for k in range(4): c = _im.crop((k * 192, 0, k * 192 + 192, 192)); b = c.getbbox(); add(f'big{k}', c.crop(b), 96 - b[0], 174 - b[1])
@@ -184,7 +184,8 @@ def bridge(im, x, y, D):
             c = p[u, v]
             if c[3]: l = .3 * c[0] + .59 * c[1] + .11 * c[2]; p[u, v] = PAL[0 if l < 38 else 1 if l < 68 else 2 if l < 96 else 3 if l < 124 else 4 if l < 160 else 5] + (255,)
     s = Image.new('RGBA', im.size); ImageDraw.Draw(s).rectangle((x - 40, y + 14, x + 42, y + 24) if D == 'EW' else (x + 14, y - 40, x + 26, y + 42), fill=(20, 50, 80, 80)); im.alpha_composite(s); im.alpha_composite(b, (x - b.width // 2, y - b.height // 2))
-def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을 빈자리에 알아서 놓는다 (tools/boards.py 가 부른다)
+def board(m, out, seed=7, fix=None, bare=False):  # bare: 길과 다리를 안 그린 똑같은 맵 (안 열린 길을 덮을 때 kr.js 가 쓴다)
+    # 맵 한 장. fix 가 없으면 소품을 빈자리에 알아서 놓는다 (tools/boards.py 가 부른다)
     k = 2 / 3; ox, oy = 340, 200; w, h = 640 + ox * 2, 363 + oy * 2;  # 둘레 숲을 넉넉히: 화면을 축소해도 빈 데가 안 보이게 (kr.js 의 view)
     r = random.Random(seed); G, GL, GD = (122, 176, 92), (132, 186, 98), (92, 148, 78)
     im = Image.new('RGBA', (w, h), G); d = ImageDraw.Draw(im); PP = []
@@ -210,7 +211,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
     for y in range(h):
         for x in range(w):
             q = ds(x, y)
-            if q > 28: continue
+            if q > 28 or bare: continue
             q += 1.1 * math.sin(x / 7.3 + y / 11.1) + .8 * math.sin(y / 5.1 - x / 13.7) + .5 * math.sin(x / 2.9 + y / 3.3)
             if q < 20.6: px[x, y] = (222, 176, 122, 255)
             elif q < 21.8: px[x, y] = (206, 156, 104, 255)
@@ -227,7 +228,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
         if q < 14 and r.random() < .5:  # 길 위: 자갈·납작돌·금. 바퀴 자국은 가로로 뻗은 길에만
             lv = any(c == f and min(a, e) + 40 < x < max(a, e) - 40 and abs(y - c) < 6 for (a, c), (e, f) in SG)
             n = r.choice((30, 31)) if lv and r.random() < .6 else r.choice((24, 25, 24, 25, 26, 27, 28, 29))
-            if free(x, y, 30): lay(n, x, y, f)
+            if free(x, y, 30) and not bare: lay(n, x, y, f)
         elif 24 < q < 28 and free(x, y, 11): lay(r.choice((0, 1, 2, 3, 4)), x, y, f)  # 길가에 돋은 풀
         elif q > 32:
             k = r.random()
@@ -277,9 +278,19 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
                     if 0 <= X < w and 0 <= Y < h: mp[X, Y] = 255
                     if 0 <= X + 1 < w and 0 <= Y < h: mp[X + 1, Y] = 255
     im = Image.composite(Image.blend(im.convert('RGB'), Image.new('RGB', im.size, (34, 62, 92)), .34).convert('RGBA'), im, mk)
-    for X, Y, D in m.get('bridge', ()): bridge(im, int(X * 2 / 3 + ox), int(Y * 2 / 3 + oy), D)
+    for X, Y, D in () if bare else m.get('bridge', ()): bridge(im, int(X * 2 / 3 + ox), int(Y * 2 / 3 + oy), D)
     for n, x, y in sorted(O, key=lambda q: q[2]):
         s = OB[n]; im.paste(s, (int(x - s.width // 2), int(y - s.height + 1)), s)
+    if 'area' in m and not bare:  # 안 열린 길을 덮을 나무 자리. 길 둘레와 싸움터 안쪽을 숲처럼 촘촘히. 판마다 어떤 나무를 세울지는 kr.js 가 고른다
+        q = random.Random(seed + 5); C = []; near = lambda x, y, L, a, b: any(abs(x - c) < a and abs(y - e) < b for _, c, e in L)
+        far = [t for t in O if t[0] in KIND and not (I0 - 20 < t[1] - ox < I2 + 20 and I1 - 20 < t[2] - oy < I3 + 20)]
+        for _ in range(60000):
+            x, y = q.randrange(-10, w + 10), q.randrange(0, h + 40); X, Y = x - ox, y - oy
+            if not (I[0] - 30 < X < I[2] + 30 and I[1] - 30 < Y < I[3] + 40) and dr(x, y) > 46 or WT and dw(x, y) < 30: continue
+            if near(x, y, far, 19, 12) or near(x, y, C, 24, 16): continue
+            C.append((q.choice(KIND), x, y))
+        m['cov'] = [[ON.index(n), x - ox, y - oy] for n, x, y in sorted(C, key=lambda t: t[2])]
+        m['tr'] = [[ON.index(n), x - ox, y - oy] for n, x, y in sorted(O, key=lambda t: t[2]) if I[0] - 60 < x - ox < I[2] + 60 and I[1] - 60 < y - oy < I[3] + 90 or dr(x, y) < 80]
     im.convert('RGB').save(out, lossless=True, quality=100, method=6); return im, ox, oy
 if __name__ == '__main__':
     mx, my = 340, 200; RB = {}  # 맵 그림은 tools/boards.py
