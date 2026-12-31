@@ -23,12 +23,36 @@ function aura(x,y,r,col,h=r){g.save();g.translate(x,y);g.scale(1,h/r);const p=g.
 function wash(x,y,w,h,c){for(let j=0;j<h;j++){const a=R((1-j/h)*3+sin(j*3)*1.5+sin(j*13+1)),z=R(sin(j*5)*2+sin(j*2)+(j%6===3?-4:0));box(x+a,y+j,w-a+z,1,c)}box(x+w*.13,y-1,w*.56,1,c);box(x+w*.27,y+h,w*.67,1,c);box(x+w*.67,y+h+2,w*.12,1,c)}
 function stamp(x,y,w,h,s,n=9){cut(x,y,w,h,'#89282b',2);cut(x+1,y,w-2,h-1,'#ce3b34',1);box(x+2,y+1,w-4,1,'#fb9877');box(x+2,y+h-3,w-4,1,'#f28363');box(x+1,y+2,1,h-4,'#ffac81');box(x+w-2,y+2,1,h-4,'#ffac81');serif(s,x+w/2,y+h/2,n)}
 /* 능력치 그림: 심장(체력), 방패(방어력), 칼과 바람(공격속도), 모래시계(재사용대기시간). 13칸 도트 */
-const STC={k:'#0b0d18',r:'#e8432e',R:'#ff8a70',d:'#a02224',b:'#4f86d8',B:'#a8d0ff',n:'#2c4f96',y:'#ffc860',Y:'#fff0b0',w:'#eef4ff',g:'#a8b4cc',o:'#9a5a2c',j:'#68ffdd'},STI={
+const STC={k:'#0b0d18',r:'#e8432e',R:'#ff8a70',d:'#a02224',b:'#4f86d8',B:'#a8d0ff',n:'#2c4f96',y:'#ffc860',Y:'#fff0b0',w:'#eef4ff',g:'#a8b4cc',o:'#9a5a2c',j:'#68ffdd',G:'#6c7890'},STI={
 '체력':['.............','..kkk...kkk..','.kRRrk.krrrk.','kRRrrrkrrrrrk','kRrrrrrrrrrdk','krrrrrrrrrrdk','krrrrrrrrrddk','.krrrrrrrddk.','..krrrrrddk..','...krrrddk...','....krddk....','.....kdk.....','......k......'],
 '방어력':['......k......','....kkykk....','.kkkyyyyykkk.','.kyyBBbbbyyk.','.kyBBbbbbnyk.','.kyBbbybbnyk.','.kyBbyyybnyk.','.kybbbybbnyk.','.kyybbbbnyyk.','..kybbbnnyk..','...kyybnyk...','....kkyyk....','......kk.....'],
 '공격속도':['..........kkk','.........kwwk','jj......kwwgk','.......kwwgk.','jjjj..kwwgk..','.....kwwgk...','j.kkkwwgk....','..kykwgk.....','...kykk......','jj.kkyyk.....','..kok.kyk....','.kok...kk....','.kk..........'],
+'피해':['.....kk......','..k..kRk..k..','.kRk.kRk.kRk.','..kRkkRkkRk..','...krrrrrk...','.kkrryyyrrkk.','kRRryyYyyrRRk','.kkrryyyrrkk.','...krrrrrk...','..kRkkRkkRk..','.kRk.kRk.kRk.','..k..kRk..k..','.....kk......'],
+'씹는 피해':['.kkkkkkkkkkk.','krrrrrrrrrrrk','krwwrwwwrwwrk','kkwwkwwwkwwkk','.kwkkkwkkkwk.','.kkddkkkddkk.','.kdddddddddk.','.kkddkkkddkk.','.kwkkkwkkkwk.','kkwwkwwwkwwkk','krwwrwwwrwwrk','krrrrrrrrrrrk','.kkkkkkkkkkk.'],
+'꿰뚫기':['.............','....kkkk.....','...kbbbbk....','...kbbbbk.kk.','...kbbbbk.kyk','kkkkkkkkkkkyy','oooooooooooYy','kkkkkkkkkkkyy','...kbbbbk.kyk','...kbbbbk.kk.','...kbbbbk....','....kkkk.....','.............'],
+'불':['......k......','.....krk.....','.....krrk....','..k.krrrk....','.krkkrrrrk.k.','.krrrryrrkkrk','krrryyyrrrrrk','krryyyyyrrrdk','krryyYyyyrrdk','krryYYYyyrrdk','.kryYYYyyrdk.','..krryyyrdk..','...kkkkkkk...'],
+'옮겨붙기':['...k.........','..krk....k...','..krrk..krk..','.krrrk..krrk.','krryrrkkrrrk.','kryYyrkkryrrk','krYYyrkkryYrk','.krrrk..krrk.','..kkk....kk..','....jj...j...','..jjjjjjjjj..','....jj...j...','.............'],
+'터지기':['........yYy..','.......kYyY..','......kk.y...','.....kk......','...kkkkkk....','..knnnnnnk...','.knwwnnnnnk..','.knwnnnnnnk..','.knnnnnnnnk..','.knnnnnnnnk..','.knnnnnnnnk..','..knnnnnnk...','...kkkkkk....'],
+'돌로 굳힘':['.............','....kkkkk....','..kkwwgggkk..','.kwwggggggGk.','.kwgggggkgGk.','kwgggggkggGGk','kwggkggggggGk','kgggkgggggGGk','kggggkgkgGGGk','.kgggggkgGGk.','.kGGgGGGGGGk.','..kkkkkkkkk..','.............'],
+'굳으면 약함':['.............','..kkkkkkk....','.kwwgggGGk...','.kwgkggGGk...','.kggkggGGk...','.kgggkgGGk...','.kGGGkGGGk...','..kkkkkkk.kk.','.........krrk','........krrrk','......k.krrk.','.....krkrrk..','......kkkk...'],
+'깨질 때 피해':['.k....kk...k.','kwk..kgGk.kgk','kgGk.kGk.kgGk','.kk..kk...kk.','...yy...yy...','kk..yyyyy..kk','kgk.yYYYy.kgk','kGk..yyy..kGk','.k..yy.yy..k.','..kk.....kk..','.kwgk.k.kgGk.','.kgGkkgkkGGk.','..kkkkGkkkk..'],
+'마릿수':['.............','...kkkkk.....','..krrrrrk....','..krYrYrk....','..krrrrrkkkk.','..kkrrrkkrrrk','.kkkkkkkrYrYk','krrrrrkkrrrrk','rYrYrk..krrk.','krrrrrk..kk..','.krrrk.......','..kkk........','.............'],
+'기절':['......k......','.....kyk.....','.kkkkkYkkkkk.','.kyyyYYYyyyk.','..kyyYYYyyk..','...kyyyyyk...','...kyykyyk...','..kyyk.kyyk..','..kkk...kkk..','.jj.......jj.','j..jj...jj..j','.....jjj.....','.............'],
+'머금기':['.............','..kkkkkkkkk..','.krrrrrrrrrk.','krrrrrrrrrrrk','krrkkrrrkkrrk','krrrrrrrrrrrk','krRrrrrrrrRrk','krRRrrrrrRRrk','krrkkkkkkkrrk','krrrwkwkwrrrk','.krrrrrrrrrk.','..kkkkkkkkk..','.............'],
+'혼불':['......k......','.....kbk.....','.....kbbk....','....kbbbk....','...kbbBbbk...','..kbbBBbbbk..','..kbBBwBbbk..','.kbbBwwwBbbk.','.kbBwwwwBbbk.','.kbbBwwwBbnk.','..kbbBBBbnk..','...kbbbnnk...','....kkkkk....'],
+'지신 빠르기':['.........j...','........jjj..','.......jjjjj.','.kk......j...','kwwk.....j...','.kwwk....j...','..kwwk.......','...kwwk..k...','....kwwkkyk..','.....kwwkyk..','......kkyyk..','....kkyykkok.','.....kk...kk.'],
+'지신 힘':['......k......','.....kwk.....','.....kwk.....','.....kwgk....','.....kwgk..r.','.....kwgk.rrr','.....kwgkrrrr','.....kwgk..r.','..kkkkwgkkkr.','..kyyyyyyyk..','..kkkkokkkk..','.....kok.....','.....kkk.....'],
+'되살아나기':['.............','..kkk...kkk..','.kjjjk.kjjjk.','.kjGjjkjjGjk.','..kkjjkjjkk..','....kkkkk....','.....kjk.....','.....kjk.....','...kkkjkkk...','..kooooooook.','.kooooooooook','.kkkkkkkkkkk.','.............'],
+'범위':['......k......','.....kyk.....','....kyyyk....','.....kyk.....','..k..kkk..k..','.kykkk.kkkyk.','kyyyk.w.kyyyk','.kykkk.kkkyk.','..k..kkk..k..','.....kyk.....','....kyyyk....','.....kyk.....','......k......'],
+'걸음':['.............','...kkkkk.....','...koook.....','...koook.....','...kyyyk.....','...koook.....','...koookk....','...kooooookk.','jj.kooooooook','...kooooooook','j..kkkkkkkkkk','...kwk...kwk.','...kkk...kkk.'],
+'수호물 피해':['..k..kk..k...','.kjk.kjkkjk..','.kjjkjjkjjk..','..kjjjjjjk...','..kkkkkkkk...','.kwwggkggGk..','.kwggkgggGk..','..kgggkgGk...','..kggkggGk...','...kggkGk....','...kgkgGk....','....kgGk.....','.....kk......'],
 '재사용대기시간':['.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.','..kBw...gBk..','..kBYYYYYBk..','...kBYYYBk...','....kBYBk....','...kB.Y.Bk...','..kBw.Y..Bk..','..kBYYYYYBk..','.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.']};
-function stIcon(k,x,y){y=R(y-6.5);STI[k].forEach((l,j)=>{for(let i=0;i<l.length;i++){const c=STC[l[i]];if(c)box(x+i,y+j,1,1,c)}})}
+const STA={"방어": "방어력", "빠르기": "공격속도", "때리는 힘": "피해", "혼불 더 얻기": "혼불"};
+/* 능력치 줄: 그림과 막대. 줄이 모자라면 두 칸으로 나눈다. 그림을 누르면 이름이 잠깐 뜬다. P는 앞 단계 값 */
+let NM={k:'',t:-9};
+function stats(L,x,y,w,h,P){const two=h/L.length<15,q=two?2:1,n=Math.ceil(L.length/q),rh=Math.min(two?20:23,h/n),cw=(w-(q-1)*8)/q;L.forEach(([a,v,c,s],i)=>{const X=x+(two?i%2:0)*(cw+8),Y=y+rh*((two?i>>1:i)+.5);hit('n'+i,X-2,Y-rh/2,cw+4,rh);stIcon(a,X,Y);if(NM.k==pop+a&&clock-NM.t<1.8)text(a,X+18,Y,cw<76&&a.length>5?7.5:9,gold,'left');else if(v==null)text(s,X+18,Y,9,jade,'left');else gauge(X+18,Y,cw-18,v,P?P[i][1]:null,c,a=='재사용대기시간'?'#6fb4ff':0)});STL=L}
+let STL=[];
+function stIcon(k,x,y){k=STA[k]||k;y=R(y-6.5);STI[k].forEach((l,j)=>{for(let i=0;i<l.length;i++){const c=STC[l[i]];if(c)box(x+i,y+j,1,1,c)}})}
 /* 능력치 막대(사용자: 숫자 말고 그래프). v 지금, p 앞 단계(그보다 늘어난 만큼은 옥빛), n 칸 수 */
 function gauge(x,y,w,v,p,n,col){const h=6,a=R(w*Math.min(v,p??v)),b=R(w*v);y=R(y-3);box(x-1,y-1,w+2,h+2,'#0b0d18');box(x,y,w,h,'#30364f');box(x,y,b,h,'#68ffdd');box(x,y,a,h,col||'#ffc860');if(b){box(x,y,b,1,'#fff6d055');box(x,y+h-1,b,1,'#0b0d1840')}for(let i=1;i<(n||10);i++)box(x+R(w*i/(n||10)),y,n?2:1,h,n?'#0b0d18':'#0b0d1890')}
 const hit=(k,x,y,w,h)=>HIT.push([k,x,y,w,h]);
@@ -71,7 +95,8 @@ let bk=0,bl=1,bt=0;const DG=KR.dogam;
 function wrap(s,w,n){g.font=`bold ${n}px ${F.t}`;const o=[];let a='';for(const t of s.split(' ')){const b=a?a+' '+t:t;if(a&&g.measureText(b).width>w){o.push(a);a=t}else a=b}if(a)o.push(a);return o}
 /* 지금 보일 장면 번호: 잠깐 서 있다가 한 번씩 공격한다 */
 function bkN(k){const q=DG.seq(k),T=q.reduce((a,b)=>a+b[1],0);let t=(clock-bt)%(T+2.2);if(t<T)for(const[n,d]of q){if(t<d)return n;t-=d}return Math.floor(clock*7)%8}
-const TALL={};function bkTall(k){if(TALL[k])return TALL[k];let m=60;for(let l=1;l<=3;l++)for(let i=0;i<20;i++){const q=DG.size(k,l,i);if(q)m=Math.max(m,q[5])}return TALL[k]=m}
+const TALL={};const WIDE={};function bkWide(k){/* 밑동에서 왼쪽·오른쪽으로 가장 멀리 나가는 만큼 */if(WIDE[k])return WIDE[k];const o=[20,20];for(let l=1;l<=3;l++)for(let i=0;i<20;i++){const q=DG.size(k,l,i);if(q){o[0]=Math.max(o[0],q[4]);o[1]=Math.max(o[1],q[2]-q[4])}}return WIDE[k]=o}
+function bkTall(k){if(TALL[k])return TALL[k];let m=60;for(let l=1;l<=3;l++)for(let i=0;i<20;i++){const q=DG.size(k,l,i);if(q)m=Math.max(m,q[5])}return TALL[k]=m}
 function coin(x,y){disc(x,y,3,'#0c62d8');disc(x,y,2,'#30c8ff');box(x-1,y-1,2,2,'#ecffff')}
 function book(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const l=SAFE[3]+10,r=W-SAFE[1]-10,k=DG.ks[bk],t=DG.TW[k],h=H>300?272:H-44-SAFE[2]*.5,y0=R(Math.max(36,(H-h)/2+8));
  serif('장승 도감',l+4,y0-16,14,gold,'left');cut(r-26,y0-28,26,22,'#262a3c',3);for(let i=-4;i<=4;i++){box(r-14+i,y0-18+i,2,2,paper);box(r-14-i,y0-18+i,2,2,paper)}hit('x',r-40,y0-36,50,36);
@@ -79,12 +104,11 @@ function book(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const l=SAFE[3]+
   const n=q=='gr'?'할아버지':DG.TW[q].name.split(' ').pop();text(n,x+tw/2,y+th-11,n.length>4&&tw<50?7.5:8.5,on?gold:soft)});
  /* 오른쪽 */const X=l+4*(tw+3)+4,w=r-X,pw=R(Math.min(150,w*.44)),ph=h-(H>300?92:71),tx=X+pw+8,tr=r-10,TW2=tr-tx;cut(X,y0,w,h,'#d8a765',4);cut(X+1,y0+1,w-2,h-2,'#171b2df8',4);
  cut(X+7,y0+7,pw-6,ph-6,'#28344a',3);{const y=y0+7;box(X+9,y+ph-40,pw-10,30,'#33513f');box(X+9,y+ph-40,pw-10,1,'#5b7d52')}
- const px=R(X+4+pw/2),py=y0+ph-10,/* 입을 가장 크게 벌린 장면도 안 잘리게. 도트가 고르게 화면 점의 정수배로 */z=Math.min(2,Math.floor((ph-24)/bkTall(k)*PX)/PX);ell(px,py+2,34,7,'#10182080');g.save();g.beginPath();g.rect(X+8,y0+8,pw-8,ph-8);g.clip();DG.pic(g,k,bl,bkN(k),px,py,z);g.restore();hit('pic',X+7,y0+7,pw-6,ph-6);
+ const[wl,wr]=bkWide(k),py=y0+ph-10,/* 입을 가장 크게 벌린 장면도 안 잘리게. 도트가 고르게 화면 점의 정수배로 */z=Math.max(1,Math.floor(Math.min(2,(ph-24)/bkTall(k),(pw-12)/(wl+wr))*PX))/PX,px=R((X+4+pw/2+(wl-wr)/2*z)*PX)/PX;ell(px,py+2,34,7,'#10182080');g.save();g.beginPath();g.rect(X+8,y0+8,pw-8,ph-8);g.clip();DG.pic(g,k,bl,bkN(k),px,py,z);g.restore();hit('pic',X+7,y0+7,pw-6,ph-6);
  /* 단계 고르기 */const by=y0+ph+4,bw=R((pw-10)/3);for(let i=1;i<=3;i++){const x=X+7+(i-1)*(bw+2),on=i==bl;hit('l'+i,x-1,by-3,bw+2,28);cut(x,by,bw,21,on?'#bd302e':'#262a3c',3);if(on)box(x+3,by+1,bw-6,1,'#ffbc72');text(i+'단계',x+bw/2,by+11,9,on?paper:'#b9b5c4')}
  /* 글 */let y=y0+17;const nn=t.name.length>8&&TW2<130?10.5:13;serif(t.name,tx,y,nn,gold,'left');y+=15;text(t.abilityName,tx,y,9.5,jade,'left');g.font=`bold 9.5px ${F.t}`;const aw=g.measureText(t.abilityName).width+7;if(aw+50<TW2)text(t.attackType,tx+aw,y,8,'#a7a3b8','left');y+=14;
  for(const s of wrap(t.description,TW2,9)){text(s,tx,y,9,soft,'left');y+=12}y+=1;box(tx,y-4,TW2,1,'#735054');y+=5;
- const S=DG.stat(k,bl),P=bl>1?DG.stat(k,bl-1):S,rh=Math.min(13,(y0+ph+14-y)/(S.length+1));const row=(a,b,c,ic)=>{text(a,tx,y,8.5,'#c4bfd0','left');text(b,tr,y,9,c,'right');if(ic){g.font=`bold 9px ${F.t}`;coin(tr-g.measureText(b).width-6,y)}y+=rh};
- row(bl>1?`${bl}단계로 키우기`:'세우기',String(t.C[bl-1]),'#8fdcff',1);{const lw=52;S.forEach((o,i)=>{text(o[0],tx,y,8.5,'#c4bfd0','left');gauge(tx+lw,y,TW2-lw,o[1],bl>1?P[i][1]:null,o[2]);y+=rh})}
+ const S=DG.stat(k,bl),P=bl>1?DG.stat(k,bl-1):null,v=String(t.C[bl-1]);text(bl>1?`${bl}단계로 키우기`:'세우기',tx,y+1,8.5,'#c4bfd0','left');text(v,tr,y+1,9,'#8fdcff','right');g.font=`bold 9px ${F.t}`;coin(tr-g.measureText(v).width-6,y+1);y+=8;stats(S,tx,y,TW2,y0+ph+(H>300?28:25)-y,P);
  /* 아래: 놓을 자리와 옛이야기 */let ly=y0+ph+(H>300?40:36);box(X+8,ly-7,w-16,1,'#735054');ly+=2;const pl='어울리는 자리';text(pl,X+9,ly+1,8,gold,'left');g.font=`bold 8px ${F.t}`;text(t.placement,X+9+g.measureText(pl).width+6,ly+1,8.5,soft,'left');ly+=12;for(const s of wrap(t.lore,w-18,8)){text(s,X+9,ly,8,'#b9b0a8','left');ly+=10.5}}
 /* ── 지신 도감·요괴 도감 ── (사용자 그림: 얼굴, 스킬 그림, 요괴 얼굴) 왼쪽 네 칸씩, 오른쪽 위 그림과 능력치, 아래 설명. 숫자와 말은 kr.js codex 에서 읽는다 */
 const CX2=KR.codex,CB={god:0,foe:0};let cm=0,ct=0,MET={};
@@ -101,7 +125,7 @@ function codex(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const god=pop==
  let y=y0+18;if(!ok){serif('???',tx,y,13,gold,'left');y+=20;for(const s of wrap('아직 만나지 못한 요괴야. 싸움터에서 만나면 열려.',TW2,9)){text(s,tx,y,9,'#a7a3b8','left');y+=12}return}
  serif(god?`${D.n} · ${NAME[CX2.PKR.indexOf(k)]}`:D.n,tx,y,D.n.length>7&&TW2<120?10.5:13,gold,'left');if(god)text('Lv'+D.lv,tr,y,9.5,jade,'right');else if(D.big&&TW2>100)text('두목',tr,y,9,'#ff9a80','right');y+=16;
  if(god){for(const s of wrap(CX2.PKD[k][1],TW2,9)){text(s,tx,y,9,soft,'left');y+=12}y+=1}box(tx,y-4,TW2,1,'#735054');y+=6;
- if(god){/* 지신 능력치는 글자 대신 그림(사용자). 모래시계 막대만 길수록 오래 기다린다는 뜻이라 푸른색 */const rh=Math.min(23,(y0+vh+2-y)/D.s.length);y+=rh/2-5;for(const[a,b,,s]of D.s){stIcon(a,tx,y);b==null?text(s,tx+20,y,9,jade,'left'):gauge(tx+20,y,TW2-20,b,null,0,a=='재사용대기시간'?'#6fb4ff':0);y+=rh}}else{const rh=Math.min(15,(y0+ph+20-y)/D.s.length);for(const[a,b,n,s]of D.s){text(a,tx,y,8.5,'#c4bfd0','left');b==null?text(s,tr,y,9,jade,'right'):gauge(tx+50,y,TW2-50,b,null,n);y+=rh}}
+ stats(D.s,tx,y-6,TW2,(god?y0+vh:y0+ph+22)-y+4);
  /* 아래 띠: 지신은 스킬, 요괴는 조심할 점 */const ly=y0+ph+30,x0=X+9;box(X+8,ly-1,w-16,1,'#735054');if(god){const s=48;CX2.cell(g,'skill',k,x0,ly+3);let q=ly+11;serif(CX2.SKN[k],x0+s+8,q,11.5,gold,'left');q+=14;for(const t of wrap(CX2.PKD[k][2],w-s-28,8.5)){text(t,x0+s+8,q,8.5,soft,'left');q+=11}}else{let q=ly+12;for(const t of wrap(D.t,w-20,9.5)){text(t,x0,q,9.5,soft,'left');q+=13}}}
 function cAct(k){if(k=='x')pop='';else if(k[0]=='c'&&k!='car'){const n=+k.slice(1);if(!(n<cList().length))return;/* 다른 도감에서 남은 칸이 눌려도 멈추지 않게 */CB[pop]=n;if(!cOk(CB[pop]))cm=0;ct=clock}else if(k[0]=='m'&&k[1]<3){cm=+k[1];ct=clock}else return;sfx('put')}
 /* ── 수호물 도감과 이야기 ── (사용자 시안 Relic_Camp와 대본 여섯 편, story.json). 이야기는 그날에 닿으면 열린다. 두 화면은 야영지 대신 그린다 */
@@ -133,7 +157,7 @@ function setP(){box(0,0,W,H,'#0c1023bb');HIT=[];hit('x',0,0,W,H);const w=228,h=2
 /* ── 누르기 ── */
 const at=(x,y)=>{for(let i=HIT.length-1;i>=0;i--){const[k,a,b,w,h]=HIT[i];if(x>=a&&x<a+w&&y>=b&&y<b+h)return k}return null};
 function act(k){const S=Q.S;if(!k)return;
- if(pop=='relic'||pop=='story'){rAct(k);return}if(pop=='god'||pop=='foe'){cAct(k);return}
+ if(/^n\d+$/.test(k)&&STL[k.slice(1)]){NM={k:pop+STL[k.slice(1)][0],t:clock};sfx('put');return}if(pop=='relic'||pop=='story'){rAct(k);return}if(pop=='god'||pop=='foe'){cAct(k);return}
  if(pop=='book'){if(k=='x')pop='';else if(k=='pic')bt=clock;else if(k[0]=='b'){bk=+k.slice(1);bl=1;const q=DG.seq(DG.ks[bk]).reduce((a,b)=>a+b[1],0);bt=clock-q-1.6}else if(k[0]=='l'){bl=+k[1];bt=clock}else return;sfx('put');return}
  if(pop){if(k=='x')pop='';else if(k=='snd'){S.snd=cyc(S.snd);sfx('sword')}else if(k=='bgm')S.bgm=cyc(S.bgm??1);else if(k=='fx')S.nofx=S.nofx?0:1;else if(k=='fs')fsToggle();else if(k=='title'){pop='';scene='title'}else return;sfx('put');save();return}
  if(k=='go'){scene='home';clock=0;tip=null;sfx('put')}else if(k=='set'){pop='set';sfx('put')}else if(k=='relic'){pop='relic';sfx('put')}else if(k=='god'||k=='foe'){cOpen(k);sfx('put')}else if(k=='book'){pop='book';bl=1;bt=clock;sfx('put')}else if(k=='prev'||k=='next'){sel=Math.max(0,Math.min(top(),sel+(k=='next'?1:-1)));sfx('put')}
