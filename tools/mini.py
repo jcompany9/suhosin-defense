@@ -309,9 +309,9 @@ if __name__ == '__main__':
     # 소(축): 모든 그림 160×128, 발 (68,102). 시전+모루 강타는 8칸씩 88장, 나머지는 4칸씩
     im = Image.open('art/mini/ox/skill.png').convert('RGBA')
     for i in range(88): c = im.crop((i % 8 * 160, i // 8 * 128, i % 8 * 160 + 160, i // 8 * 128 + 128)); b = c.getbbox(); add(f'ox_sk{i}', c.crop(b), 68 - b[0], 102 - b[1])
-    # 내려찍기(평소 공격) 44장
-    im = Image.open('art/mini/ox/slam.png').convert('RGBA')
-    for i in range(44): c = im.crop((i % 4 * 160, i // 4 * 128, i % 4 * 160 + 160, i // 4 * 128 + 128)); b = c.getbbox(); add(f'ox_slam{i}', c.crop(b), 68 - b[0], 102 - b[1])
+    # 가로 휘두르기(평소 공격) 40장, 8칸씩
+    im = Image.open('art/mini/ox/attack.png').convert('RGBA')
+    for i in range(40): c = im.crop((i % 8 * 160, i // 8 * 128, i % 8 * 160 + 160, i // 8 * 128 + 128)); b = c.getbbox(); add(f'ox_atk{i}', c.crop(b), 68 - b[0], 102 - b[1])
     def ox(f): im = Image.open(f'art/mini/ox/{f}.png').convert('RGBA'); return [im.crop((x, y, x + 160, y + 128)) for y in range(0, im.height, 128) for x in range(0, 640, 160)]
     def putx(n, i, f, ay=102): b = f.getbbox(); add(f'ox_{n}{i}', f.crop(b), 68 - b[0], ay - b[1])
     for n, f in (('idle', 'idle'), ('run', 'walk')):  # 지신은 모두 걷는다(사용자): run 이름에 걷는 그림을 넣는다

@@ -27,9 +27,8 @@ def main():
     o, d = done('tg', [(h, 24 - h.width // 2, 44 - h.height)])
     b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'tg'))
     # 소: 귀골봉은 자루를 땅에 박고 해골 머리가 위로
-    c = Image.open('art/mini/ox/club.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 6)); h.paste(c, (0, 0))  # club.png: 공격 11번 장에서 떼어 냄. 손에 가렸던 자루는 이어 그린다
-    for i in range(6): h.paste(c.crop((0, c.height - 6 + i, c.width, c.height - 5 + i)), (0, c.height + i))
-    o, d = done('ox', [(h, 18, 43 - h.height)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'ox'))
+    h = Image.open('art/mini/ox/club.png').convert('RGBA')  # club.png: 새 그림(Chuk34)에서 자루·해골·불꽃 레이어만 뽑은 것
+    o, d = done('ox', [(h, 16, 3)]); b = [x for x in range(48) if o.getpixel((x, 40))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'ox'))
     # 개: 기관총을 총구부터 박고, 개머리판에 빨간 머리띠를 묶는다
     t = cell('dog/idle', 0, 160, 128, 4); g = pick(t, lambda x, y: x >= 70 and 90 <= y <= 97)
     for y in range(g.height):  # 총을 쥔 손의 살색은 외곽선으로 덮는다 (금빛 탄알은 남긴다)
