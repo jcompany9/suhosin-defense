@@ -57,7 +57,7 @@
   },
   {
    "id": "ro",
-   "name": "뿌리장승",
+   "name": "뿌리",
    "level": 3,
    "abilityName": "썩은 나무의 자식들",
    "attackType": "소환형",
@@ -95,7 +95,7 @@
   },
   {
    "id": "bs",
-   "name": "돌장승 벅수",
+   "name": "벅수",
    "level": 3,
    "abilityName": "굳어라",
    "attackType": "행동 제어형",
@@ -114,7 +114,7 @@
   },
   {
    "id": "mb",
-   "name": "귀면장승 먹보",
+   "name": "먹보",
    "level": 3,
    "abilityName": "꿀꺽퉤",
    "attackType": "씹기형",
@@ -133,7 +133,7 @@
   },
   {
    "id": "bm",
-   "name": "도깨비불 장승 불먹이",
+   "name": "불먹이",
    "level": 3,
    "abilityName": "귀화전염",
    "attackType": "지속 피해형",
@@ -152,7 +152,7 @@
   },
   {
    "id": "ms",
-   "name": "무당장승 만신",
+   "name": "만신",
    "level": 3,
    "abilityName": "신내림",
    "attackType": "지신 강화형",
