@@ -4,11 +4,11 @@
 재기:   python3 -B tools/balance.py ver  → 노려 쓰기/막 쓰기/안 쓰기/장승 없이 승률과 장승이 준 피해 몫"""
 import sys,os
 os.makedirs('/tmp/w/tb/dist',exist_ok=True)
-for q in('art','hub','node_modules','sfx','tools'):
+for q in('art','hub','node_modules','snd','tools'):
   if os.path.exists('/home/claude/suhosin-defense/'+q) and not os.path.exists('/tmp/w/tb/'+q):os.symlink('/home/claude/suhosin-defense/'+q,'/tmp/w/tb/'+q)
 import re,os,subprocess
 R='/home/claude/suhosin-defense/';T='/tmp/w/tb/'
-os.system(f'cd {R};cp *.js *.json *.html *.mjs *.png *.mp3 build.sh {T}')
+os.system(f'cd {R};cp *.js *.json *.html *.mjs {T}')
 ls=open(R+'kr.js').read().split('\n');fn=''
 for i,l in enumerate(ls):
     out='';pos=0

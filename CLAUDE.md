@@ -1,6 +1,6 @@
-# 수호신 디펜스 (12지신 자리 싸움 디펜스)
+# 십이지신 디펜스
 
-모바일 웹 디펜스 게임. 결과물은 `dist/index.html` 한 장 (그림·소리 모두 안에 들어감).
+가로 화면 모바일 웹 디펜스 게임(킹덤러쉬식). 결과물은 `dist/index.html` 한 장 (그림·소리 모두 안에 들어감).
 
 ## 먼저 읽을 것
 - `docs/기획서.md` 앞으로 만들 게임 (정한 것 / 안 정한 것 / 하지 않기로 한 것). **"아직 안 정한 것"은 확인받기 전에 만들지 않는다**
@@ -18,27 +18,11 @@
 
 ## 만들기 / 확인
 - `npm install` 후 `npm run build` → `dist/index.html`
-- `npm run sim` : 1장 진행 속도 자동 시뮬 (node)
-- `tools/t.py 시나리오.json` : playwright로 화면 찍기 (390×760). `tools/tv.py 시나리오.json 폭 높이`
-  - 테스트에선 `__g.auto=0` 이라 그리기를 직접 불러야 한다 (`__g.tick`, `__g.draw`)
+- `python3 -B tools/balance.py pver 판수` : 날마다 자동 승률 (목표 60%쯤)
+- 화면 글을 새로 쓰면 `python3 -B tools/camp_font.py` (글꼴에 새 글자 넣기)
 
 ## 파일
-- `rule.js` 규칙 (적, 지신, 스킬, 웨이브, 저장). `plan.js` 길·자리·타일 맵 (`CHAPTERS`, `tileMap`, `setTW`)
-- `map.js` 맵 그림 그리기. `main_body.js` 화면 그리기·카메라·미니맵. `ui.js` 터치·버튼·소리
-- `head.js` / `head.html` 시작 부분과 화면 틀. `data.js` + `sp_atlas.png` 캐릭터 그림 묶음 (atlas)
-- `build.sh` 순서: head.js, map.js, sfx_part.js, main_body.js, ui.js, yard.js, wide.js 를 이어 붙인 뒤 esbuild
-
-## 맵
-- 타일 하나는 설계상 300×360칸. 실제 너비 TW는 화면 비율 따라 300~370칸 (`setTW`, `Q.retile`)
-- 길이가 늘어난 만큼 적이 빨리 걸어 도착 시간은 같다 (`R.SPD`)
-- 1장 가로, 2장 세로 등반, 3장 꺾인 길. 상하좌우 칸 넘기기, 격자 미니맵
-
-- 위는 세로 게임 이야기다. **가로판 맵은 `maps_wide.json`** 에 적고 `python3 tools/tilemap.py`로 그림을 뽑는다 (`docs/소스규칙.md` 10번). 자리·지형은 `tools/seats_wide.py`가 고른다
-
-## 그림 (art/)
-- 지신 번호 → 그림 번호: ZW=[4,5,0,1,2,6,7,8,9,10,11,12] (쥐 0→4, 호랑이 2→0, 원숭이 8→9)
-- 모든 프레임: `art/frames/<이름>/<번호>.png` + `art/frames.json` (기준점 dx,dy)
-- `python3 art/pack.py` → sp_atlas.png + data.js 다시 만들기. 새 그림은 frames에 넣고 json에 한 줄 추가
-- 새로 뽑은 원본: 호랑이 pt3·pt5·pt6·pt8, 원숭이 pmk, 쥐 pr8, 나머지 pl
-
-`HANDOFF.md`는 지난 작업 기록이다. 옛 규칙이 섞여 있으니 왜 그렇게 했는지 찾아볼 때만 본다.
+- `base.js` 저장·소리·전체 화면. `kr.js` 싸움터. `camp.js` 첫 화면·야영지·도감·이야기. `head.html` 화면 틀
+- `kr_stage.json` 날마다 웨이브·날씨, `kr_maps.json` 길·터, `jangseung.json` 장승, `story.json` 이야기
+- `tools/mini.py` 캐릭터 그림 묶음(`hub/mini.png`), `tools/boards.py` 맵 바닥
+- `old/` 예전 게임 보관. 빌드에 안 들어간다. 왜 그렇게 했는지 찾아볼 때만 본다
