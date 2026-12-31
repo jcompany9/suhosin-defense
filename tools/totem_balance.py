@@ -48,7 +48,7 @@ def jang(m):
 
 
 import random
-a="[P.p].filter(k=>kit.includes(k))";assert JS.count(a)==1;JS=JS.replace(a,"[P.p]");JS=JS.replace("const pri={","const pri=P.pri||{");JS=JS.replace("K.load(n,P.z??0,P.z2);","for(const k in P.tw||{})for(let i=0;i<3;i++)for(const v in P.tw[k])K.TW[k].levels[i][v]=P.tw[k][v][i];K.load(n,P.z??0,P.z2);")
+a="[P.p].filter(k=>kit.includes(k))";assert JS.count(a)==1;JS=JS.replace(a,"[P.p]");JS=JS.replace("const pri={","const pri=P.pri||{");JS=JS.replace("K.load(n,P.z??0,P.z2);","K.kit=P.pri?[...new Set(P.pri)]:null;for(const k in P.tw||{})for(let i=0;i<3;i++)for(const v in P.tw[k])K.TW[k].levels[i][v]=P.tw[k][v][i];K.load(n,P.z??0,P.z2);")
 a=" const O=[];const m=PL.length;";assert JS.count(a)==1;JS=JS.replace(a," if(P.nr){/* 만신은 지신이 서는 곳에서 가장 가까운 터에 */const RT0=K.STG[n].rt||[0],md=(RT0.length>1?(K.map.plaza?K.LEN-100*(P.h>.7?.6:1.6):K.LEN*P.h):K.LEN*P.h),q=K.at(RT0[0]*5+2,md),j=PL.reduce((a,b)=>Math.hypot(map.plot[b][0]-q[0],map.plot[b][1]-q[1])<Math.hypot(map.plot[a][0]-q[0],map.plot[a][1]-q[1])?b:a);PL.splice(PL.indexOf(j),1);PL.splice(1,0,j)}"+a)
 SETS=json.load(open('/tmp/w/sets.json'))
 KS=['ch','ji','ro','gr','bs','mb','bm','ms'];C=int(sys.argv[2]);random.seed(4)
