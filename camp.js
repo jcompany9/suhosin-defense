@@ -100,7 +100,7 @@ function book(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const l=SAFE[3]+
  /* 글 */let y=y0+17;const nn=t.name.length>8&&TW2<130?10.5:13;serif(t.name,tx,y,nn,gold,'left');y+=15;text(t.abilityName,tx,y,9.5,jade,'left');g.font=`bold 9.5px ${F.t}`;const aw=g.measureText(t.abilityName).width+7;if(aw+50<TW2)text(t.attackType,tx+aw,y,8,'#a7a3b8','left');y+=14;
  for(const s of wrap(t.description,TW2,9)){text(s,tx,y,9,soft,'left');y+=12}y+=1;box(tx,y-4,TW2,1,'#735054');y+=5;
  const S=DG.stat(k,bl),P=bl>1?DG.stat(k,bl-1):null,v=String(t.C[bl-1]);text(bl>1?`${bl}단계로 키우기`:'세우기',tx,y+1,8.5,'#c4bfd0','left');text(v,tr,y+1,9,'#8fdcff','right');g.font=`bold 9px ${F.t}`;coin(tr-g.measureText(v).width-6,y+1);y+=8;stats(S,tx,y,TW2,y0+ph+(H>300?28:25)-y,P);
- /* 아래: 옛이야기 */let ly=y0+ph+(H>300?40:36);box(X+8,ly-7,w-16,1,'#735054');ly+=2;ly+=2;for(const s of wrap(t.lore,w-18,9)){text(s,X+9,ly,9,'#b9b0a8','left');ly+=12}}
+ /* 아래: 장승 이야기 */let ly=y0+ph+(H>300?40:36);box(X+8,ly-7,w-16,1,'#735054');ly+=H>300?4:2;const ln=9;for(const s of wrap(t.lore,w-18,ln)){text(s,X+9,ly,ln,'#d3c9bd','left');ly+=ln+2}}
 /* ── 지신 도감·요괴 도감 ── (사용자 그림: 얼굴, 스킬 그림, 요괴 얼굴) 왼쪽 네 칸씩, 오른쪽 위 그림과 능력치, 아래 설명. 숫자와 말은 kr.js codex 에서 읽는다 */
 const CX2=KR.codex,CB={god:0,foe:0};let cm=0,ct=0,MET={};
 const cList=()=>pop=='god'?CX2.PKR:CX2.FKS,cOk=i=>pop=='god'||!!MET[CX2.FKS[i]];
