@@ -22,8 +22,15 @@ function aura(x,y,r,col,h=r){g.save();g.translate(x,y);g.scale(1,h/r);const p=g.
 /* 붓으로 쓸어 칠한 띠 */
 function wash(x,y,w,h,c){for(let j=0;j<h;j++){const a=R((1-j/h)*3+sin(j*3)*1.5+sin(j*13+1)),z=R(sin(j*5)*2+sin(j*2)+(j%6===3?-4:0));box(x+a,y+j,w-a+z,1,c)}box(x+w*.13,y-1,w*.56,1,c);box(x+w*.27,y+h,w*.67,1,c);box(x+w*.67,y+h+2,w*.12,1,c)}
 function stamp(x,y,w,h,s,n=9){cut(x,y,w,h,'#89282b',2);cut(x+1,y,w-2,h-1,'#ce3b34',1);box(x+2,y+1,w-4,1,'#fb9877');box(x+2,y+h-3,w-4,1,'#f28363');box(x+1,y+2,1,h-4,'#ffac81');box(x+w-2,y+2,1,h-4,'#ffac81');serif(s,x+w/2,y+h/2,n)}
+/* 능력치 그림: 심장(체력), 방패(방어력), 칼과 바람(공격속도), 모래시계(재사용대기시간). 13칸 도트 */
+const STC={k:'#0b0d18',r:'#e8432e',R:'#ff8a70',d:'#a02224',b:'#4f86d8',B:'#a8d0ff',n:'#2c4f96',y:'#ffc860',Y:'#fff0b0',w:'#eef4ff',g:'#a8b4cc',o:'#9a5a2c',j:'#68ffdd'},STI={
+'체력':['.............','..kkk...kkk..','.kRRrk.krrrk.','kRRrrrkrrrrrk','kRrrrrrrrrrdk','krrrrrrrrrrdk','krrrrrrrrrddk','.krrrrrrrddk.','..krrrrrddk..','...krrrddk...','....krddk....','.....kdk.....','......k......'],
+'방어력':['......k......','....kkykk....','.kkkyyyyykkk.','.kyyBBbbbyyk.','.kyBBbbbbnyk.','.kyBbbybbnyk.','.kyBbyyybnyk.','.kybbbybbnyk.','.kyybbbbnyyk.','..kybbbnnyk..','...kyybnyk...','....kkyyk....','......kk.....'],
+'공격속도':['..........kkk','.........kwwk','jj......kwwgk','.......kwwgk.','jjjj..kwwgk..','.....kwwgk...','j.kkkwwgk....','..kykwgk.....','...kykk......','jj.kkyyk.....','..kok.kyk....','.kok...kk....','.kk..........'],
+'재사용대기시간':['.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.','..kBw...gBk..','..kBYYYYYBk..','...kBYYYBk...','....kBYBk....','...kB.Y.Bk...','..kBw.Y..Bk..','..kBYYYYYBk..','.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.']};
+function stIcon(k,x,y){y=R(y-6.5);STI[k].forEach((l,j)=>{for(let i=0;i<l.length;i++){const c=STC[l[i]];if(c)box(x+i,y+j,1,1,c)}})}
 /* 능력치 막대(사용자: 숫자 말고 그래프). v 지금, p 앞 단계(그보다 늘어난 만큼은 옥빛), n 칸 수 */
-function gauge(x,y,w,v,p,n){const h=6,a=R(w*Math.min(v,p??v)),b=R(w*v);y=R(y-3);box(x-1,y-1,w+2,h+2,'#0b0d18');box(x,y,w,h,'#30364f');box(x,y,b,h,'#68ffdd');box(x,y,a,h,'#ffc860');if(b){box(x,y,b,1,'#fff6d055');box(x,y+h-1,b,1,'#0b0d1840')}for(let i=1;i<(n||10);i++)box(x+R(w*i/(n||10)),y,n?2:1,h,n?'#0b0d18':'#0b0d1890')}
+function gauge(x,y,w,v,p,n,col){const h=6,a=R(w*Math.min(v,p??v)),b=R(w*v);y=R(y-3);box(x-1,y-1,w+2,h+2,'#0b0d18');box(x,y,w,h,'#30364f');box(x,y,b,h,'#68ffdd');box(x,y,a,h,col||'#ffc860');if(b){box(x,y,b,1,'#fff6d055');box(x,y+h-1,b,1,'#0b0d1840')}for(let i=1;i<(n||10);i++)box(x+R(w*i/(n||10)),y,n?2:1,h,n?'#0b0d18':'#0b0d1890')}
 const hit=(k,x,y,w,h)=>HIT.push([k,x,y,w,h]);
 function redBtn(k,x,y,w,h,label,sub,n=15){hit(k,x,y,w,h);const m=x+w/2,cy=y+h/2,p=down==k?1:0;y+=p;wash(x-1,y+2-p,w+2,h+1,'#251228dd');wash(x,y,w,h,'#8e202a');wash(x+1,y+1,w-2,h-4,p?'#a52a2a':'#bd302e');wash(x+3,y+2,w-7,3,'#d74231');box(x+10,y+1,w-23,1,'#ffbc72');box(x+19,y+h-3,w-27,1,'#ed8854');for(const a of[x+13,x+w-13]){diamond(a,cy-1+p,3,gold);diamond(a,cy-1+p,1,'#ac2926')}serif(label,m,cy+(sub?-6:0)+p,n);if(sub)text(sub,m,cy+10+p,9,'#ffedbc')}
 function gear(x,y){disc(x,y,14,'#141628ed');for(let i=0;i<8;i++)box(R(x+7*cos(i*PI/4))-1,R(y+7*sin(i*PI/4))-1,3,3,paper);disc(x,y,6,paper);disc(x,y,3,mid)}
@@ -94,7 +101,7 @@ function codex(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const god=pop==
  let y=y0+18;if(!ok){serif('???',tx,y,13,gold,'left');y+=20;for(const s of wrap('아직 만나지 못한 요괴야. 싸움터에서 만나면 열려.',TW2,9)){text(s,tx,y,9,'#a7a3b8','left');y+=12}return}
  serif(god?`${D.n} · ${NAME[CX2.PKR.indexOf(k)]}`:D.n,tx,y,D.n.length>7&&TW2<120?10.5:13,gold,'left');if(god)text('Lv'+D.lv,tr,y,9.5,jade,'right');else if(D.big&&TW2>100)text('두목',tr,y,9,'#ff9a80','right');y+=16;
  if(god){for(const s of wrap(CX2.PKD[k][1],TW2,9)){text(s,tx,y,9,soft,'left');y+=12}y+=1}box(tx,y-4,TW2,1,'#735054');y+=6;
- const rh=Math.min(15,(y0+ph+20-y)/D.s.length);for(const[a,b,n,s]of D.s){text(a,tx,y,8.5,'#c4bfd0','left');b==null?text(s,tr,y,9,jade,'right'):gauge(tx+50,y,TW2-50,b,null,n);y+=rh}
+ if(god){/* 지신 능력치는 글자 대신 그림(사용자). 모래시계 막대만 길수록 오래 기다린다는 뜻이라 푸른색 */const rh=Math.min(23,(y0+vh+2-y)/D.s.length);y+=rh/2-5;for(const[a,b,,s]of D.s){stIcon(a,tx,y);b==null?text(s,tx+20,y,9,jade,'left'):gauge(tx+20,y,TW2-20,b,null,0,a=='재사용대기시간'?'#6fb4ff':0);y+=rh}}else{const rh=Math.min(15,(y0+ph+20-y)/D.s.length);for(const[a,b,n,s]of D.s){text(a,tx,y,8.5,'#c4bfd0','left');b==null?text(s,tr,y,9,jade,'right'):gauge(tx+50,y,TW2-50,b,null,n);y+=rh}}
  /* 아래 띠: 지신은 스킬, 요괴는 조심할 점 */const ly=y0+ph+30,x0=X+9;box(X+8,ly-1,w-16,1,'#735054');if(god){const s=48;CX2.cell(g,'skill',k,x0,ly+3);let q=ly+11;serif(CX2.SKN[k],x0+s+8,q,11.5,gold,'left');q+=14;for(const t of wrap(CX2.PKD[k][2],w-s-28,8.5)){text(t,x0+s+8,q,8.5,soft,'left');q+=11}}else{let q=ly+12;for(const t of wrap(D.t,w-20,9.5)){text(t,x0,q,9.5,soft,'left');q+=13}}}
 function cAct(k){if(k=='x')pop='';else if(k[0]=='c'&&k!='car'){const n=+k.slice(1);if(!(n<cList().length))return;/* 다른 도감에서 남은 칸이 눌려도 멈추지 않게 */CB[pop]=n;if(!cOk(CB[pop]))cm=0;ct=clock}else if(k[0]=='m'&&k[1]<3){cm=+k[1];ct=clock}else return;sfx('put')}
 /* ── 수호물 도감과 이야기 ── (사용자 시안 Relic_Camp와 대본 여섯 편, story.json). 이야기는 그날에 닿으면 열린다. 두 화면은 야영지 대신 그린다 */
