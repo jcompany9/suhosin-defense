@@ -137,6 +137,8 @@ OB = {}; _im = Image.open('art/mini/map/objects.png').convert('RGBA'); _im.putda
 for i, n in enumerate(ON): c = _im.crop((i % 4 * 64, i // 4 * 64, i % 4 * 64 + 64, i // 4 * 64 + 64)); OB[n] = c.crop(c.getbbox())
 for n in ('rock', 'rocks', 'log', 'bush'): add('ob_' + n, OB[n], OB[n].width // 2, OB[n].height - 2)  # 막힌 길에 쌓는 것
 add('plot', OB['plot'], OB['plot'].width // 2, OB['plot'].height // 2)
+_im = Image.open('art/mini/map/carrot_big.png').convert('RGBA')  # 한가운데 큰 돌당근 (tools/carrot.py)
+for k in range(4): c = _im.crop((k * 192, 0, k * 192 + 192, 192)); b = c.getbbox(); add(f'big{k}', c.crop(b), 96 - b[0], 174 - b[1])
 for k in range(4): add(f'stone{k}', OB[f'stone{k}'], OB[f'stone{k}'].width // 2, OB[f'stone{k}'].height - 3)
 # ── 바닥 조각: 사용자 그림 art/mini/map/ground.png (한 칸 32×32, 자홍 바탕, 8×5: 풀·꽃·꽃잎·길·얼룩) ──
 GR = []; _im = Image.open('art/mini/map/ground.png').convert('RGBA'); _im.putdata([(0, 0, 0, 0) if q[:3] == (255, 0, 255) else q for q in _im.getdata()])
@@ -235,7 +237,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
                 for a, b in ((0, 0), (11, 4), (-8, 7))[:r.choice((1, 2, 3))]: lay(n, x + a, y + b, f)
             elif k < .625 and free(x, y, 46): lay(r.choice((37, 38, 39)), x, y, f)
     O = []
-    def ok(x, y): return (not WT or dw(x, y) > 30) and dr(x, y) > 33 and dr(x, y - 30) > 34 and dr(x, y - 44) > 27 and all(abs(x - a) > 42 or not b - 26 < y < b + 60 for a, b in PL) and not (abs(x - sx) < 50 and sy - 74 < y < sy + 60)
+    def ok(x, y): return (not WT or dw(x, y) > 30) and dr(x, y) > 33 and dr(x, y - 30) > 34 and dr(x, y - 44) > 27 and all(abs(x - a) > 42 or not b - 26 < y < b + 60 for a, b in PL) and not (abs(x - sx) < (90 if 'plaza' in m else 50) and sy - (150 if 'plaza' in m else 74) < y < sy + 60)
     IN = (ox + 190, oy + 30, ox + 520, oy + 330)
     KIND = ('pink1',) * 9 + ('pink2',) * 4 + ('pink3',) * 3 + ('green',) * 3 + ('pine',) * 2 + ('young',) * 2
     grove = lambda x, y: math.sin(x / 61 + 1.3) * math.cos(y / 47) + .55 * math.sin((x + y) / 33)  # 무리 지어 자라고 사이사이 빈 풀밭
@@ -256,7 +258,7 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
         for n in ('rocks', 'rock', 'bushf', 'bush', 'bush', 'lamp', 'stump', 'bushf', 'log', 'rock', 'bushf', 'young', 'rocks', 'bush', 'pagoda', 'bushf', 'rock', 'bush') + (('lamp', 'bushf', 'stump', 'young', 'rock', 'bush', 'bushf', 'log', 'rocks', 'young') if 'area' in m else ()):
             for _ in range(300):
                 x, y = ox + r.randint(I[0] + 14, I[2] - 14), oy + r.randint(I[1] + 26, I[3] - 13)
-                if dr(x, y) < 31 or n in ('pagoda', 'lamp', 'young') and dr(x, y - 26) < 30 or WT and dw(x, y) < 33 or min(math.hypot(x - a, (y - b) * 1.4) for a, b in PL) < 42 or n in ('pagoda', 'lamp', 'young') and any(abs(x - a) < 34 and 0 < y - b < 58 for a, b in PL) or math.hypot(x - sx, y - sy + 20) < 52 or any(math.hypot(x - a, (y - b) * 1.3) < 34 for _, a, b in O): continue
+                if dr(x, y) < 31 or n in ('pagoda', 'lamp', 'young') and dr(x, y - 26) < 30 or WT and dw(x, y) < 33 or min(math.hypot(x - a, (y - b) * 1.4) for a, b in PL) < 42 or n in ('pagoda', 'lamp', 'young') and any(abs(x - a) < 34 and 0 < y - b < 58 for a, b in PL) or math.hypot(x - sx, y - sy + 20) < (96 if 'plaza' in m else 52) or any(math.hypot(x - a, (y - b) * 1.3) < 34 for _, a, b in O): continue
                 O.append((n, x, y)); break
     for n, x, y in TR:  # 벚나무 아래 떨어진 꽃잎
         if n[:4] == 'pink' or n == 'young':
