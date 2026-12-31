@@ -36,9 +36,8 @@ const STC={k:'#0b0d18',r:'#e8432e',R:'#ff8a70',d:'#a02224',b:'#4f86d8',B:'#a8d0f
 '혼불':['......k......','.....kbk.....','.....kbbk....','....kbbbk....','...kbbBbbk...','..kbbBBbbbk..','..kbBBwBbbk..','.kbbBwwwBbbk.','.kbBwwwwBbbk.','.kbbBwwwBbnk.','..kbbBBBbnk..','...kbbbnnk...','....kkkkk....'],
 '범위':['......k......','.....kyk.....','....kyyyk....','.....kyk.....','..k..kkk..k..','.kykkk.kkkyk.','kyyyk.w.kyyyk','.kykkk.kkkyk.','..k..kkk..k..','.....kyk.....','....kyyyk....','.....kyk.....','......k......'],
 '걸음':['.............','...kkkkk.....','...koook.....','...koook.....','...kyyyk.....','...koook.....','...koookk....','...kooooookk.','jj.kooooooook','...kooooooook','j..kkkkkkkkkk','...kwk...kwk.','...kkk...kkk.'],
-'수호물 피해':['..k..kk..k...','.kjk.kjkkjk..','.kjjkjjkjjk..','..kjjjjjjk...','..kkkkkkkk...','.kwwggkggGk..','.kwggkgggGk..','..kgggkgGk...','..kggkggGk...','...kggkGk....','...kgkgGk....','....kgGk.....','.....kk......'],
 '재사용대기시간':['.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.','..kBw...gBk..','..kBYYYYYBk..','...kBYYYBk...','....kBYBk....','...kB.Y.Bk...','..kBw.Y..Bk..','..kBYYYYYBk..','.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.']};
-const STA={"방어": "방어력", "빠르기": "공격속도", "때리는 힘": "피해"};
+const STA={"방어": "방어력", "빠르기": "공격속도"};
 /* 능력치 줄: 그림과 막대. 줄이 모자라면 두 칸으로 나눈다. 그림을 누르면 이름이 잠깐 뜬다. P는 앞 단계 값 */
 let NM={k:'',t:-9};
 function stats(L,x,y,w,h,P){const two=h/L.length<15,q=two?2:1,n=Math.ceil(L.length/q),rh=Math.min(two?20:23,h/n),cw=(w-(q-1)*8)/q;L.forEach(([a,v,c,s],i)=>{const X=x+(two?i%2:0)*(cw+8),Y=y+rh*((two?i>>1:i)+.5);hit('n'+i,X-2,Y-rh/2,cw+4,rh);stIcon(a,X,Y);if(NM.k==pop+a&&clock-NM.t<1.8)text(a,X+18,Y,cw<76&&a.length>5?7.5:9,gold,'left');else if(v==null)text(s,X+18,Y,9,jade,'left');else gauge(X+18,Y,cw-18,v,P?P[i][1]:null,c,a=='재사용대기시간'?'#6fb4ff':0)});STL=L}
@@ -117,7 +116,7 @@ function codex(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const god=pop==
  serif(god?`${D.n} · ${NAME[CX2.PKR.indexOf(k)]}`:D.n,tx,y,D.n.length>7&&TW2<120?10.5:13,gold,'left');if(god)text('Lv'+D.lv,tr,y,9.5,jade,'right');else if(D.big&&TW2>100)text('두목',tr,y,9,'#ff9a80','right');y+=16;
  if(god){for(const s of wrap(CX2.PKD[k][1],TW2,9)){text(s,tx,y,9,soft,'left');y+=12}y+=1}box(tx,y-4,TW2,1,'#735054');y+=6;
  stats(D.s,tx,y-6,TW2,(god?y0+vh:y0+ph+22)-y+4);
- /* 아래 띠: 지신은 스킬, 요괴는 조심할 점 */const ly=y0+ph+30,x0=X+9;box(X+8,ly-1,w-16,1,'#735054');if(god){const s=48;CX2.cell(g,'skill',k,x0,ly+3);let q=ly+11;serif(CX2.SKN[k],x0+s+8,q,11.5,gold,'left');q+=14;for(const t of wrap(CX2.PKD[k][2],w-s-28,8.5)){text(t,x0+s+8,q,8.5,soft,'left');q+=11}}else{let q=ly+12;for(const t of wrap(D.t,w-20,9.5)){text(t,x0,q,9.5,soft,'left');q+=13}}}
+ /* 아래 띠: 지신은 스킬, 요괴는 조심할 점 */const ly=y0+ph+30,x0=X+9;box(X+8,ly-1,w-16,1,'#735054');if(god){const s=48;CX2.cell(g,'skill',k,x0,ly+3);let q=ly+11;serif(CX2.SKN[k],x0+s+8,q,11.5,gold,'left');q+=14;for(const t of wrap(CX2.PKD[k][2],w-s-28,8.5)){text(t,x0+s+8,q,8.5,soft,'left');q+=11}}else{/* 조심할 점 한 줄, 그 밑에 요괴 이야기 */let q=ly+11;for(const t of wrap(D.t,w-20,9)){text(t,x0,q,9,jade,'left');q+=12}q+=1;for(const t of wrap(D.l,w-20,9)){text(t,x0,q,9,'#d3c9bd','left');q+=11}}}
 function cAct(k){if(k=='x')pop='';else if(k[0]=='c'&&k!='car'){const n=+k.slice(1);if(!(n<cList().length))return;/* 다른 도감에서 남은 칸이 눌려도 멈추지 않게 */CB[pop]=n;if(!cOk(CB[pop]))cm=0;ct=clock}else if(k[0]=='m'&&k[1]<3){cm=+k[1];ct=clock}else return;sfx('put')}
 /* ── 수호물 도감과 이야기 ── (사용자 시안 Relic_Camp와 대본 여섯 편, story.json). 이야기는 그날에 닿으면 열린다. 두 화면은 야영지 대신 그린다 */
 let ep=0,sl=0;const night=()=>ep==3&&sl>=4&&sl<=6,OPENED=()=>top()+1;
