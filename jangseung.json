@@ -92,9 +92,9 @@
    "installCost": 40,
    "upgradeCost": [50, 70],
    "levels": [
-    { "range": 130, "cooldown": 0, "souls": 0.15 },
-    { "range": 145, "cooldown": 0, "souls": 0.25 },
-    { "range": 160, "cooldown": 0, "souls": 0.4 }
+    { "range": 130, "cooldown": 0, "souls": 0.4 },
+    { "range": 145, "cooldown": 0, "souls": 0.7 },
+    { "range": 160, "cooldown": 0, "souls": 1 }
    ]
   },
   {
@@ -103,7 +103,7 @@
    "level": 3,
    "abilityName": "굳어라",
    "attackType": "행동 제어형",
-   "description": "적을 석화시켜 일정 시간 움직이지 못하게 합니다.",
+   "description": "적을 돌로 굳힙니다. 풀릴 때 깨지며 아픕니다.",
    "lore": "비바람을 맞으며 천 년을 버틴 돌장승. 하나뿐인 눈을 마주친 자는 돌처럼 굳어버린다.",
    "placement": "센 적이 오는 길목이나 수호물 앞",
    "color": "#d8a0ff",
@@ -112,9 +112,9 @@
    "installCost": 90,
    "upgradeCost": [130, 190],
    "levels": [
-    { "range": 132, "cooldown": 5.5, "duration": 1.8, "targetCount": 1, "vulnerable": 0 },
-    { "range": 138, "cooldown": 5.2, "duration": 2.7, "targetCount": 1, "vulnerable": 0 },
-    { "range": 144, "cooldown": 4.8, "duration": 3, "targetCount": 1, "vulnerable": 0.3 }
+    { "range": 132, "cooldown": 5, "duration": 2, "targetCount": 1, "vulnerable": 0.1, "crack": [22, 32] },
+    { "range": 138, "cooldown": 4.7, "duration": 2.5, "targetCount": 2, "vulnerable": 0.2, "crack": [42, 58] },
+    { "range": 144, "cooldown": 4.4, "duration": 3, "targetCount": 3, "vulnerable": 0.3, "crack": [65, 85] }
    ]
   },
   {
@@ -152,9 +152,9 @@
    "installCost": 90,
    "upgradeCost": [140, 210],
    "levels": [
-    { "range": 140, "cooldown": 2.1, "burn": 12, "duration": 4, "spread": 0, "spreadRange": 0, "explode": [0, 0] },
-    { "range": 146, "cooldown": 1.9, "burn": 16, "duration": 4.5, "spread": 2, "spreadRange": 62, "explode": [0, 0] },
-    { "range": 152, "cooldown": 1.7, "burn": 20, "duration": 5, "spread": 3, "spreadRange": 70, "explode": [20, 30] }
+    { "range": 140, "cooldown": 2.1, "burn": 5.5, "duration": 4, "spread": 0, "spreadRange": 0, "explode": [0, 0] },
+    { "range": 146, "cooldown": 1.9, "burn": 7.5, "duration": 4.5, "spread": 2, "spreadRange": 62, "explode": [0, 0] },
+    { "range": 152, "cooldown": 1.7, "burn": 10, "duration": 5, "spread": 3, "spreadRange": 70, "explode": [20, 30] }
    ]
   },
   {
@@ -163,7 +163,7 @@
    "level": 3,
    "abilityName": "신내림",
    "attackType": "지신 강화형",
-   "description": "주변 지신의 공격속도를 증가시킵니다.",
+   "description": "원 안에 있는 지신의 공격속도와 공격력을 크게 올립니다.",
    "lore": "웃는 탈과 우는 탈 사이에 수많은 신령을 모시고 있다. 방울 소리가 울리면 잠들었던 신의 힘이 깨어난다.",
    "placement": "지신이 서 있는 곳",
    "color": "#ffd050",
@@ -172,9 +172,9 @@
    "installCost": 60,
    "upgradeCost": [90, 130],
    "levels": [
-    { "range": 130, "cooldown": 4, "haste": 0.1, "attack": 0 },
-    { "range": 140, "cooldown": 4, "haste": 0.2, "attack": 0 },
-    { "range": 150, "cooldown": 4, "haste": 0.25, "attack": 0.15 }
+    { "range": 210, "cooldown": 4, "haste": 0.25, "attack": 0.25 },
+    { "range": 235, "cooldown": 4, "haste": 0.4, "attack": 0.5 },
+    { "range": 260, "cooldown": 4, "haste": 0.5, "attack": 0.75 }
    ]
   }
  ]
