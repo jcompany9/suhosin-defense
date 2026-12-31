@@ -64,7 +64,7 @@ function ydAct(a,v){const S=Q.S;if(a=='inv'){ISEL='';sheet('inv',head('소지품
   if(a=='fs'){fsToggle();return}if(a=='tg'){A2.tgsheet();return}if(a=='bj'){toast('준비 중',1000);return}if(a=='ym'){toast('준비 중',1000);return}
   if(a=='ch'){const i=+v;if(!S.m.maps[i].open){sfx('fail');return}ydSel=i;ydChips();ydPaint();return}
   if(a=='go'){hideHub();if(WD){wmStart();return}if(ydSel!=S.m.map){const yk=Q.settle();if(yk)toast(`영기 +${yk}`,1800)}if(ydSel!=S.m.map)go(()=>Q.goMap(ydSel),Q.MAPS[ydSel].n,`${ydSel+1}-${Math.min(Q.CHN,S.m.maps[ydSel].st)}`);return}}
-function showHub(from){if(WSW){location.href='?wide';return}if(WT6)return/* 여섯 지신 시험엔 마당이 없다 */;if(!$('yard'))ydBuild();close();ydSel=Q.S.m.map;HUBON=1;$('yard').hidden=false;$('hud').style.visibility=$('pn').style.visibility='hidden';if($('tst'))$('tst').style.display='none';ydChips();if(WD)wmOpen(typeof from=='number'?from:null);else ydPaint();ydSync()}
+function showHub(from){if(WSW){location.href='?wide';return}if(WT6)return/* 여섯 지신 시험엔 마당이 없다 */;if(!$('yard'))ydBuild();close();ydSel=Q.S.m.map;HUBON=1;$('yard').hidden=false;$('hud').style.visibility=$('pn').style.visibility='hidden';if($('tst'))$('tst').style.display='none';ydChips();if(WD)wmOpen(typeof from=='number'?from:null);else ydPaint();ydSync();CAMP.open(typeof from=='number'?from:null)}
 function hideHub(){HUBON=0;$('yard').hidden=true;$('hud').style.visibility=$('pn').style.visibility='';if($('tst'))$('tst').style.display='';hud(1)}
 setInterval(ydSync,500);
 
