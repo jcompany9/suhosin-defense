@@ -4,7 +4,7 @@
  const pri={mix:['ji','ch','bm','ro','ji','bs','ch','gr','mb'],mag:['ji','ji','ch','ji','bm','ji','ch'],foot:['ro','ch','ji','ro','bs','ch','ji'],}[P.p].filter(k=>kit.includes(k));
  const O=[];const m=PL.length;/* 두 개 짓고 키우고, 또 짓고 */let a=0;const put=()=>{if(a<m){O.push([PL[a],pri[a%pri.length]]);a++}};put();put();O.push([PL[0]]);put();O.push([PL[1]]);put();O.push([PL[0]]);O.push([PL[2]]);put();O.push([PL[1]]);O.push([PL[3]]);put();O.push([PL[2]]);while(a<m)put();for(const l of[1,2])for(let i=0;i<m;i++)O.push([PL[i]]);
  let ui=0,f=0,log=[],lw=0,stall=0;const at=i=>S().tw.find(t=>t.i==i);
- const mid=RT.length>1?Math.max(LEN*(P.h||.62),K.MG+15):LEN*(P.h||.62),ML=RT[0]*5+2;let hp=0;const ST=K.STG[n];K.us.forEach((i,k)=>{const q=K.at(ML,mid-k*55);K.heroGo(q[0]+(i==0||i==3?20:0),q[1]+(i==0||i==3?30:0),i)});
+ const mid=RT.length>1?(K.map.plaza?LEN-100*(P.h>.7?.6:1.6):Math.max(LEN*(P.h||.62),K.MG+15)):LEN*(P.h||.62),ML=RT[0]*5+2;let hp=0;const ST=K.STG[n];K.us.forEach((i,k)=>{const q=K.at(ML,mid-k*55);K.heroGo(q[0]+(i==0||i==3?20:0),q[1]+(i==0||i==3?30:0),i)});
  while(!S().over&&f<30*1100){f++;K.step(1/30);const Z=S();Z.fx=[];Z.pt=[];if(f%10)continue;
   while(!P.nt&&ui<O.length){const[i,k]=O[ui],t=at(i);if(t&&t.l>=3||!t&&!k){ui++;continue}const c=t?K.cost(t.k,t.l):K.cost(k,0);if(Z.gold<c)break;K.build(i,k);ui++}
   if(Z.nx&&!Z.w&&f>60)K.callWave();if(Z.w!=lw){lw=Z.w;log.push(Z.life)}
@@ -18,7 +18,8 @@
    if(ok(4)&&Z.so<=0&&L.length>=6)K.cast('solo');
    if(ok(8)&&Z.ya<=0&&(L.length>=7||L.some(e=>K.EN[e.k].big)))K.cast('star');
    if(ok(7)&&Z.si<=0){const v=L.filter(e=>Math.hypot(e.x-U[7].x,(e.y-U[7].y)/.72)<330);if(v.length>=5||v.some(e=>K.EN[e.k].big))K.cast('sil')}
-   {const sn=Z.es.filter(e=>e.sg&&!e.dead),H=U[K.us[0]],g=sn.length>0&&(!!Z.bg||sn.length>1||sn.some(e=>K.EN[e.k].big)||!L.some(e=>!e.sg&&Math.hypot(e.x-H.x,e.y-H.y)<130));if(g!=!!Z.bg){Z.bg=g;const q=g?K.at(2,LEN-70):K.at(ML,mid);K.heroGo(q[0],q[1],K.us[0])}}
+   if(K.map.plaza&&RT.length>1&&f%60==0&&!Z.bg){/* 길이 여럿: 가장 급한 길(당근에 가까운 적이 많은 쪽)로 옮긴다 */const H=Z.us[K.us[0]],w={};for(const e of Z.es)if(!e.dead&&e.d>300&&!K.EN[e.k].fly)w[e.l/5|0]=(w[e.l/5|0]||0)+Math.min(e.hp,400)*(e.d/LEN)**3;const r=Object.keys(w).sort((a,b)=>w[b]-w[a])[0];if(r!=null&&(P.r==null||w[r]>(w[P.r]||0)*1.6)&&r!=P.r){P.r=r;const E=Z.es.filter(e=>!e.dead&&(e.l/5|0)==r).sort((a,b)=>b.d-a.d)[0],q=K.at(r*5+2,Math.max(LEN-330,Math.min(LEN-70,E.d+60)));K.heroGo(q[0],q[1],K.us[0])}}
+   {const sn=Z.es.filter(e=>e.sg&&!e.dead),H=U[K.us[0]],g=sn.length>0&&(!!Z.bg||sn.length>1||sn.some(e=>K.EN[e.k].big)||!L.some(e=>!e.sg&&Math.hypot(e.x-H.x,e.y-H.y)<130));if(g!=!!Z.bg){Z.bg=g;const q=g?K.at(sn[0].l-sn[0].l%5+2,LEN-(K.map.plaza?20:70)):K.at(ML,mid);K.heroGo(q[0],q[1],K.us[0])}}
    if(ok(6)&&Z.il<=0){let b=null,m=0;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=L.filter(e=>{const p=(e.x-U[6].x)*a+(e.y-U[6].y)*c,q=Math.abs((e.x-U[6].x)*c+(e.y-U[6].y)*a);return p>0&&p<195&&q<34}).reduce((s,o)=>s+Math.min(o.hp,110),0);if(v>m){m=v;b=[a,c]}}if(m>220)K.cast('ils',U[6].x+b[0]*50,U[6].y+b[1]*50)}
    if(ok(5)&&Z.gz<=0)for(const f of[1,-1]){const v=L.filter(e=>{const x=(e.x-U[5].x)*f,y=(e.y-U[5].y)/.72;return Math.hypot(x,y)<200&&Math.abs(Math.atan2(y,x))<1});if(v.length>=5||v.some(e=>K.EN[e.k].big)){K.cast('gaze',U[5].x+f*50,U[5].y);break}}
    if(Z.cl<=0){const g=L.filter(e=>e.k!='w'&&!e.hold&&e.d>LEN*.4).sort((a,b)=>b.d-a.d)[0];if(g){const p=K.at(g.l-g.l%5+2,Math.min(LEN-30,g.d+50));K.cast('call',p[0],p[1])}}}}

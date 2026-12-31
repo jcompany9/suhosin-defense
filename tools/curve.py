@@ -16,13 +16,13 @@ def curve(P, step=15):
         need -= l - s
     if math.dist(O[-1], F[-1]) > 5: O.append(F[-1])
     return [[round(x), round(y)] for x, y in O]
-def plots(W, stone, n=8, bad=()):
+def plots(W, stone, n=8, bad=(), box=(60, 70, 910, 500)):
     """장승 터: 길에서 75칸쯤 떨어진 곳 가운데 둘레 140칸에 길이 가장 많이 걸리는 곳부터. bad: 피할 네모(단추 자리)"""
     L = [0]
     for a, b in zip(W, W[1:]): L.append(L[-1] + math.dist(a, b))
     C = []
-    for x in range(60, 910, 8):
-        for y in range(70, 500, 8):
+    for x in range(box[0], box[2], 8):
+        for y in range(box[1], box[3], 8):
             if any(a < x < c and b < y < d for a, b, c, d in bad) or math.hypot(x - stone[0], y - stone[1]) < 90: continue
             q = [math.hypot(x - a, (y - b)) for a, b in W]; m = min(q)
             if not 70 <= m <= 88: continue

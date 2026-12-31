@@ -18,25 +18,26 @@ def cross(m):
             t = ((e - a) * (h - f) - (f - b) * (g - e)) / D; u = ((e - a) * (d - b) - (f - b) * (c - a)) / D
             if 0 <= t <= 1 and 0 <= u < 1: out.append([round(a + (c - a) * t), round(b + (d - b) * t), 'EW' if abs(c - a) > abs(d - b) else 'NS'])
     return out
-# ── 마을: 한 맵에 길이 여럿이고 당근 앞에서 합쳐진다. 판마다 열리는 길이 다르다(kr_stage.json 의 rt). roads: 지나갈 점들, tail: 합쳐진 뒤, blk: 막을 자리(길 거리), no: 터를 두지 않을 네모(단추 자리)
-VIL = {'1': dict(stone=[70, 330], tail=[(330, 340), (262, 412), (170, 392), (112, 324)], blk=[250, 235], n=8,
-  roads=[[(1300, 236), (1110, 246), (960, 240), (832, 268), (782, 366), (680, 420), (570, 372), (470, 300)],
-         [(640, -330), (640, -144), (650, 10), (690, 110), (630, 190), (520, 150), (430, 90), (310, 100), (258, 190), (322, 262)]],
-  water=[[872, -330], [884, -60], [872, 90], [884, 240], [872, 390], [896, 540], [874, 900]])}
-NO = ((0, 400, 150, 544), (770, 420, 960, 544), (0, 0, 330, 70), (740, 0, 960, 70))
+# ── 마을: 당근을 가운데 두고 동서남북 네 길이 들어온다(0 동, 1 북, 2 서, 3 남). 판마다 열리는 길이 다르다(kr_stage.json 의 rt).
+# roads: 지나갈 점들, plaza: 당근 둘레 마당 반지름, box: 싸움터(규칙 자리). 화면 둘레 숲까지 넓게 쓴다
+VIL = {'1': dict(stone=[480, 272], plaza=96, n=12, box=(-150, -75, 1110, 615),
+  roads=[[(1700, 120), (1300, 120), (1110, 106), (985, 86), (890, 150), (950, 262), (1000, 372), (900, 446), (785, 390), (752, 280), (650, 246), (548, 268)],
+         [(560, -560), (562, -200), (580, -70), (690, -20), (722, 84), (610, 126), (480, 50), (360, -18), (262, 66), (338, 160), (440, 214)],
+         [(-740, 330), (-330, 330), (-150, 318), (-40, 214), (30, 120), (138, 150), (150, 262), (52, 340), (96, 446), (226, 440), (296, 326), (412, 280)],
+         [(760, 1100), (762, 800), (748, 610), (630, 584), (490, 590), (366, 552), (392, 448), (510, 446), (560, 392), (500, 334)]],
+  water=[[1190, -330], [1160, -120], [1182, 60], [1160, 200], [1186, 380], [1162, 560], [1190, 720], [1170, 960]])}
 def village(v):
-    W = [curve(q + v['tail']) for q in v['roads']]; near = lambda w: min(range(len(w)), key=lambda i: math.dist(w[i], v['tail'][0])); a = near(W[0]); T = W[0][a:]  # 꼬리는 첫 길 것을 같이 쓴다
-    W = [w[:near(w) - (i > 0)] + T for i, w in enumerate(W)]; ln = lambda w: sum(math.dist(p, q) for p, q in zip(w, w[1:])); L = min(map(ln, W)); O = []
-    for w in W:  # 화면 밖 첫머리를 잘라 길이를 똑같이 맞춘다
-        c = ln(w) - L
-        while c > 0:
-            d = math.dist(w[0], w[1])
-            if d <= c + .01: w = w[1:]; c -= d; continue
-            q = c / d; w = [[round(w[0][0] + (w[1][0] - w[0][0]) * q, 1), round(w[0][1] + (w[1][1] - w[0][1]) * q, 1)]] + w[1:]; c = 0
-        O.append(w)
-    m = dict(way=O[0], ways=O, mg=round(L - ln(T), 1), stone=v['stone'], blk=v['blk']); 
+    W = [curve(q) for q in v['roads']]; ln = lambda w: sum(math.dist(p, q) for p, q in zip(w, w[1:])); X0, Y0, X1, Y1 = v['box']; L = max(map(ln, W)); O = []; B = []
+    for w in W:  # 짧은 길은 화면 밖 첫머리를 늘려 길이를 맞춘다
+        c = L - ln(w); d = math.dist(w[0], w[1]); w = w if c < 1 else [[round(w[0][0] - (w[1][0] - w[0][0]) * c / d, 1), round(w[0][1] - (w[1][1] - w[0][1]) * c / d, 1)]] + w; O.append(w); s = 0
+        for p, q in zip(w, w[1:]):  # 막을 자리: 싸움터 어귀
+            s += math.dist(p, q)
+            if X0 + 70 < q[0] < X1 - 70 and Y0 + 40 < q[1] < Y1 - 40: break
+        B.append(round(s))
+    m = dict(way=O[0], ways=O, mg=round(L, 1), stone=v['stone'], blk=B, plaza=v['plaza'], area=[round(q * 2 / 3) for q in v['box']])
     if 'water' in v: m['water'] = v['water']
-    m['plot'] = plots([p for w in O for p in w if -20 < p[0] < 980 and -20 < p[1] < 564], v['stone'], v['n'], NO + tuple((x - 60, y - 60, x + 60, y + 60) for x, y in (curve(v['water'], 30) if 'water' in v else ()))); print('길이', L, '시작', [w[0] for w in O]); return m
+    near = [p for w in O for p in w if X0 - 60 < p[0] < X1 + 60 and Y0 - 60 < p[1] < Y1 + 60]
+    m['plot'] = plots(near, v['stone'], v['n'], [(x - 62, y - 62, x + 62, y + 62) for x, y in curve(v['water'], 30)] if 'water' in v else (), (X0 + 40, Y0 + 40, X1 - 40, Y1 - 30)); print('길이', round(L), [round(ln(w)) for w in W], '막을 곳', B); return m
 for n, v in VIL.items(): M[n] = village(v)
 for n, m in M.items(): m.pop('bridge', None); B = cross(m); (B and m.__setitem__('bridge', B))
 json.dump(M, open('kr_maps.json', 'w'), separators=(',', ':'))

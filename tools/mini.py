@@ -191,6 +191,8 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
     SG = [q for P in PP for q in zip(P, P[1:])]; WT = smooth([(x * k + ox, y * k + oy) for x, y in m['water']]) if 'water' in m else None; PL = [(x * k + ox, y * k + oy) for x, y in m['plot']]; sx, sy = m['stone'][0] * k + ox, m['stone'][1] * k + oy
     import numpy as np; YY, XX = np.mgrid[-60:h + 60, -60:w + 60].astype(np.float32); DM = np.full(YY.shape, 1e9, np.float32)  # 점마다 길 가운데 줄까지 거리
     for (a, c), (e, f) in SG: t = np.clip(((XX - a) * (e - a) + (YY - c) * (f - c)) / ((e - a) ** 2 + (f - c) ** 2 + 1e-9), 0, 1); np.minimum(DM, np.hypot(XX - a - (e - a) * t, YY - c - (f - c) * t), out=DM)
+    if 'plaza' in m: np.minimum(DM, np.hypot(XX - sx, (YY - sy + 4) / .74) - m['plaza'] * k + 22, out=DM)  # 당근 둘레 마당
+    I = m.get('area') or (0, 0, 640, 363); I0, I1, I2, I3 = I[0] + 40, I[1] + 30, I[2] - 40, I[3] - 13  # 숲을 비울 안쪽 (그림 점)
     def dr(x, y): return float(DM[min(max(int(y) + 60, 0), DM.shape[0] - 1), min(max(int(x) + 60, 0), DM.shape[1] - 1)])
     def dw(x, y): return min(math.hypot(x - a, y - b) for a, b in WT) if WT else 1e9
     def lay(n, x, y, flip=0): t = GR[n].transpose(0) if flip else GR[n]; X, Y = int(x - t.width // 2), int(y - t.height // 2); im.paste(t, (X, Y), t)
@@ -240,9 +242,9 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
     for _ in range(30000):
         x, y = r.randrange(-10, w + 10), r.randrange(0, h + 50); X, Y = x - ox, y - oy
         if fix and IN[0] < x < IN[2] and IN[1] < y < IN[3] or not ok(x, y): continue
-        if not fix and 40 < X < 600 and 30 < Y < 350 and (len([1 for _, a, b in O if 40 < a - ox < 600 and 30 < b - oy < 350]) > 6 or dr(x, y) < 44 or min(math.hypot(x - a, (y - b) * 1.3) for a, b in PL) < 62): continue  # 안쪽에는 드문드문
-        if -90 < X < 215 and 262 < Y < 400 or -90 < X < 150 and -30 < Y < 74 or 560 < X < 730 and -30 < Y < 74: continue
-        far = min(X, 640 - X, Y, 363 - Y) < -14
+        if not fix and I0 < X < I2 and I1 < Y < I3 and (len([1 for _, a, b in O if I0 < a - ox < I2 and I1 < b - oy < I3]) > (6 if 'area' not in m else 11) or dr(x, y) < 44 or min(math.hypot(x - a, (y - b) * 1.3) for a, b in PL) < 62): continue  # 안쪽에는 드문드문
+        if 'area' not in m and (-90 < X < 215 and 262 < Y < 400 or -90 < X < 150 and -30 < Y < 74 or 560 < X < 730 and -30 < Y < 74): continue
+        far = min(X - I[0], I[2] - X, Y - I[1], I[3] - Y) < -14
         if not far and grove(x, y) < -.25: continue
         n = r.choice(KIND); gx, gy = (25, 17) if far else (30, 21)
         if any(abs(x - a) < gx and abs(y - b) < gy for _, a, b in O): continue
@@ -251,9 +253,9 @@ def board(m, out, seed=7, fix=None):  # 맵 한 장. fix 가 없으면 소품을
     if fix:
         for n, X, Y in fix: O.append((n, X + ox, Y + oy))
     else:  # 소품: 길·터·물·나무를 피해 빈 풀밭에
-        for n in ('rocks', 'rock', 'bushf', 'bush', 'bush', 'lamp', 'stump', 'bushf', 'log', 'rock', 'bushf', 'young', 'rocks', 'bush', 'pagoda', 'bushf', 'rock', 'bush'):
+        for n in ('rocks', 'rock', 'bushf', 'bush', 'bush', 'lamp', 'stump', 'bushf', 'log', 'rock', 'bushf', 'young', 'rocks', 'bush', 'pagoda', 'bushf', 'rock', 'bush') + (('lamp', 'bushf', 'stump', 'young', 'rock', 'bush', 'bushf', 'log', 'rocks', 'young') if 'area' in m else ()):
             for _ in range(300):
-                x, y = ox + r.randint(14, 626), oy + r.randint(26, 350)
+                x, y = ox + r.randint(I[0] + 14, I[2] - 14), oy + r.randint(I[1] + 26, I[3] - 13)
                 if dr(x, y) < 31 or n in ('pagoda', 'lamp', 'young') and dr(x, y - 26) < 30 or WT and dw(x, y) < 33 or min(math.hypot(x - a, (y - b) * 1.4) for a, b in PL) < 42 or n in ('pagoda', 'lamp', 'young') and any(abs(x - a) < 34 and 0 < y - b < 58 for a, b in PL) or math.hypot(x - sx, y - sy + 20) < 52 or any(math.hypot(x - a, (y - b) * 1.3) < 34 for _, a, b in O): continue
                 O.append((n, x, y)); break
     for n, x, y in TR:  # 벚나무 아래 떨어진 꽃잎
