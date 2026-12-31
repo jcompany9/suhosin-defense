@@ -351,10 +351,10 @@ if __name__ == '__main__':
     def hs(f, w, h): im = Image.open(f'art/mini/horse/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f, w, h, px, py in (('hs_idle', 'idle', 64, 64, 32, 55), ('hs_walk', 'walk', 160, 128, 68, 102), ('hs_atk', 'attack', 160, 128, 68, 102), ('hs_r', 'ilseom', 256, 128, 68, 102), ('hs_u', 'ilseom_up', 128, 256, 64, 192), ('hs_d', 'ilseom_down', 128, 256, 64, 72), ('oh', 'hit', 48, 48, 24, 25)):
         for i, c in enumerate(hs(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
-    # 양(미, 방울검객): art/mini/sheep. 대기·걷기 64×64 발 (32,55), 회전 베기 160×128 발 (68,102), 무음참 192×128 발 (96,78, 방울에서 퍼지는 고리는 지웠다). mk1~6 검선 표식 8장, mh1~6 맞는 순간 13장 (가운데 32,32)
-    def sh(f, w, h): im = Image.open(f'art/mini/sheep/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
-    for n, f, w, h, px, py in [('sh_idle', 'idle', 64, 64, 32, 55), ('sh_run', 'walk', 64, 64, 32, 55), ('sh_atk', 'attack', 160, 128, 68, 102), ('sh_si', 'skill', 192, 128, 96, 78)] + [(f'mk{j}_', f'mark_{j}', 64, 64, 32, 32) for j in range(1, 7)] + [(f'mh{j}_', f'hit_{j}', 64, 64, 32, 32) for j in range(1, 7)]:
-        for i, c in enumerate(sh(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
+    # 양(미, 무당 양): art/mini/sheep, 부르는 흑양귀 장군: art/mini/yang_general. 모두 96×80 여덟 칸씩, 발 (40,66). gn_ i 대기 w 걷기 a 양 주먹 s 떨어지기 d 사라지기. 땅에서 퍼지는 고리는 지웠다
+    def sh(f, w, h): im = Image.open(f'art/mini/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
+    for n, f, k in (('sh_idle', 'sheep/idle', 24), ('sh_run', 'sheep/walk', 24), ('sh_atk', 'sheep/attack', 24), ('gn_i', 'yang_general/idle', 48), ('gn_w', 'yang_general/walk', 24), ('gn_a', 'yang_general/attack', 24), ('gn_s', 'yang_general/summon', 20), ('gn_d', 'yang_general/death', 20)):
+        for i, c in enumerate(sh(f, 96, 80)[:k]): b = c.getbbox() or (40, 66, 41, 67); add(f'{n}{i}', c.crop(b), 40 - b[0], 66 - b[1])
     # 닭(유, 불을 다루는 무당): art/mini/rooster. 몸은 모두 64×64 발 (32,55). ye 불티, yb 몸에 붙은 불, ym·yl 운석(작은·큰, 바닥 고리 그림은 안 쓴다), yd 파편, yp 파편 터짐(7장씩 셋)
     def yu(f, w, h): im = Image.open(f'art/mini/rooster/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
     for n, f, w, h, px, py in (('yu_idle', 'idle', 64, 64, 32, 55), ('yu_run', 'walk', 64, 64, 32, 55), ('yu_atk', 'attack', 64, 64, 32, 55), ('yu_ya', 'skill', 64, 64, 32, 55), ('ye', 'shot', 48, 48, 24, 24), ('yb', 'burn', 48, 48, 24, 42), ('ym', 'meteor', 128, 208, 56, 164), ('yl', 'meteor_big', 128, 208, 56, 164), ('yd', 'shard', 16, 16, 8, 8), ('yp', 'pop', 40, 40, 20, 26)):
