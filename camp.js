@@ -1,6 +1,6 @@
 /* ───── 첫 화면과 야영지 (사용자가 준 Jisin_Camp_Source를 우리 게임에 이은 것. 가로판 전용) ─────
    마당(#yard)이 켜져 있는 동안 그 위에 덮는다. 전투 준비를 누르면 마당의 시작 단추를 대신 눌러 준다.
-   자리는 세로 270칸 기준. 가로는 화면 비율만큼 늘어난다(가운데 기준 CX). 도감·방어 시설·이야기·지도 메뉴는 나중에(사용자) */
+   자리는 세로 270칸 기준. 가로는 화면 비율만큼 늘어난다(가운데 기준 CX). 장승 도감이 있다. 지신·요괴 도감과 이야기·지도 메뉴는 나중에(사용자) */
 import CP_TITLE from './art/camp/title.webp';import CP_BG from './art/camp/camp_chunhwa.webp';import CP_CAR from './art/camp/carrot.png';import CP_HEAD from './art/camp/heads.png';import CP_SERIF from './art/camp/serif.woff2';import CP_SANS from './art/camp/sans.woff2';
 const CAMP=(()=>{if(!WD||WT6||WSW)return{sync(){},on:0};
 const im=s=>{const i=new Image();i.src=s;return i},IT=im(CP_TITLE),IB=im(CP_BG),IC=im(CP_CAR),IH=im(CP_HEAD),R=Math.round,{sin,cos,PI}=Math,END=10/* 새 판이 있는 데까지 */;
@@ -66,11 +66,33 @@ function camper(id,x,y){const t=clock+id*.731,c=SUIT[id],paw=FUR[id],E='#201321'
 const top=()=>Math.min(END-1,wmTop());
 function home(){back(IB,.3);petals(30);const fy=FY();shrine(fy);const L=SEAT.slice().sort((a,b)=>a[2]-b[2]);for(const s of L)if(s[2]<0)camper(s[0],R(CX+s[1]),fy+s[2]);fire(fy);for(const s of L)if(s[2]>=0)camper(s[0],R(CX+s[1]),fy+s[2]);
  if(tip&&clock-tip.t<2){const w=g.font&&(g.font=`bold 9px ${F.t}`,g.measureText(tip.s).width)+18,x=Math.max(w/2+4,Math.min(W-w/2-4,tip.x));wash(x-w/2,tip.y-8,w,16,'#0f1b2af1');text(tip.s,x,tip.y,9,tip.c||gold)}
- const n=KR.STG[sel+1],p=g.createLinearGradient(0,H-62,0,H);p.addColorStop(0,'#10142300');p.addColorStop(1,'#101423e8');g.fillStyle=p;g.fillRect(0,H-62,W,62);
- const l=SAFE[3],r=W-SAFE[1];wash(l+10,10,102,26,'#111626e8');stamp(l+15,13,32,20,'제1장',9);serif('춘화산',l+78,23,13);gear(r-24,24);hit('set',r-44,4,40,40);
+ if(pop=='book')return;const n=KR.STG[sel+1],p=g.createLinearGradient(0,H-62,0,H);p.addColorStop(0,'#10142300');p.addColorStop(1,'#101423e8');g.fillStyle=p;g.fillRect(0,H-62,W,62);
+ const l=SAFE[3],r=W-SAFE[1];wash(l+10,10,102,26,'#111626e8');stamp(l+15,13,32,20,'제1장',9);serif('춘화산',l+78,23,13);gear(r-24,24);hit('set',r-44,4,40,40);bookBtn(l);
  /* 전투 준비와 판 고르기 */const w=150,x=r-w-26,y=H-52-SAFE[2]*.5;redBtn('fight',x,y,w,42,'전투 준비',`1-${sel+1}  ${n?n.n:''}`);
  if(sel>0)arr('prev',x-15,y+20,-1);if(sel<top())arr('next',x+w+13,y+20,1);if(sel<wmDone())for(let i=0;i<1;i++){const a=x+w-30,b=y-3;cut(a,b,28,12,'#142a2aee',2);text('깬 판',a+14,b+6.3,7.5,jade)}}
 function arr(k,x,y,d){hit(k,x-13,y-20,26,42);disc(x,y,10,down==k?'#8e202a':'#141628ed');for(let i=-4;i<=4;i++)box(x+d*(2-Math.abs(i))-1,y+i,2,1,gold)}
+/* ── 장승 도감 ── 글과 숫자는 모두 jangseung.json 에서 읽는다(kr.js dogam). 왼쪽 여덟 칸, 오른쪽 큰 그림과 설명 */
+let bk=0,bl=1,bt=0;const DG=KR.dogam;
+function wrap(s,w,n){g.font=`bold ${n}px ${F.t}`;const o=[];let a='';for(const t of s.split(' ')){const b=a?a+' '+t:t;if(a&&g.measureText(b).width>w){o.push(a);a=t}else a=b}if(a)o.push(a);return o}
+/* 지금 보일 장면 번호: 잠깐 서 있다가 한 번씩 공격한다 */
+function bkN(k){const q=DG.seq(k),T=q.reduce((a,b)=>a+b[1],0);let t=(clock-bt)%(T+2.2);if(t<T)for(const[n,d]of q){if(t<d)return n;t-=d}return Math.floor(clock*7)%8}
+const TALL={};function bkTall(k){if(TALL[k])return TALL[k];let m=60;for(let l=1;l<=3;l++)for(let i=0;i<20;i++){const q=DG.size(k,l,i);if(q)m=Math.max(m,q[5])}return TALL[k]=m}
+function coin(x,y){disc(x,y,3,'#0c62d8');disc(x,y,2,'#30c8ff');box(x-1,y-1,2,2,'#ecffff')}
+function book(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const l=SAFE[3]+10,r=W-SAFE[1]-10,k=DG.ks[bk],t=DG.TW[k],h=H>300?272:H-44-SAFE[2]*.5,y0=R(Math.max(36,(H-h)/2+8));
+ serif('장승 도감',l+4,y0-16,14,gold,'left');cut(r-26,y0-28,26,22,'#262a3c',3);for(let i=-4;i<=4;i++){box(r-14+i,y0-18+i,2,2,paper);box(r-14-i,y0-18+i,2,2,paper)}hit('x',r-40,y0-36,50,36);
+ /* 왼쪽: 네 칸씩 두 줄 */const tw=R(Math.max(40,Math.min(58,(W-40)*.1))),th=R((h-4)/2);DG.ks.forEach((q,i)=>{const x=l+i%4*(tw+3),y=y0+(i>>2)*(th+4),on=i==bk;hit('b'+i,x-1,y-2,tw+3,th+4);cut(x,y,tw,th,on?'#d8a765':'#3a3f56',3);cut(x+1,y+1,tw-2,th-2,on?'#5a2430':'#1b2033',3);ell(x+tw/2,y+(th-18)/2+28,17,4,'#0a0c18a0');g.save();g.beginPath();g.rect(x+1,y+1,tw-2,th-2);g.clip();DG.pic(g,q,1,Math.floor(clock*7+i*3)%8,R(x+tw/2),R(y+(th-18)/2+27));g.restore();
+  const n=q=='gr'?'할아버지':DG.TW[q].name.split(' ').pop();text(n,x+tw/2,y+th-11,n.length>4&&tw<50?7.5:8.5,on?gold:soft)});
+ /* 오른쪽 */const X=l+4*(tw+3)+4,w=r-X,pw=R(Math.min(150,w*.44)),ph=h-(H>300?92:71),tx=X+pw+8,tr=r-10,TW2=tr-tx;cut(X,y0,w,h,'#d8a765',4);cut(X+1,y0+1,w-2,h-2,'#171b2df8',4);
+ cut(X+7,y0+7,pw-6,ph-6,'#28344a',3);{const y=y0+7;box(X+9,y+ph-40,pw-10,30,'#33513f');box(X+9,y+ph-40,pw-10,1,'#5b7d52')}
+ const px=R(X+4+pw/2),py=y0+ph-10,/* 입을 가장 크게 벌린 장면도 안 잘리게. 도트가 고르게 화면 점의 정수배로 */z=Math.min(2,Math.floor((ph-24)/bkTall(k)*PX)/PX);ell(px,py+2,34,7,'#10182080');g.save();g.beginPath();g.rect(X+8,y0+8,pw-8,ph-8);g.clip();DG.pic(g,k,bl,bkN(k),px,py,z);g.restore();hit('pic',X+7,y0+7,pw-6,ph-6);
+ /* 단계 고르기 */const by=y0+ph+4,bw=R((pw-10)/3);for(let i=1;i<=3;i++){const x=X+7+(i-1)*(bw+2),on=i==bl;hit('l'+i,x-1,by-3,bw+2,28);cut(x,by,bw,21,on?'#bd302e':'#262a3c',3);if(on)box(x+3,by+1,bw-6,1,'#ffbc72');text(i+'단계',x+bw/2,by+11,9,on?paper:'#b9b5c4')}
+ /* 글 */let y=y0+17;const nn=t.name.length>8&&TW2<130?10.5:13;serif(t.name,tx,y,nn,gold,'left');y+=15;text(t.abilityName,tx,y,9.5,jade,'left');g.font=`bold 9.5px ${F.t}`;const aw=g.measureText(t.abilityName).width+7;if(aw+50<TW2)text(t.attackType,tx+aw,y,8,'#a7a3b8','left');y+=14;
+ for(const s of wrap(t.description,TW2,9)){text(s,tx,y,9,soft,'left');y+=12}y+=1;box(tx,y-4,TW2,1,'#735054');y+=5;
+ const S=DG.stat(k,bl),P=bl>1?DG.stat(k,bl-1):S,rh=Math.min(13,(y0+ph+14-y)/(S.length+1));const row=(a,b,c,ic)=>{text(a,tx,y,8.5,'#c4bfd0','left');text(b,tr,y,9,c,'right');if(ic){g.font=`bold 9px ${F.t}`;coin(tr-g.measureText(b).width-6,y)}y+=rh};
+ row(bl>1?`${bl}단계로 키우기`:'세우기',String(t.C[bl-1]),'#8fdcff',1);S.forEach((o,i)=>row(o[0],String(o[1]),o[1]!=P[i][1]?jade:paper));
+ /* 아래: 놓을 자리와 옛이야기 */let ly=y0+ph+(H>300?40:36);box(X+8,ly-7,w-16,1,'#735054');ly+=2;const pl='어울리는 자리';text(pl,X+9,ly+1,8,gold,'left');g.font=`bold 8px ${F.t}`;text(t.placement,X+9+g.measureText(pl).width+6,ly+1,8.5,soft,'left');ly+=12;for(const s of wrap(t.lore,w-18,8)){text(s,X+9,ly,8,'#b9b0a8','left');ly+=10.5}}
+/* 야영지 왼쪽 아래에 선 장승: 누르면 도감 */
+function bookBtn(l){const x=l+40,y=H-22-SAFE[2]*.5,p=down=='book'?1:0;ell(x,y-4,24,5,'#2a1530a0');if(DG.ok)DG.pic(g,'ch',1,Math.floor(clock*7)%8,x,y-7+p);wash(x-31,y-3+p,62,16,'#111626f0');text('장승 도감',x,y+5+p,9.5,gold);hit('book',x-34,y-66,68,86)}
 /* ── 설정 ── */
 const VOL=v=>v==1?'보통':v?'작게':'꺼짐',cyc=v=>v==1?.4:v?0:1;
 function setP(){box(0,0,W,H,'#0c1023bb');HIT=[];hit('x',0,0,W,H);const w=228,h=206,x=R(CX-w/2),y=R((H-h)/2),S=Q.S;hit('',x,y,w,h);cut(x,y,w,h,'#141627f7',4);box(x+4,y,w-8,1,'#d8a765');box(x+4,y+h-1,w-8,1,'#d8a765');serif('환경 설정',CX,y+20,14,gold);for(let i=-4;i<=4;i++){box(x+w-19+i,y+18+i,2,2,paper);box(x+w-19-i,y+18+i,2,2,paper)}hit('x',x+w-36,y,36,38);
@@ -79,19 +101,20 @@ function setP(){box(0,0,W,H,'#0c1023bb');HIT=[];hit('x',0,0,W,H);const w=228,h=2
 /* ── 누르기 ── */
 const at=(x,y)=>{for(let i=HIT.length-1;i>=0;i--){const[k,a,b,w,h]=HIT[i];if(x>=a&&x<a+w&&y>=b&&y<b+h)return k}return null};
 function act(k){const S=Q.S;if(!k)return;
+ if(pop=='book'){if(k=='x')pop='';else if(k=='pic')bt=clock;else if(k[0]=='b'){bk=+k.slice(1);bl=1;const q=DG.seq(DG.ks[bk]).reduce((a,b)=>a+b[1],0);bt=clock-q-1.6}else if(k[0]=='l'){bl=+k[1];bt=clock}else return;sfx('put');return}
  if(pop){if(k=='x')pop='';else if(k=='snd'){S.snd=cyc(S.snd);sfx('sword')}else if(k=='bgm')S.bgm=cyc(S.bgm??1);else if(k=='fx')S.nofx=S.nofx?0:1;else if(k=='fs')fsToggle();else if(k=='title'){pop='';scene='title'}else if(k=='more'){pop='';V2D.menu();return}else return;sfx('put');save();return}
- if(k=='go'){scene='home';clock=0;tip=null;sfx('put')}else if(k=='set'){pop='set';sfx('put')}else if(k=='prev'||k=='next'){sel=Math.max(0,Math.min(top(),sel+(k=='next'?1:-1)));sfx('put')}
+ if(k=='go'){scene='home';clock=0;tip=null;sfx('put')}else if(k=='set'){pop='set';sfx('put')}else if(k=='book'){pop='book';bl=1;bt=clock;sfx('put')}else if(k=='prev'||k=='next'){sel=Math.max(0,Math.min(top(),sel+(k=='next'?1:-1)));sfx('put')}
  else if(k=='fight'){sfx('great');wmSel(sel);$('ydgo').click();sync()}
  else if(k=='fire'){flare=clock;tip={s:'타닥타닥',x:CX,y:FY()+16,t:clock}}else if(k=='car'){bless=clock;tip={s:'당근 수호물',x:CX,y:FY()-50,t:clock,c:teal}}
  else if(k[0]=='h'){const id=+k.slice(1),s=SEAT.find(q=>q[0]===id);tip={id,s:`${'자축인묘진사오미신유술해'[id]}  ${NAME[id]} · ${REST[id]}`,x:CX+s[1],y:FY()+s[2]+10,t:clock}}}
 /* ── 켜고 끄기 ── */
 let SAFE=[0,0,0,0];
 function size(){const w=innerWidth,h=innerHeight,u=Math.min(h/270,w/440),d=Math.min(3,devicePixelRatio||1);PX=Math.max(2,Math.min(4,Math.ceil(u*d)));W=Math.ceil(w/u);H=Math.ceil(h/u);CX=R(W/2);cv.width=W*PX;cv.height=H*PX;cv.style.width=W*u+'px';cv.style.height=H*u+'px';cv._u=u;BGC=null;const q=getComputedStyle(el);SAFE=['Top','Right','Bottom','Left'].map(k=>(parseFloat(q['padding'+k])||0)/u);g=cv.getContext('2d')}
-function draw(){HIT=[];g.setTransform(PX,0,0,PX,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;if(scene=='title')title();else home();if(pop)setP()}
+function draw(){HIT=[];g.setTransform(PX,0,0,PX,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;if(scene=='title')title();else home();if(pop=='book')book();else if(pop)setP()}
 function tick(n){raf=0;if(!sync())return;if(n-last>=30){clock+=Math.min(.06,(n-last)/1000);last=n;draw()}if(!raf)raf=requestAnimationFrame(tick)}
 function make(){el=document.createElement('div');el.id='camp';el.style.cssText='position:absolute;inset:0;overflow:hidden;background:#10152a;touch-action:none;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;top:0;cursor:pointer';cv.setAttribute('aria-label','십이지신 디펜스 야영지');el.appendChild(cv);$('yard').after(el);el.style.zIndex=getComputedStyle($('yard')).zIndex;
  const P=e=>{const r=cv.getBoundingClientRect();return at((e.clientX-r.left)/cv._u,(e.clientY-r.top)/cv._u)};cv.addEventListener('pointerdown',e=>{down=P(e)||''});cv.addEventListener('pointerup',e=>{const k=P(e),d=down;down='';if(k!=null&&k===d)act(k)});cv.addEventListener('pointercancel',()=>down='');addEventListener('resize',()=>{if(el&&!el.hidden)size()});
- addEventListener('keydown',e=>{if(!el||el.hidden||e.repeat||$('sheet').classList.contains('on'))return;const k=e.key;if(k=='Escape'){if(pop)pop='';else if(scene=='home')scene='title'}else if(k=='Enter'||k==' '){if(!pop)act(scene=='title'?'go':'fight')}else if(scene=='home'&&!pop&&(k=='ArrowLeft'||k=='ArrowRight'))act(k=='ArrowLeft'?'prev':'next');else return;e.preventDefault()});size()}
+ addEventListener('keydown',e=>{if(!el||el.hidden||e.repeat||$('sheet').classList.contains('on'))return;const k=e.key;if(k=='Escape'){if(pop)pop='';else if(scene=='home')scene='title'}else if(k=='Enter'||k==' '){if(!pop)act(scene=='title'?'go':'fight')}else if(pop=='book'&&k.startsWith('Arrow')){if(k=='ArrowLeft'||k=='ArrowRight')act('b'+(bk+(k=='ArrowRight'?1:DG.ks.length-1))%DG.ks.length);else act('l'+Math.max(1,Math.min(3,bl+(k=='ArrowUp'?1:-1))))}else if(scene=='home'&&!pop&&(k=='ArrowLeft'||k=='ArrowRight'))act(k=='ArrowLeft'?'prev':'next');else return;e.preventDefault()});size()}
 /* 마당이 켜져 있고 판이 안 열려 있을 때만 보인다 */
 function sync(){const on=!!(HUBON&&$('yard')&&!KR.on);if(on&&!el)make();if(!el)return 0;if(on==el.hidden||on&&!raf&&!el._r){el.hidden=!on;if(on){el._r=1;size();last=performance.now()}else el._r=0}$('yard').style.visibility=on?'hidden':'';if(on&&!raf)raf=requestAnimationFrame(tick);return on}
 return{sync,open(from){sel=Math.min(END-1,top());if(from!=null)scene='home';tip=null;sync()},get on(){return el&&!el.hidden?1:0},get st(){return{scene,pop,sel,HIT,W,H,u:cv&&cv._u,CX}},act,draw,set scene(v){scene=v},set clock(v){clock=v}}})();
