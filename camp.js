@@ -28,26 +28,17 @@ const STC={k:'#0b0d18',r:'#e8432e',R:'#ff8a70',d:'#a02224',b:'#4f86d8',B:'#a8d0f
 '방어력':['......k......','....kkykk....','.kkkyyyyykkk.','.kyyBBbbbyyk.','.kyBBbbbbnyk.','.kyBbbybbnyk.','.kyBbyyybnyk.','.kybbbybbnyk.','.kyybbbbnyyk.','..kybbbnnyk..','...kyybnyk...','....kkyyk....','......kk.....'],
 '공격속도':['..........kkk','.........kwwk','jj......kwwgk','.......kwwgk.','jjjj..kwwgk..','.....kwwgk...','j.kkkwwgk....','..kykwgk.....','...kykk......','jj.kkyyk.....','..kok.kyk....','.kok...kk....','.kk..........'],
 '피해':['.....kk......','..k..kRk..k..','.kRk.kRk.kRk.','..kRkkRkkRk..','...krrrrrk...','.kkrryyyrrkk.','kRRryyYyyrRRk','.kkrryyyrrkk.','...krrrrrk...','..kRkkRkkRk..','.kRk.kRk.kRk.','..k..kRk..k..','.....kk......'],
-'씹는 피해':['.kkkkkkkkkkk.','krrrrrrrrrrrk','krwwrwwwrwwrk','kkwwkwwwkwwkk','.kwkkkwkkkwk.','.kkddkkkddkk.','.kdddddddddk.','.kkddkkkddkk.','.kwkkkwkkkwk.','kkwwkwwwkwwkk','krwwrwwwrwwrk','krrrrrrrrrrrk','.kkkkkkkkkkk.'],
-'꿰뚫기':['.............','....kkkk.....','...kbbbbk....','...kbbbbk.kk.','...kbbbbk.kyk','kkkkkkkkkkkyy','oooooooooooYy','kkkkkkkkkkkyy','...kbbbbk.kyk','...kbbbbk.kk.','...kbbbbk....','....kkkk.....','.............'],
 '불':['......k......','.....krk.....','.....krrk....','..k.krrrk....','.krkkrrrrk.k.','.krrrryrrkkrk','krrryyyrrrrrk','krryyyyyrrrdk','krryyYyyyrrdk','krryYYYyyrrdk','.kryYYYyyrdk.','..krryyyrdk..','...kkkkkkk...'],
 '옮겨붙기':['...k.........','..krk....k...','..krrk..krk..','.krrrk..krrk.','krryrrkkrrrk.','kryYyrkkryrrk','krYYyrkkryYrk','.krrrk..krrk.','..kkk....kk..','....jj...j...','..jjjjjjjjj..','....jj...j...','.............'],
-'터지기':['........yYy..','.......kYyY..','......kk.y...','.....kk......','...kkkkkk....','..knnnnnnk...','.knwwnnnnnk..','.knwnnnnnnk..','.knnnnnnnnk..','.knnnnnnnnk..','.knnnnnnnnk..','..knnnnnnk...','...kkkkkk....'],
-'돌로 굳힘':['.............','....kkkkk....','..kkwwgggkk..','.kwwggggggGk.','.kwgggggkgGk.','kwgggggkggGGk','kwggkggggggGk','kgggkgggggGGk','kggggkgkgGGGk','.kgggggkgGGk.','.kGGgGGGGGGk.','..kkkkkkkkk..','.............'],
-'굳으면 약함':['.............','..kkkkkkk....','.kwwgggGGk...','.kwgkggGGk...','.kggkggGGk...','.kgggkgGGk...','.kGGGkGGGk...','..kkkkkkk.kk.','.........krrk','........krrrk','......k.krrk.','.....krkrrk..','......kkkk...'],
-'깨질 때 피해':['.k....kk...k.','kwk..kgGk.kgk','kgGk.kGk.kgGk','.kk..kk...kk.','...yy...yy...','kk..yyyyy..kk','kgk.yYYYy.kgk','kGk..yyy..kGk','.k..yy.yy..k.','..kk.....kk..','.kwgk.k.kgGk.','.kgGkkgkkGGk.','..kkkkGkkkk..'],
+'굳힘':['.............','....kkkkk....','..kkwwgggkk..','.kwwggggggGk.','.kwgggggkgGk.','kwgggggkggGGk','kwggkggggggGk','kgggkgggggGGk','kggggkgkgGGGk','.kgggggkgGGk.','.kGGgGGGGGGk.','..kkkkkkkkk..','.............'],
 '마릿수':['.............','...kkkkk.....','..krrrrrk....','..krYrYrk....','..krrrrrkkkk.','..kkrrrkkrrrk','.kkkkkkkrYrYk','krrrrrkkrrrrk','rYrYrk..krrk.','krrrrrk..kk..','.krrrk.......','..kkk........','.............'],
 '기절':['......k......','.....kyk.....','.kkkkkYkkkkk.','.kyyyYYYyyyk.','..kyyYYYyyk..','...kyyyyyk...','...kyykyyk...','..kyyk.kyyk..','..kkk...kkk..','.jj.......jj.','j..jj...jj..j','.....jjj.....','.............'],
-'머금기':['.............','..kkkkkkkkk..','.krrrrrrrrrk.','krrrrrrrrrrrk','krrkkrrrkkrrk','krrrrrrrrrrrk','krRrrrrrrrRrk','krRRrrrrrRRrk','krrkkkkkkkrrk','krrrwkwkwrrrk','.krrrrrrrrrk.','..kkkkkkkkk..','.............'],
 '혼불':['......k......','.....kbk.....','.....kbbk....','....kbbbk....','...kbbBbbk...','..kbbBBbbbk..','..kbBBwBbbk..','.kbbBwwwBbbk.','.kbBwwwwBbbk.','.kbbBwwwBbnk.','..kbbBBBbnk..','...kbbbnnk...','....kkkkk....'],
-'지신 빠르기':['.........j...','........jjj..','.......jjjjj.','.kk......j...','kwwk.....j...','.kwwk....j...','..kwwk.......','...kwwk..k...','....kwwkkyk..','.....kwwkyk..','......kkyyk..','....kkyykkok.','.....kk...kk.'],
-'지신 힘':['......k......','.....kwk.....','.....kwk.....','.....kwgk....','.....kwgk..r.','.....kwgk.rrr','.....kwgkrrrr','.....kwgk..r.','..kkkkwgkkkr.','..kyyyyyyyk..','..kkkkokkkk..','.....kok.....','.....kkk.....'],
-'되살아나기':['.............','..kkk...kkk..','.kjjjk.kjjjk.','.kjGjjkjjGjk.','..kkjjkjjkk..','....kkkkk....','.....kjk.....','.....kjk.....','...kkkjkkk...','..kooooooook.','.kooooooooook','.kkkkkkkkkkk.','.............'],
 '범위':['......k......','.....kyk.....','....kyyyk....','.....kyk.....','..k..kkk..k..','.kykkk.kkkyk.','kyyyk.w.kyyyk','.kykkk.kkkyk.','..k..kkk..k..','.....kyk.....','....kyyyk....','.....kyk.....','......k......'],
 '걸음':['.............','...kkkkk.....','...koook.....','...koook.....','...kyyyk.....','...koook.....','...koookk....','...kooooookk.','jj.kooooooook','...kooooooook','j..kkkkkkkkkk','...kwk...kwk.','...kkk...kkk.'],
 '수호물 피해':['..k..kk..k...','.kjk.kjkkjk..','.kjjkjjkjjk..','..kjjjjjjk...','..kkkkkkkk...','.kwwggkggGk..','.kwggkgggGk..','..kgggkgGk...','..kggkggGk...','...kggkGk....','...kgkgGk....','....kgGk.....','.....kk......'],
 '재사용대기시간':['.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.','..kBw...gBk..','..kBYYYYYBk..','...kBYYYBk...','....kBYBk....','...kB.Y.Bk...','..kBw.Y..Bk..','..kBYYYYYBk..','.kkkkkkkkkkk.','.kyyyyyyyyyk.','.kkkkkkkkkkk.']};
-const STA={"방어": "방어력", "빠르기": "공격속도", "때리는 힘": "피해", "혼불 더 얻기": "혼불"};
+const STA={"방어": "방어력", "빠르기": "공격속도", "때리는 힘": "피해"};
 /* 능력치 줄: 그림과 막대. 줄이 모자라면 두 칸으로 나눈다. 그림을 누르면 이름이 잠깐 뜬다. P는 앞 단계 값 */
 let NM={k:'',t:-9};
 function stats(L,x,y,w,h,P){const two=h/L.length<15,q=two?2:1,n=Math.ceil(L.length/q),rh=Math.min(two?20:23,h/n),cw=(w-(q-1)*8)/q;L.forEach(([a,v,c,s],i)=>{const X=x+(two?i%2:0)*(cw+8),Y=y+rh*((two?i>>1:i)+.5);hit('n'+i,X-2,Y-rh/2,cw+4,rh);stIcon(a,X,Y);if(NM.k==pop+a&&clock-NM.t<1.8)text(a,X+18,Y,cw<76&&a.length>5?7.5:9,gold,'left');else if(v==null)text(s,X+18,Y,9,jade,'left');else gauge(X+18,Y,cw-18,v,P?P[i][1]:null,c,a=='재사용대기시간'?'#6fb4ff':0)});STL=L}
@@ -101,7 +92,7 @@ function coin(x,y){disc(x,y,3,'#0c62d8');disc(x,y,2,'#30c8ff');box(x-1,y-1,2,2,'
 function book(){box(0,0,W,H,'#0c1023e0');HIT=[];hit('',0,0,W,H);const l=SAFE[3]+10,r=W-SAFE[1]-10,k=DG.ks[bk],t=DG.TW[k],h=H>300?272:H-44-SAFE[2]*.5,y0=R(Math.max(36,(H-h)/2+8));
  serif('장승 도감',l+4,y0-16,14,gold,'left');cut(r-26,y0-28,26,22,'#262a3c',3);for(let i=-4;i<=4;i++){box(r-14+i,y0-18+i,2,2,paper);box(r-14-i,y0-18+i,2,2,paper)}hit('x',r-40,y0-36,50,36);
  /* 왼쪽: 네 칸씩 두 줄 */const tw=R(Math.max(46,Math.min(58,(W-40)*.1))),th=R((h-4)/2);DG.ks.forEach((q,i)=>{const x=l+i%4*(tw+3),y=y0+(i>>2)*(th+4),on=i==bk;hit('b'+i,x-1,y-2,tw+3,th+4);cut(x,y,tw,th,on?'#d8a765':'#3a3f56',3);cut(x+1,y+1,tw-2,th-2,on?'#5a2430':'#1b2033',3);g.save();g.beginPath();g.rect(x+1,y+1,tw-2,th-2);g.clip();DG.face(g,q,on?bl:1,R(x+tw/2-24),R(y+(th-18)/2-22));g.restore();
-  const n=q=='gr'?'할아버지':DG.TW[q].name.split(' ').pop();text(n,x+tw/2,y+th-11,n.length>4&&tw<50?7.5:8.5,on?gold:soft)});
+  const n=DG.TW[q].name.split(' ').pop();text(n,x+tw/2,y+th-11,n.length>4&&tw<50?7.5:8.5,on?gold:soft)});
  /* 오른쪽 */const X=l+4*(tw+3)+4,w=r-X,pw=R(Math.min(150,w*.44)),ph=h-(H>300?92:71),tx=X+pw+8,tr=r-10,TW2=tr-tx;cut(X,y0,w,h,'#d8a765',4);cut(X+1,y0+1,w-2,h-2,'#171b2df8',4);
  cut(X+7,y0+7,pw-6,ph-6,'#28344a',3);{const y=y0+7;box(X+9,y+ph-40,pw-10,30,'#33513f');box(X+9,y+ph-40,pw-10,1,'#5b7d52')}
  const[wl,wr]=bkWide(k),py=y0+ph-10,/* 입을 가장 크게 벌린 장면도 안 잘리게. 도트가 고르게 화면 점의 정수배로 */z=Math.max(1,Math.floor(Math.min(2,(ph-24)/bkTall(k),(pw-12)/(wl+wr))*PX))/PX,px=R((X+4+pw/2+(wl-wr)/2*z)*PX)/PX;ell(px,py+2,34,7,'#10182080');g.save();g.beginPath();g.rect(X+8,y0+8,pw-8,ph-8);g.clip();DG.pic(g,k,bl,bkN(k),px,py,z);g.restore();hit('pic',X+7,y0+7,pw-6,ph-6);
