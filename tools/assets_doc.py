@@ -3,13 +3,6 @@
 import json,os,shutil,sys,html,zipfile
 from PIL import Image
 O=sys.argv[1].rstrip('/');L=json.load(open('/tmp/w/assets_out.json'));M=json.load(open('/tmp/w/assets_name.json'));NAME,DESC=M['NAME'],M['DESC']
-# 1. 빛 부채 (게임에서는 코드로 그리는 것을 그림으로 뽑아 둔 것)
-d='01_jisin/05_sa_snake';shutil.copy('art/mini/snake/gaze_fan.png',f'{O}/{d}/fx_gaze_fan.png');im=Image.open(f'{O}/{d}/fx_gaze_fan.png').convert('RGBA');G=[]
-for i in range(24):
-    b=Image.new('RGBA',(352,432),(122,170,92,255));q=im.crop((i%8*176,i//8*216,i%8*176+176,i//8*216+216)).resize((352,432),0);b.alpha_composite(q);G.append(b.convert('RGB').quantize(64,dither=0))
-os.makedirs(f'{O}/{d}/preview',exist_ok=True);G[0].save(f'{O}/{d}/preview/fx_gaze_fan.gif',save_all=True,append_images=G[1:],duration=70,loop=0)
-at=[i for i,x in enumerate(L) if x['folder']==d and x['file']=='skill.png'][0]
-L.insert(at+1,dict(folder=d,owner=NAME[d],file='fx_gaze_fan.png',preview='preview/fx_gaze_fan.gif',title='사안개방 빛 부채',cell=[176,216],pivot=[24,120],columns=8,rows=3,frames=24,frameMs=67,totalMs=1600,loop=False,note='스킬 그림 1.60초부터 겹쳐 그린다. 오른쪽을 볼 때 모습이고, 왼쪽은 뒤집어 쓴다. 게임에서는 코드로 그린다'))
 # 2. 맵 그림과 조각
 P=['pink1','pink2','pink3','young','green','pine','bush','bushf','rock','rocks','stump','log','lamp','pagoda','fence','plot','stone0','stone1','stone2','stone3']
 PK=['분홍 꽃나무 1','분홍 꽃나무 2','분홍 꽃나무 3','어린 나무','푸른 나무','소나무','덤불','꽃 덤불','바위','돌무더기','그루터기','통나무','등불','돌탑','울타리','텃밭','돌당근 (성한 것)','돌당근 (조금 부서짐)','돌당근 (많이 부서짐)','돌당근 (거의 무너짐)']

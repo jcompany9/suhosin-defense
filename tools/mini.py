@@ -343,9 +343,9 @@ if __name__ == '__main__':
                 if y < 66 or abs(x - 32) > 8: c.putpixel((x, y), (0, 0, 0, 0))
         b = c.getbbox(); add(f'jh{i}', c.crop(b), 32 - b[0], 72 - b[1])
     for n in ('rb', 'tg', 'ox', 'dg', 'jn', 'sn', 'hs', 'sh', 'yu', 'ss', 'hg', 'ja'): im = Image.open(f'art/mini/fall/{n}.png').convert('RGBA'); b = im.getbbox(); add(f'fall_{n}', im.crop(b), 24 - b[0], 42 - b[1])  # 쓰러진 자리의 무기 (tools/fall.py)
-    # 뱀(사, 삼지창 무사): art/mini/snake. 대기 64×64 8칸씩 발 (32,55), 나머지 160×128 발 (68,102). po 독방울, du 돌가루, brk 돌 깨짐 (부채꼴 cone.png는 안 쓴다: kr.js gazeG·gazeT가 직접 그린다)
+    # 뱀(사, 백사 권법가): art/mini/snake. 몸은 모두 160×104 여섯 칸씩, 발 (46,66). 공격은 찌르기·장법·파고들기·석화장이 한 시트에 이어진다(time.json의 kicks). du 돌가루, brk 돌 깨짐
     def sn(f, w, h): im = Image.open(f'art/mini/snake/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]
-    for n, f, w, h, px, py in (('sn_idle', 'idle', 64, 64, 32, 55), ('sn_run', 'walk', 160, 128, 68, 102), ('sn_atk', 'attack', 160, 128, 68, 102), ('sn_gz', 'skill', 160, 128, 68, 102), ('po', 'poison', 40, 40, 20, 34), ('du', 'dust', 40, 40, 20, 34), ('brk', 'break', 64, 64, 32, 52)):
+    for n, f, w, h, px, py in (('sn_idle', 'idle', 160, 104, 46, 66), ('sn_run', 'walk', 160, 104, 46, 66), ('sn_atk', 'attack', 160, 104, 46, 66), ('du', 'dust', 40, 40, 20, 34), ('brk', 'break', 64, 64, 32, 52)):
         for i, c in enumerate(sn(f, w, h)): b = c.getbbox() or (px, py, px + 1, py + 1); add(f'{n}{i}', c.crop(b), px - b[0], py - b[1])
     # 말(오, 월도 무사): art/mini/horse. 대기 64×64 발 (32,55), 이동·횡베기 160×128 발 (68,102). 귀월일섬 가로 256×128 (68,102), 위 128×256 (64,192), 아래 (64,72). 돌진 120칸이 그림에 들어 있다. oh 맞은 자리
     def hs(f, w, h): im = Image.open(f'art/mini/horse/{f}.png').convert('RGBA'); return [im.crop((x, y, x + w, y + h)) for y in range(0, im.height, h) for x in range(0, im.width, w)]

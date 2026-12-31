@@ -47,9 +47,15 @@ def main():
     # 용: 공중에 뜬 뇌명금(guitar.png, 공격 28번 장)을 머리 쪽부터 거꾸로 박는다. 살짝 비스듬한 그대로 쓴다
     c = Image.open('art/mini/jin/guitar.png').convert('RGBA')
     o, d = done('jn', [(c, 24 - c.width // 2, 7)]); b = [x for x in range(48) if o.getpixel((x, 41))[3]]; dirt(o, d, (b[0] + b[-1]) // 2, 7); R.append(save(o, 'jn'))
-    # 뱀: 삼지창은 자루를 땅에 박고 날이 위로. 자루는 이어 그린다
-    c = Image.open('art/mini/snake/trident.png').convert('RGBA'); h = Image.new('RGBA', (c.width, c.height + 15)); d = ImageDraw.Draw(h); m = c.width // 2; d.rectangle((m - 2, c.height - 3, m + 2, h.height), fill=K); d.rectangle((m - 1, c.height - 3, m + 1, h.height), fill=(180, 111, 57, 255)); d.line((m + 1, c.height - 3, m + 1, h.height), fill=(134, 71, 45, 255)); h.alpha_composite(c, (0, 0))
-    o, d = done('sn', [(h, 24 - m, 2)]); dirt(o, d, 24, 7); R.append(save(o, 'sn'))
+    # 뱀: 수련용 말뚝에 묶인 빨간 머리띠 (대기 첫 장에서 머리띠만 떼어 온다)
+    h = Image.new('RGBA', (26, 40)); d = ImageDraw.Draw(h); d.rectangle((9, 0, 16, 39), fill=K); d.rectangle((10, 1, 15, 39), fill=(180, 111, 57, 255)); d.line((10, 1, 10, 39), fill=(225, 152, 86, 255)); d.line((15, 1, 15, 39), fill=(134, 71, 45, 255)); d.line((11, 1, 14, 1), fill=(255, 224, 160, 255))
+    t = cell('snake/idle', 0, 160, 104, 6); b = Image.new('RGBA', (44, 44)); b.alpha_composite(h, (5, 9))
+    for y in range(36, 48):
+        for x in range(28, 55):
+            c = t.getpixel((x, y)); red = c[3] and c[0] > 80 and c[1] < 90 and c[2] < 90 and c[0] > c[1] * 1.7
+            if c[3] and (red and x < 47 or x < 39): b.putpixel((x - 24, y - 24), c)
+    d = ImageDraw.Draw(b); d.rectangle((13, 15, 22, 21), fill=K); d.rectangle((14, 16, 21, 20), fill=(197, 45, 43, 255)); d.line((14, 16, 21, 16), fill=(232, 56, 52, 255)); d.line((14, 20, 21, 20), fill=(132, 32, 48, 255))
+    o, d = done('sn', [(b, 6, 2)]); dirt(o, d, 24, 7); R.append(save(o, 'sn'))
     # 말: 월도는 대기 첫 장에서 날과 술을 떼고, 자루를 이어 그려 비스듬히 박는다
     t = cell('horse/idle', 0, 64, 64, 8); c = pick(t, lambda x, y: x >= 46 and 24 <= y <= 47); h = Image.new('RGBA', (48, 48)); d = ImageDraw.Draw(h); P = [(round(25 - i * 4 / 20), 22 + i) for i in range(21)]
     for x, y in P: d.line((x - 2, y, x + 2, y), fill=K)
