@@ -32,6 +32,8 @@ PL=['mix','mag','foot']
 def run(jobs,W=6):
   """jobs: dict 목록 → [(이김 별점, 피해 몫)]"""
   R=[None]*len(jobs)
+  # 수호물 강화: UP=3 이면 여섯 가지 모두 3단계, UP=hp:3,gold:1 처럼 골라서도
+  if os.environ.get('UP'):jobs=[{**j,'up':({k:int(v) for k,v in(q.split(':') for q in os.environ['UP'].split(','))} if ':' in os.environ['UP'] else {k:int(os.environ['UP']) for k in('hp','thorn','gold','tot','god','call')})} for j in jobs]
   async def main():
     async with async_playwright() as p:
       b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);it=iter(enumerate(jobs))
