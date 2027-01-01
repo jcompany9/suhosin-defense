@@ -8,4 +8,6 @@ for f, o in (('NotoSerifCJK-Bold', 'serif'), ('NotoSansCJK-Bold', 'sans')):
     p = f'/usr/share/fonts/opentype/noto/{f}.ttc'
     n = next(i for i, x in enumerate(TTCollection(p, lazy=True).fonts) if x['name'].getDebugName(1).endswith('CJK KR') and 'Mono' not in x['name'].getDebugName(1))
     subprocess.run(['pyftsubset', p, f'--font-number={n}', '--text-file=/tmp/camp_font.txt', '--flavor=woff2', '--layout-features=', f'--output-file=art/camp/{o}.woff2'], check=True)
+# 도트 글꼴(둥근모꼴, 누구나 써도 되는 글꼴): 대화창
+subprocess.run(['pyftsubset', 'art/font/DungGeunMo.ttf', '--text-file=/tmp/camp_font.txt', '--flavor=woff2', '--layout-features=', '--output-file=art/camp/dot.woff2'], check=True)
 print(len(T), '자')
