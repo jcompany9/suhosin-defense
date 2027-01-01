@@ -11,13 +11,19 @@ const save=()=>{try{Q.S.m.last=Date.now();localStorage.setItem(KEY,JSON.stringif
 const wmTop=()=>wno(Q.S.m.wmx)-1/* 닿은 마지막 날 (0부터) */,wmDone=wmTop;
 /* ── 별과 수호물 강화 ── (2027-01-02, 사용자) 별은 날마다 가장 많이 딴 수만 남는다(m.st). 강화는 별로 사고 그 장에서만 통한다(m.up[장]).
    N 이름, D 설명, V 단계마다의 값, 값은 UPC. 다른 장이 생기면 chOf만 맞추면 된다 */
-const UPC=[1,2,4],UPG=[
+const UPC=[1,2,4],UPG=[/* 야영지에서 이 차례로 시계처럼 놓인다. T는 값 대신 보일 글 */
  {k:'hp',N:'단단한 껍질',D:['돌당근 체력','+'],V:[15,30,50]},
  {k:'thorn',N:'돌가시',D:['돌당근을 때린 적에게 피해',''],V:[1,2,3]},
+ {k:'root',N:'마지막 뿌리',D:['당근 체력 30%에서 모든 적 묶기','','초'],V:[4,6,8]},
+ {k:'heal',N:'되찾는 숨',D:['웨이브마다 당근 체력 회복','+'],V:[3,5,8]},
  {k:'gold',N:'모인 혼불',D:['시작 혼불','+'],V:[40,80,130]},
+ {k:'early',N:'이른 싸움',D:['웨이브를 일찍 부르면 혼불','','배'],V:[1.5,2,3]},
+ {k:'first',N:'첫 장승',D:['처음 세우는 장승 값','-','%'],V:[.4,.7,1],T:{3:'공짜'}},
  {k:'tot',N:'장승의 기운',D:['장승 공격력','+','%'],V:[.05,.1,.15]},
  {k:'god',N:'지신의 기운',D:['지신 공격력과 체력','+','%'],V:[.05,.1,.15]},
- {k:'call',N:'빠른 부름',D:['교체와 다시 일어나는 시간','-','%'],V:[.1,.2,.3]}],
+ {k:'cd',N:'빠른 비기',D:['지신 비기 재사용 대기시간','-','%'],V:[.05,.1,.15]},
+ {k:'call',N:'빠른 부름',D:['교체와 다시 일어나는 시간','-','%'],V:[.1,.2,.3]},
+ {k:'boss',N:'두목 사냥',D:['두목에게 주는 피해','+','%'],V:[.08,.16,.25]}],
  chOf=n=>1/* 열두 날이 한 장. 지금은 1장뿐 */,upBox=(c=1)=>{const m=Q.S.m;m.up=m.up||{};return m.up[c]=m.up[c]||{}},upLv=(k,c)=>Math.min(3,upBox(c)[k]|0),upV=(k,n)=>{const l=upLv(k,chOf(n));return l?UPG.find(u=>u.k==k).V[l-1]:0},
  stBox=()=>{const m=Q.S.m;if(!m.st){/* 별을 안 적던 때에 깬 날은 하나로 친다 */m.st={};for(let i=1;i<wno(m.wmx);i++)m.st[i]=1}return m.st},starOf=n=>stBox()[n]|0,starWin=(n,s)=>{const b=stBox();b[n]=Math.max(b[n]|0,s)},
  starAll=(c=1)=>Object.keys(stBox()).reduce((a,n)=>a+(chOf(+n)==c?stBox()[n]|0:0),0),starUsed=(c=1)=>UPG.reduce((a,u)=>{for(let i=0;i<upLv(u.k,c);i++)a+=UPC[i];return a},0),starLeft=c=>starAll(c)-starUsed(c),
