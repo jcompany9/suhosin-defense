@@ -22,7 +22,7 @@ const UPC=[1,2,4],UPG=[/* 야영지에서 이 차례로 시계처럼 놓인다. 
  {k:'tot',N:'장승의 기운',D:['장승 공격력','+','%'],V:[.05,.1,.15]},
  {k:'god',N:'지신의 기운',D:['지신 공격력과 체력','+','%'],V:[.05,.1,.15]},
  {k:'cd',N:'빠른 비기',D:['지신 비기 재사용 대기시간','-','%'],V:[.05,.1,.15]},
- {k:'call',N:'빠른 부름',D:['교체와 다시 일어나는 시간','-','%'],V:[.1,.2,.3]},
+ {k:'call',N:'빠른 부름',D:['쓰러진 지신이 일어나는 시간','-','%'],V:[.2,.35,.5]},
  {k:'boss',N:'두목 사냥',D:['두목에게 주는 피해','+','%'],V:[.08,.16,.25]}],
  chOf=n=>1/* 열두 날이 한 장. 지금은 1장뿐 */,upBox=(c=1)=>{const m=Q.S.m;m.up=m.up||{};return m.up[c]=m.up[c]||{}},upLv=(k,c)=>Math.min(3,upBox(c)[k]|0),upV=(k,n)=>{const l=upLv(k,chOf(n));return l?UPG.find(u=>u.k==k).V[l-1]:0},
  stBox=()=>{const m=Q.S.m;if(!m.st){/* 별을 안 적던 때에 깬 날은 하나로 친다 */m.st={};for(let i=1;i<wno(m.wmx);i++)m.st[i]=1}return m.st},starOf=n=>stBox()[n]|0,starWin=(n,s)=>{const b=stBox();b[n]=Math.max(b[n]|0,s)},

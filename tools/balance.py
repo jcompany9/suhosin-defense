@@ -56,7 +56,7 @@ if sys.argv[1]=='pair':
     J=[]
     for n in H0:
       for i in range(N):
-        a,b,c3=random.sample(range(12),3);x=X[n]+random.uniform(-.06,.06);J.append(dict(n=n,z=a,z2=b,z3=c3,p=PL[i%3],h=[.62,.75][i%2],o=dict(hp=H0[n]*math.exp(x)),**M['노려'],_x=x))
+        a,b,c3,c4=random.sample(range(12),4);x=X[n]+random.uniform(-.06,.06);J.append(dict(n=n,z=a,z2=b,z3=c3,z4=c4,p=PL[i%3],h=[.62,.75][i%2],o=dict(hp=H0[n]*math.exp(x)),**M['노려'],_x=x))
     for j,r in zip(J,run(J)):D[j['n']].append((j['_x'],r[0]>0))
     for n in H0:
       # 기울기는 정해 두고(SL) 위치만 맞춘다. 사전값 두 판 몫
@@ -75,7 +75,7 @@ if sys.argv[1]=='pver':
   for n in range(*(map(int,sys.argv[3].split("-")) if len(sys.argv)>3 else (1,11))):
     for a in range(12):
       for m,c in(('노려',Z),('막',2),('안씀',1),('혼자',1)):
-        for r in range(c):J.append(dict(n=n,z=a,p=PL[r%3],h=[.62,.75][r%2],_m=m,**({} if m=='혼자' else dict(zip(('z2','z3'),random.sample([q for q in range(12) if q!=a],2)))),**M['노려' if m=='혼자' else m]))
+        for r in range(c):J.append(dict(n=n,z=a,p=PL[r%3],h=[.62,.75][r%2],_m=m,**({} if m=='혼자' else dict(zip(('z2','z3','z4'),random.sample([q for q in range(12) if q!=a],3)))),**M['노려' if m=='혼자' else m]))
   random.shuffle(J);R=run(J);W=lambda f:(lambda L:f"{sum(L)*100//max(1,len(L))}%")([r[0]>0 for j,r in zip(J,R) if f(j)])
   for m in('노려','막','안씀','혼자'):print(m,' '.join(f"1-{n}:{W(lambda j:j['n']==n and j['_m']==m)}" for n in range(1,11)),'전체',W(lambda j:j['_m']==m))
   print('지신(어느 쪽으로든 낀 판)',' '.join(f"{NN[a]}{W(lambda j:j['_m']=='노려' and a in(j['z'],j['z2']))}" for a in range(12)));sys.exit()
