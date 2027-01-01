@@ -49,7 +49,7 @@ if sys.argv[1]=='pair':
   # 지신 둘(교대)로 판마다 이길 확률을 맞춘다. 적 체력에 곱할 값을 찾는다: pair 목표(.6) 되풀이 판수 → /tmp/w/hp_out.json
   import math,random
   # 날마다 목표 승률(사용자: 쉬웠다가 어려웠다가). pair curve 로 쓴다
-  CV={1:.9,2:.8,3:.7,4:.6,5:.45,6:.75,7:.65,8:.55,9:.5,10:.35};GS=sys.argv[2];G=.6 if GS=='curve' else float(GS);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))[str(n)]['hp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
+  CV={1:.9,2:.8,3:.7,4:.45,5:.6,6:.75,7:.65,8:.55,9:.5,10:.35};GS=sys.argv[2];G=.6 if GS=='curve' else float(GS);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))[str(n)]['hp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
   for it in range(IT):
     J=[]
     for n in H0:
