@@ -1,10 +1,10 @@
 """승률 맞추기와 재기. 피해를 어디서 줬는지 세는 시험용 빌드를 /tmp/w/tb에 따로 만든다. 놀이 손은 tools/balance_play.js
 맞추기: python3 -B tools/balance.py fit 지신번호,번호 되풀이 판수 [판,판]  → /tmp/w/kh_out.json, 그 값을 kr_stage.json의 kh에 옮긴다 (앞 기록 /tmp/w/khd.json은 숫자를 바꾸면 지운다)
-둘이서: python3 -B tools/balance.py pair .6 되풀이 판수 / pver [판수]  (지금 규칙. 아래 ver는 혼자일 때)
+둘이서: python3 -B tools/balance.py pair curve 되풀이 판수 [판,판] (날마다 목표는 CV. 숫자를 주면 모두 같게) / pver [판수]  (지금 규칙. 아래 ver는 혼자일 때)
 재기:   python3 -B tools/balance.py ver  → 노려 쓰기/막 쓰기/안 쓰기/장승 없이 승률과 장승이 준 피해 몫"""
 import sys,os
 os.makedirs('/tmp/w/tb/dist',exist_ok=True)
-for q in('art','hub','node_modules','snd','tools'):
+for q in('art','hub','node_modules','snd','tools','toon'):
   if os.path.exists('/home/claude/suhosin-defense/'+q) and not os.path.exists('/tmp/w/tb/'+q):os.symlink('/home/claude/suhosin-defense/'+q,'/tmp/w/tb/'+q)
 import re,os,subprocess
 R='/home/claude/suhosin-defense/';T='/tmp/w/tb/'
@@ -48,7 +48,8 @@ def jang(m):
 if sys.argv[1]=='pair':
   # 지신 둘(교대)로 판마다 이길 확률을 맞춘다. 적 체력에 곱할 값을 찾는다: pair 목표(.6) 되풀이 판수 → /tmp/w/hp_out.json
   import math,random
-  G=float(sys.argv[2]);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))[str(n)]['hp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
+  # 날마다 목표 승률(사용자: 쉬웠다가 어려웠다가). pair curve 로 쓴다
+  CV={1:.9,2:.8,3:.7,4:.6,5:.45,6:.75,7:.65,8:.55,9:.5,10:.35};GS=sys.argv[2];G=.6 if GS=='curve' else float(GS);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))[str(n)]['hp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
   for it in range(IT):
     J=[]
     for n in H0:
@@ -62,7 +63,7 @@ if sys.argv[1]=='pair':
         a=(lo+hi)/2;g=sum(w-1/(1+math.exp(-(a-SL*x))) for x,w in D[n])-.15*(a-lg(.75))
         if g>0:lo=a
         else:hi=a
-      X[n]=max(-.7,min(1.2,(a-lg(G))/SL))
+      X[n]=max(-.7,min(1.2,(a-lg(CV[n] if GS=='curve' else G))/SL))
     print(it,{n:round(math.exp(v),2) for n,v in X.items()},'이번 승률',sum(r[0]>0 for r in [])or '',{n:round(sum(w for _,w in D[n][-N:])/N,2) for n in H0},flush=True)
   json.dump({n:round(math.exp(v),3) for n,v in X.items()},open('/tmp/w/hp_out.json','w'));sys.exit()
 if sys.argv[1]=='pver':

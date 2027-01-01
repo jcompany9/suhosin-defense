@@ -18,7 +18,7 @@
 
 ## 만들기 / 확인
 - `npm install` 후 `npm run build` → `dist/index.html`
-- `python3 -B tools/balance.py pver 판수` : 날마다 자동 승률 (목표 60%쯤)
+- `python3 -B tools/balance.py pver 판수` : 날마다 자동 승률 (목표는 날마다 다름: `docs/지금게임.md`의 "난이도는 오르내린다")
 - 화면 글을 새로 쓰면 `python3 -B tools/camp_font.py` (글꼴에 새 글자 넣기)
 
 ## 파일
