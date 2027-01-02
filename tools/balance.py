@@ -1,5 +1,5 @@
 """승률 맞추기와 재기. 피해를 어디서 줬는지 세는 시험용 빌드를 /tmp/w/tb에 따로 만든다. 놀이 손은 tools/balance_play.js
-맞추기: python3 -B tools/balance.py fit 지신번호,번호 되풀이 판수 [판,판]  → /tmp/w/kh_out.json, 그 값을 kr_stage.json의 kh에 옮긴다 (앞 기록 /tmp/w/khd.json은 숫자를 바꾸면 지운다)
+맞추기: python3 -B tools/balance.py fit 지신번호,번호 되풀이 판수 [판,판]  → /tmp/w/kh_out.json, 그 값을 kr_stage.json의 jisinTune에 옮긴다 (앞 기록 /tmp/w/khd.json은 숫자를 바꾸면 지운다)
 둘이서: python3 -B tools/balance.py pair curve 되풀이 판수 [판,판] (날마다 목표는 CV. 숫자를 주면 모두 같게) / pver [판수]  (지금 규칙. 아래 ver는 혼자일 때)
 재기:   python3 -B tools/balance.py ver  → 노려 쓰기/막 쓰기/안 쓰기/장승 없이 승률과 장승이 준 피해 몫"""
 import sys,os
@@ -21,7 +21,7 @@ for i,l in enumerate(ls):
         out+=l[pos:m.start()]+f"(DS.s={tag},hit)(";pos=m.end()
     ls[i]=out+l[pos:]
 s='\n'.join(ls);a="function hit(e,a,mg,q){"
-s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{DAYN,","return{DS,DAYN,")
+s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{set slow","return{DS,set slow").replace("return{get gfx","return{DS,get gfx")
 open(T+'kr.js','w').write(s);print(subprocess.run('npm run build 2>&1 | grep "완성\\|rror"',shell=True,cwd=T,capture_output=True,text=True).stdout)
 
 import asyncio,json,time
@@ -51,7 +51,7 @@ if sys.argv[1]=='pair':
   # 지신 둘(교대)로 판마다 이길 확률을 맞춘다. 적 체력에 곱할 값을 찾는다: pair 목표(.6) 되풀이 판수 → /tmp/w/hp_out.json
   import math,random
   # 날마다 목표 승률(사용자: 쉬웠다가 어려웠다가). pair curve 로 쓴다
-  CV={1:.9,2:.8,3:.7,4:.45,5:.6,6:.75,7:.65,8:.55,9:.5,10:.35};GS=sys.argv[2];G=.6 if GS=='curve' else float(GS);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))[str(n)]['hp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
+  CV={1:.9,2:.8,3:.7,4:.45,5:.6,6:.75,7:.65,8:.55,9:.5,10:.35};GS=sys.argv[2];G=.6 if GS=='curve' else float(GS);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))['days'][str(n)]['enemyHp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
   for it in range(IT):
     J=[]
     for n in H0:
