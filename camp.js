@@ -80,8 +80,8 @@ function home(){back(IB,.3);petals(30);const fy=FY();shrine(fy);const L=SEAT.sli
  if(tip&&clock-tip.t<2){const w=g.font&&(g.font=`bold 9px ${F.t}`,g.measureText(tip.s).width)+18,x=Math.max(w/2+4,Math.min(W-w/2-4,tip.x));wash(x-w/2,tip.y-8,w,16,'#0f1b2af1');text(tip.s,x,tip.y,9,tip.c||gold)}
  if(pop&&pop!='set')return;const n=KR.STG[sel+1],p=g.createLinearGradient(0,H-62,0,H);p.addColorStop(0,'#10142300');p.addColorStop(1,'#101423e8');g.fillStyle=p;g.fillRect(0,H-62,W,62);
  const l=SAFE[3],r=W-SAFE[1];wash(l+10,10,102,26,'#111626e8');stamp(l+15,13,32,20,'제1장',9);serif('춘화산',l+78,23,13);{const t=String(starAll(1));g.font=`bold 11px ${F.t}`;const v=R(g.measureText(t).width)+28;wash(l+118,10,v,26,'#111626e8');star(l+130,23,1);text(t,l+138,23.5,11,gold,'left')}gear(r-24,24);hit('set',r-44,4,40,40);{const w=Math.min(64,(r-206-l-8)/5);[['god','지신 도감'],['book','장승 도감'],['foe','요괴 도감'],['relic','수호물'],['tale','이야기']].forEach(([k,s],i)=>menuBtn(i,k,R(l+8+w*(i+.5)),s,R(w-3)))}
- /* 전투 준비와 판 고르기 */const w=150,x=r-w-26,y=H-52-SAFE[2]*.5;redBtn('fight',x,y,w,42,'전투 준비',`${KR.DAYN[sel+1]}  ${n&&n.day?n.day.t.split(' · ')[1]:''}`);
- if(sel>0)arr('prev',x-15,y+20,-1);if(sel<top())arr('next',x+w+13,y+20,1);/* 그날 딴 별 셋 */{const n=starOf(sel+1),a=x+w/2;cut(R(a-24),y-9,48,14,'#141628f2',3);for(let i=0;i<3;i++)star(a+(i-1)*14,y-1.5,i<n)}}
+ /* 전투 준비와 판 고르기 */const w=150,x=r-w-26,y=H-52-SAFE[2]*.5;redBtn('fight',x,y,w,42,'전투 시작',`${KR.DAYN[sel+1]}  ${n&&n.day?n.day.t.split(' · ')[1]:''}`);
+ if(sel>0)arr('prev',x-15,y+20,-1);if(sel<top())arr('next',x+w+13,y+20,1);/* 편성: 첫째 날은 정해져 있어 안 보인다 */if(sel>0){const bw=66,X=x+w-bw,Y=y-44,p=down=='team'?1:0;hit('team',X-4,Y-5,bw+8,36);cut(X,Y+p,bw,26,'#d8a765',4);cut(X+1,Y+1+p,bw-2,24,'#1b2033',4);serif('편성',X+bw/2,Y+13+p,13,gold);if(KR.newJ(sel+1)){/* 그날 새로 열리는 장승을 아직 안 봤으면 */disc(X+bw-3,Y+2,4,'#171b2d');disc(X+bw-3,Y+2,3,'#e8432e')}}/* 그날 딴 별 셋 */{const n=starOf(sel+1),a=x+w/2;cut(R(a-24),y-9,48,14,'#141628f2',3);for(let i=0;i<3;i++)star(a+(i-1)*14,y-1.5,i<n)}}
 function arr(k,x,y,d){hit(k,x-13,y-20,26,42);disc(x,y,10,down==k?'#8e202a':'#141628ed');for(let i=-4;i<=4;i++)box(x+d*(2-Math.abs(i))-1,y+i,2,1,gold)}
 /* ── 장승 도감 ── 글과 숫자는 모두 jangseung.json 에서 읽는다(kr.js dogam). 왼쪽 여덟 칸, 오른쪽 큰 그림과 설명 */
 let bk=0,bl=1,bt=0;const DG=KR.dogam;
@@ -192,7 +192,7 @@ function act(k){const S=Q.S;if(!k)return;
  if(pop=='book'){if(k=='x')pop='';else if(k=='pic')bt=clock;else if(k[0]=='b'){bk=+k.slice(1);bl=1;const q=DG.seq(DG.ks[bk]).reduce((a,b)=>a+b[1],0);bt=clock-q-1.6}else if(k[0]=='l'){bl=+k[1];bt=clock}else return;sfx('put');return}
  if(pop){if(k=='x')pop='';else if(k=='snd'){S.snd=cyc(S.snd);sfx('sword')}else if(k=='bgm')S.bgm=cyc(S.bgm??1);else if(k=='fx')S.nofx=S.nofx?0:1;else if(k=='fs')fsToggle();else if(k=='title'){pop='';scene='title'}else return;sfx('put');save();return}
  if(k=='go'){scene='home';clock=0;tip=null;sfx('put')}else if(k=='set'){pop='set';sfx('put')}else if(k=='relic'||k=='tale'){pop=k;ur=-9;sfx('put')}else if(k=='god'||k=='foe'){cOpen(k);sfx('put')}else if(k=='book'){pop='book';bl=1;bt=clock;sfx('put')}else if(k=='prev'||k=='next'){sel=Math.max(0,Math.min(top(),sel+(k=='next'?1:-1)));sfx('put')}
- else if(k=='fight'){sfx('great');KR.open(sel+1);sync()}
+ else if(k=='fight'){sfx('great');KR.open(sel+1);if(KR.pk!=null)KR.pkGo();sync()}else if(k=='team'){/* 편성 창: 닫으면 야영지로 돌아온다 */sfx('put');KR.open(sel+1);sync()}
  else if(k=='fire'){flare=clock;tip={s:'타닥타닥',x:CX,y:FY()+16,t:clock}}else if(k=='car'){bless=clock;tip={s:'당근 수호물',x:CX,y:FY()-50,t:clock,c:teal}}
  else if(k[0]=='h'){/* 지신을 누르면 그 지신의 도감 */cOpen('god',+k.slice(1));sfx('put')}}
 /* ── 켜고 끄기 ── */
