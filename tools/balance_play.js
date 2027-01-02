@@ -4,7 +4,7 @@
  const pri={mix:['ji','ch','bm','ro','ji','bs','ch','gr','mb'],mag:['ji','ji','ch','ji','bm','ji','ch'],foot:['ro','ch','ji','ro','bs','ch','ji'],...(P.pri?{[P.p]:P.pri}:{})/* 세우는 차례를 직접 줄 때 */}[P.p].filter(k=>kit.includes(k));
  const O=[];const m=PL.length;/* 두 개 짓고 키우고, 또 짓고 */let a=0;const put=()=>{if(a<m){O.push([PL[a],pri[a%pri.length]]);a++}};put();put();O.push([PL[0]]);put();O.push([PL[1]]);put();O.push([PL[0]]);O.push([PL[2]]);put();O.push([PL[1]]);O.push([PL[3]]);put();O.push([PL[2]]);while(a<m)put();for(const l of[1,2])for(let i=0;i<m;i++)O.push([PL[i]]);
  let ui=0,f=0,log=[],lw=0,stall=0;const at=i=>S().tw.find(t=>t.i==i);
- const mid=RT.length>1?(K.map.plaza?LEN-100*(P.h>.7?.6:1.6):Math.max(LEN*(P.h||.62),K.MG+15)):LEN*(P.h||.62),ML=RT[0]*5+2;let hp=0;const ST=K.STG[n];F().forEach((i,k)=>{const q=K.at(K.nf>1&&!P.one/* one: 모두 첫 길에 */?RT[k%RT.length]*5+2:ML,K.nf>1?LEN-130:mid);K.heroGo(q[0]+(i==0||i==3?20:0),q[1]+(i==0||i==3?30:0),i)});
+ const mid=RT.length>1?(K.map.plaza?LEN-100*(P.h>.7?.6:1.6):Math.max(LEN*(P.h||.62),K.MG+15)):LEN*(P.h||.62),ML=RT[0]*5+2;let hp=0;const ST=K.STG[n];F().forEach((i,k)=>{const q=K.at(K.nf>1&&!P.one/* one: 모두 첫 길에 */?RT[k%RT.length]*5+2:ML,P.pos?LEN*P.pos/* pos: 길의 이만큼 온 자리(0~1) */:K.nf>1?LEN-130:mid);K.heroGo(q[0]+(i==0||i==3?20:0),q[1]+(i==0||i==3?30:0),i)});
  while(!S().over&&f<30*1100){f++;K.step(1/30);const Z=S();Z.fx=[];Z.pt=[];if(f%10)continue;
   while(!P.nt&&ui<O.length){const[i,k]=O[ui],t=at(i);if(t&&t.l>=3||!t&&!k){ui++;continue}const c=t?K.cost(t.k,t.l):K.cost(k,0);if(Z.gold<c)break;K.build(i,k);ui++}
   if(Z.nx&&!Z.w&&f>60)K.callWave();if(Z.w!=lw){lw=Z.w;log.push(Z.life)}
