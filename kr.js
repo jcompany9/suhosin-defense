@@ -102,9 +102,10 @@ function mapPx(){const M=mapC();if(!M)return 0;const c=document.createElement('c
 /* 스킬을 처음 쓸 때 멈칫하지 않게, 무거운 준비를 미리 한 장면에 하나씩 해 둔다: 바닥 색 읽기, 벼락 그림 14벌 */
 const warm=()=>{if(!MPX)mapPx();else if(!BLTS||BLTS.length<14)bolts0(1)};
 function quake(x,y,R,den,H){if(!MPX&&!mapPx())return;
- const C=[],X=Math.round(x*MK),Y=Math.round(y*MK),r=R*MK,W=MPX.width,p=MPX.data,k=(q,m)=>`rgb(${Math.min(255,p[q]*m)|0},${Math.min(255,p[q+1]*m)|0},${Math.min(255,p[q+2]*m)|0})`;if(SLOW)den*=.5;
+ const C=[],X=Math.round(x*MK),Y=Math.round(y*MK),r=R*MK,W=MPX.width,p=MPX.data,k=(q,m)=>(255<<24|Math.min(255,p[q+2]*m)<<16|Math.min(255,p[q+1]*m)<<8|Math.min(255,p[q]*m))>>>0/* 점 하나의 빛깔(파초빨 차례) */;if(SLOW)den*=.5;
  const PL=KRMAP.plot.map(p=>[p[0]*MK,p[1]*MK]);for(let j=-Math.ceil(r*EY/2);j<=r*EY/2;j++)for(let i=-Math.ceil(r/2);i<=r/2;i++){const d=Math.hypot(i*2,j*2/EY)/r;if(d>1||Math.random()>den*(1.25-d))continue;const a=X+i*2,b=Y+j*2;if(PL.some(p=>Math.abs(a-p[0])<24&&Math.abs(b-p[1])<14))continue;const q=((b+MINI.map[1])*W+a+MINI.map[0])*4;if(q<0||a+MINI.map[0]<0||a+MINI.map[0]>=W||q>=p.length)continue;{/* 흙길과 풀밭만. 나무·꽃·돌은 그대로 둔다 */const R=p[q],G=p[q+1],B=p[q+2],road=R>150&&R>G+22&&G>B+22&&G>105,grass=G>R+14&&G>B+22&&G>104&&R>55;if(!road&&!grass)continue}C.push({x:a,y:b,w:d*.1+Math.random()*.13,l:R2(.26,.46),h:H*(1.1-d*.75)*R2(.45,1.1),c:k(q,1.17),s:k(q,.74),k:k(q,.66)})}
- fx('quake',x,y,.72,{C})}
+ if(!C.length)return;/* 네모 수천 개를 하나씩 찍으면 쿵 할 때마다 렉. 작은 그림 한 장에 점으로 써서 한 번에 붙인다 */let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of C){x0=Math.min(x0,c.x);x1=Math.max(x1,c.x+2);y0=Math.min(y0,c.y-Math.ceil(c.h)-2);y1=Math.max(y1,c.y+2)}const cv=mkc(x1-x0,y1-y0),q=cv.getContext('2d',{willReadFrequently:true}),D=q.createImageData(cv.width,cv.height);
+ fx('quake',x,y,.72,{C,x0,y0,cv,cq:q,im:D,P:new Uint32Array(D.data.buffer)})}
 /* ── 때리기 ── */
 const res=(e)=>EN[e.k].big;
 function cc(e,k,d){/* 기절(stn)·석화(pet). 우두머리는 짧게, 풀린 뒤 잠깐은 다시 안 걸리고 걸릴수록 그 시간이 길어진다 */if(e.dead||e.ci>0)return 0;if(res(e))d*=RU.bossCc;e.cn=(e.cn||0)+1;e[k]=d;e.c0=0;e.ci=d+Math.min(RU.ccMax,RU.ccGap+RU.ccGrow*(e.cn-1));return 1}
@@ -496,15 +497,16 @@ let FOGC=null;function wthr(){if(DY.w=='fog'){/* 안개는 흐릿하니 반 크�
   /* 땅에 튀는 물방울 */for(let i=0;i<70;i++){const u=tm*2.3+i*.377,f=u%1,s=Math.floor(u),X=(i*131+s*57)%VW,Y=(i*71+s*83)%VH;if(f>.4)continue;g.globalAlpha=.55;const d=f<.2?1:2;g.fillRect(snap(X-d),snap(Y-d),1,1);g.fillRect(snap(X+d),snap(Y-d),1,1);g.fillRect(snap(X),snap(Y),1,1)}g.globalAlpha=1}
  else if(DY.w=='petal')for(let i=0;i<110;i++){const v=22+i%7*6,X=((i*83.7-tm*v*1.5)%(VW+20)+VW+20)%(VW+20)-10,Y=(i*47.1+tm*v+Math.sin(tm*2+i)*6)%(VH+10),p=Math.floor(tm*6+i)%3;g.fillStyle=['#ffd6e4','#ffb0ca','#fff0f5','#ff94b8'][i%4];g.fillRect(snap(X),snap(Y),p?3:2,p==1?3:2)}}
 function sp(n,x,y,f,fl,dx=0,dy=0,a){const q=MJ[n];if(!q||!IM.mini.width)return;if(SHD){if(n=='plot')return;/* 키 h인 점은 오른쪽으로 h×SUN[0], 아래로 h×SUN[1] */const h=-dy;SG.setTransform(f<0?-1:1,0,-SUN[0],-SUN[1],Math.round(TX+x*MK+dx+h*SUN[0]),Math.round(TY+y*MK+h*SUN[1]));SG.drawImage(dark(),q[0],q[1],q[2],q[3],-q[4],-q[5],q[2],q[3]);return}g.setTransform(f<0?-ML:ML,0,0,ML,Math.round((TX+x*MK+dx)*ML),Math.round((TY+y*MK+dy)*ML));if(a!=null)g.globalAlpha=a;if(fl)g.drawImage(lit(n),-q[4],-q[5]);else g.drawImage(IM.mini,q[0],q[1],q[2],q[3],-q[4],-q[5],q[2],q[3]);g.globalAlpha=1;base()}
+/* 늘 같은 모양(발밑 그늘, 터 테두리)은 한 번만 점으로 찍어 그림으로 두고 붙인다 */const STMP={};function stampC(k,a,b,f){let c=STMP[k];if(c)return c;c=mkc(a*2+1,b*2+1);c.ox=a;c.oy=b;const G=g,M=ML;g=c.getContext('2d');ML=1;g.translate(a,b);f();g=G;ML=M;return STMP[k]=c}
 const bx=(x,y,w,h,c)=>{if(SHD)return;g.fillStyle=c;g.fillRect(snap(x),snap(y),w,h)},
  disc2=(x,y,a,b,c)=>{/* 도트로 채운 납작 원 */if(SHD)return;g.fillStyle=c;x=x*MK;y=y*MK;b=Math.max(1,Math.round(b));for(let j=-b;j<=b;j++){const w=Math.round(a*Math.sqrt(1-(j/(b+.5))**2));g.fillRect(snap(x-w),snap(y+j),w*2,1)}},
  ringP=(x,y,a,b,c,dash)=>{/* 도트로 그린 납작 고리 */if(SHD)return;g.fillStyle=c;x*=MK;y*=MK;const n=Math.ceil(5.2*Math.max(a,b));let u,v;for(let i=0;i<n;i++){const t=i/n*6.2832,X=Math.round(Math.cos(t)*a),Y=Math.round(Math.sin(t)*b);if(X===u&&Y===v)continue;u=X;v=Y;if(dash&&Math.floor(i/5+tm*3)%2)continue;g.fillRect(snap(x+X),snap(y+Y),1,1)}},
- shade=(x,y,r)=>{g.globalAlpha=.24;disc2(x,y,r,Math.max(1,r*.32),'#28304a');g.globalAlpha=1},
+ shade=(x,y,r)=>{if(SHD)return;const c=stampC('s'+r,r+1,Math.ceil(r*.32)+2,()=>disc2(0,0,r,Math.max(1,r*.32),'#28304a'));g.globalAlpha=.24;g.drawImage(c,snap(x*MK)-c.ox,snap(y*MK)-c.oy);g.globalAlpha=1},
  bar=(x,y,dy,w,q,c)=>{const X=x*MK-w/2,Y=y*MK+dy;bx(X-1,Y-1,w+2,3,'#261822');bx(X,Y,w,1,'#6a3a3a');bx(X,Y,Math.max(1,Math.round(w*q)),1,c)},
  range=(x,y,R,c)=>{g.globalAlpha=.16;disc2(x,y,R*MK,R*MK*EY,c);g.globalAlpha=1;ringP(x,y,R*MK,R*MK*EY,c,1);ringP(x,y,R*MK-1,(R*MK-1)*EY,c,1)};
 const DG={0:'757577',1:'262227',2:'617247',3:'617117',4:'557111',5:'747117',6:'347577',7:'711224',8:'757577',9:'757117','+':'027200','-':'007000'};DG[0]='75557';DG[1]='26227';DG[2]='71747';DG[3]='71717';DG[4]='55711';DG[5]='74717';DG[6]='74757';DG[7]='71122';DG[8]='75757';DG[9]='75717';DG['+']='02720';DG['-']='00700';
 function num(s,x,y,dy,c,k=1){/* 도트 숫자 */s=String(s);const X0=x*MK-(s.length*4-1)*k/2,Y0=y*MK+dy;for(const[o,col]of[[1,'#261822'],[0,c]])for(let i=0;i<s.length;i++)for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(+DG[s[i]][r]&(4>>b)){const X=X0+(i*4+b)*k,Y=Y0+r*k;o?bx(X-1,Y-1,k+2,k+2,col):bx(X,Y,k,k,col)}}
-function plotB(x,y,ok){sp('plot',x,y);if(ok){g.globalAlpha=.55+Math.sin(tm*4)*.35;ringP(x,y,23,13,'#fff0a0');g.globalAlpha=1}}
+function plotB(x,y,ok){sp('plot',x,y);if(ok){g.globalAlpha=.55+Math.sin(tm*4)*.35;{const c=stampC('plot',25,15,()=>ringP(0,0,23,13,'#fff0a0'));g.drawImage(c,snap(x*MK)-c.ox,snap(y*MK)-c.oy)}g.globalAlpha=1}}
 const tn=(k,l,n)=>MJ[`${k}${l}_${n}`]?`${k}${l}_${n}`:`${k}1_${n}`/* 그 단계 그림이 없으면 1단계 */;
 /* 단계 그림이 없을 때 발밑 장식. 게임과 장승 도감이 같이 쓴다 (bx: 칸 채우는 붓) */
 function decoB(bx,X,Y,l,i){if(l>1)for(const f of[-1,1]){const a=X+f*18,b=Y-1;bx(a-1,b-17,3,19,'#261822');bx(a,b-16,1,17,'#c89058');const w=Math.round(Math.sin(tm*3+f+i));bx(a+(f>0?1:-6)+0,b-17,6,11,'#261822');bx(a+(f>0?1:-5),b-16,4,9+(w>0?1:0),'#fff0cc');bx(a+(f>0?2:-4),b-14,2,1,'#c8302c');bx(a+(f>0?2:-4),b-12,2,1,'#c8302c');bx(a+(f>0?2:-4),b-10,1,1,'#c8302c')}}
@@ -625,7 +627,7 @@ function foeS(e,m,n,T0,X,Y,fy,zy,fly=0){if(e.pet>0)spG(n,e.x,e.y,e.f,0,fy,Math.m
  if(e.zp>0&&!SHD)sp('jk'+Math.floor(tm/.06+e.ph*3)%12,e.x,e.y,1,0,0,zy);
  if(e.stn>0)star(X,Y+T0-3);else if(e.slp>0&&!SHD)zzz(X+4,Y+T0,e.ph);
  if(e.hp<e.mx)bar(e.x,e.y,T0-(e.bn?1:3)-(e.stn>0?6:0),m.big?26:12,e.hp/e.mx,'#ff5a4a')}
-function fxG(f){/* 바닥 효과 */const q=f.t/f.D,x=f.x*MK,y=f.y*MK;if(f.k=='quake'){/* 땅이 작은 도트로 솟았다 가라앉는다. 그 자리 바닥 색을 그대로 떠서 쓴다 */for(const c of f.C){const p=(f.t-c.w)/c.l;if(p<=0||p>=1)continue;const h=Math.round(Math.sin(p*3.1416)*c.h);if(h<1)continue;bx(c.x,c.y,2,2,c.k);bx(c.x,c.y-h+1,2,h,c.s);bx(c.x,c.y-h-1,2,2,c.c)}}
+function fxG(f){/* 바닥 효과 */const q=f.t/f.D,x=f.x*MK,y=f.y*MK;if(f.k=='quake'){/* 땅이 작은 도트로 솟았다 가라앉는다. 그 자리 바닥 색을 그대로 떠서 쓴다 */const P=f.P,W=f.cv.width;P.fill(0);let n=0;for(const c of f.C){const p=(f.t-c.w)/c.l;if(p<=0||p>=1)continue;const h=Math.round(Math.sin(p*3.1416)*c.h);if(h<1)continue;n++;/* 아래부터: 그늘 한 줄, 옆면 h줄, 윗면 두 줄 */let i=(c.y+1-f.y0)*W+c.x-f.x0;P[i]=P[i+1]=c.k;for(let j=0;j<h;j++){i-=W;P[i]=P[i+1]=c.s}for(let j=0;j<2;j++){i-=W;P[i]=P[i+1]=c.c}}if(n){f.cq.putImageData(f.im,0,0);g.drawImage(f.cv,f.x0,f.y0)}}
  else if(f.k=='buff')sp('bfl'+(q<.5?0:1),f.x,f.y);
  else if(f.k=='chomp'){/* 콱! 양옆으로 튀는 짧은 금 */for(const s of[-1,1])for(let i=0;i<3;i++){const X=x+s*(15+q*12),L=Math.round((1-q)*7);bx(X-(s<0?L:0),y+1+(i-1)*(5+q*5),L,1,'#fff6c0')}}
  else if(f.k=='root'){const h=Math.round(Math.sin(Math.min(1,q)*3.14)*11);for(const[i,k]of[[-8,.7],[-4,1],[1,.8],[5,1],[8,.6]]){bx(x+i-1,y-h*k-1,4,h*k+2,'#261822');bx(x+i,y-h*k,2,h*k+1,'#8a5a3a')}}
