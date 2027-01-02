@@ -98,7 +98,7 @@ const SFXL={};const sfx=(k,x,g)=>{const S=Q.S;if(!S.snd||!ac||ac.state!='running
 addEventListener('pointerdown',()=>{try{if(!ac){ac=new (window.AudioContext||webkitAudioContext)();wire();setTimeout(sndPre,50);BGM.on=1/* 첫 터치 뒤부터 배경음 *//* 소리 파일 미리 읽어 두기 (첫 스킬부터 박자 맞게) */}ac.resume().catch(()=>{})}catch{}});
 /* ── 배경음 ── 곡은 bgm/ 폴더에 따로 둔다. 없으면 조용하다. bgm_yard 야영지, bgm_ch1 싸움터, bgm_boss 두목 */
 const BGM={on:0,k:null,a:null,g:null,miss:{},fade:[]};function bgmVol(){return(Q.S.bgm??1)*.5}
-const bgmWant=()=>KR.hush?[]:KR.on?KR.S&&KR.S.es.some(e=>!e.dead&&KR.EN[e.k].big)?['boss','ch1']:['ch1']:['yard'];
+const bgmWant=()=>KR.hush?[]:KR.on&&KR.pk==null?KR.S&&KR.S.es.some(e=>!e.dead&&KR.EN[e.k].big)?['boss','ch1']:['ch1']:['yard'];
 function bgmGain(a){/* 아이폰은 audio.volume이 안 먹어서 소리 길(Web Audio)로 크기를 조절 */if(ac)try{const s=ac.createMediaElementSource(a),g=ac.createGain();g.gain.value=0;s.connect(g);g.connect(ac.destination);return g}catch{}return null}
 function bgmSet(o,v){if(o.g)o.g.gain.value=v;else o.a.volume=Math.max(0,Math.min(1,v))}
 function bgmSwitch(k){/* 곡 바꾸기: 앞 곡은 0.8초 동안 작아지며 멈추고, 새 곡은 1초 동안 커진다 */if(BGM.a){const o={a:BGM.a,g:BGM.g,v:BGM.v||0,t:0};BGM.fade.push(o)}BGM.a=null;BGM.g=null;BGM.k=k;BGM.v=0;if(!k)return;const a=new Audio();a.src='bgm/bgm_'+k+'.mp3';a.loop=true;a.preload='auto';a.onerror=()=>{BGM.miss[k]=1;if(BGM.a==a){BGM.a=null;BGM.k=null}};BGM.a=a;BGM.g=bgmGain(a);bgmSet({a,g:BGM.g},0);a.play().catch(()=>{})}
