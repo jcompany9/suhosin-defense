@@ -3,8 +3,8 @@
 가로 화면 모바일 웹 디펜스 게임(킹덤러쉬식). 결과물은 `dist/index.html` 한 장 (그림·소리 모두 안에 들어감. 배경음 `dist/bgm`과 만화 `dist/toon`만 따로).
 
 ## 먼저 읽을 것
-- `docs/기획서.md` 앞으로 만들 게임 (정한 것 / 안 정한 것 / 하지 않기로 한 것). **"아직 안 정한 것"은 확인받기 전에 만들지 않는다**
-- `docs/지금게임.md` 지금 게임에 들어 있는 규칙과 숫자
+- `docs/기획서.md` 이야기와 앞으로 만들 것 (정한 것 / 안 정한 것 / 하지 않기로 한 것). **"아직 안 정한 것"은 확인받기 전에 만들지 않는다**
+- `docs/지금게임.md` 지금 게임의 규칙 (규칙은 여기 한 곳에만 적는다)
 - `docs/소스규칙.md` 코드·그림·시험·올리기 규칙
 - 규칙이 바뀌면 세 문서도 같이 고친다. 문서끼리 다르면 `docs/`가 맞다
 
@@ -22,7 +22,8 @@
 - 화면 글을 새로 쓰면 `python3 -B tools/camp_font.py` (글꼴에 새 글자 넣기)
 
 ## 파일
+- 숫자와 글: `jisin.json` 지신, `yogoe.json` 요괴, `jangseung.json` 장승, `kr_stage.json` 날. **숫자는 코드에 쓰지 않는다.** `data.js`가 읽어 준다
 - `base.js` 저장·소리·전체 화면. `kr.js` 싸움터. `camp.js` 첫 화면·야영지·도감·이야기. `head.html` 화면 틀
-- `kr_stage.json` 날마다 웨이브·날씨, `kr_maps.json` 길·터, `jangseung.json` 장승, `story.json` 이야기
+- `kr_maps.json` 길·터, `story.json` 이야기
 - `tools/mini.py` 캐릭터 그림 묶음(`hub/mini.png`), `tools/boards.py` 맵 바닥
 - `old/` 예전 게임 보관. 빌드에 안 들어간다. 왜 그렇게 했는지 찾아볼 때만 본다
