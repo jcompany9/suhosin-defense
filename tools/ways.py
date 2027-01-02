@@ -11,7 +11,7 @@ async def main():
       pg=await b.new_page(viewport={'width':844,'height':390});pg.on('pageerror',lambda e:print('ERR',str(e)[:200]))
       await pg.goto('file:///tmp/w/tb/dist/index.html');await pg.wait_for_timeout(2500);await pg.evaluate("__g.Q.S.snd=0;__g.kr.open(0);window.__o=JSON.parse(JSON.stringify(__g.kr.STG))")
       for v,k,i in it:
-        q=dict(C['P'][k]);x=C['V'][v];z=q.pop('z',None);j=dict(n=n,z=i%12 if z is None else z,h=[.62,.75][i%2],**q);o=dict(x.get('o',{}))
+        q=dict(C['P'][k]);x=C['V'][v];z=q.pop('z',None);j=dict(n=n,z=i%12 if z is None else z,**({'z2':(i*5+3+i//12)%12 if (i*5+3+i//12)%12!=i%12 else (i+1)%12} if z is None and n>2 else {}),h=[.62,.75][i%2],**q);o=dict(x.get('o',{}))
         if x.get('w'):o['wv']=x['w']
         await pg.evaluate("n=>{for(const k in __g.kr.STG[n])delete __g.kr.STG[n][k];Object.assign(__g.kr.STG[n],JSON.parse(JSON.stringify(__o[n])))}",n);j['o']=o
         l=(await pg.evaluate(f"(P)=>{{const r=({JS})(P);return r+' | '+__g.kr.S.life}}",j)).split(' | ');R.setdefault((v,k),[]).append((l[2]=='이김',int(float(l[-1])),l[4],l[5],l[6],l[7],l[8]))
