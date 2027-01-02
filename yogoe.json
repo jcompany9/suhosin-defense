@@ -1,5 +1,5 @@
 {
- "_": "요괴 열셋. 숫자와 글은 여기서만 고친다. 차례는 도감에 나오는 차례. id 그림 이름 앞글자, hp 체력, speed 빠르기, armor 막아 내는 비율, damage 한 대(적게~많이), gold 혼불, height 키, bodyRadius 몸 둘레, hitAt 때리기 시작해서 맞기까지 초, attackTime 때리는 동작 길이(없으면 common), walkFrames 걷기 그림 수(없으면 16), walkFps 걷기 빠르기, barTop 체력 막대 높이(도트), dust 쓰러질 때 튀는 색, throw 멀리서 던지기(stay: 이만큼 던질 때까지 다가오지 않는다), wispHp 깨지면 나오는 도깨비불 체력 비율, jumpOver 처음 막히면 뛰어넘는 거리, fly 떠 있어 못 막는다, wisp 불이라 쓰러질 때 다르다, boss 우두머리, blockRadius 막아 설 때 거리, stoneDamage 수호물을 한 대 칠 때 깎는 체력, special 그 요괴만의 기술",
+ "_": "요괴 열셋. 숫자와 글은 여기서만 고친다. 차례는 도감에 나오는 차례. id 그림 이름 앞글자, hp 체력, speed 빠르기, armor 막아 내는 비율, damage 한 대(적게~많이), gold 혼불, height 키, bodyRadius 몸 둘레, hitAt 때리기 시작해서 맞기까지 초, attackTime 때리는 동작 길이(없으면 common), walkFrames 걷기 그림 수(없으면 16), walkFps 걷기 빠르기, walkStep 이만큼(도트) 갈 때마다 걷기 그림 한 장(있으면 walkFps는 도감에서만 쓴다), barTop 체력 막대 높이(도트), dust 쓰러질 때 튀는 색, throw 멀리서 던지기(stay: 이만큼 던질 때까지 다가오지 않는다), wispHp 깨지면 나오는 도깨비불 체력 비율, jumpOver 처음 막히면 뛰어넘는 거리, fly 떠 있어 못 막는다, wisp 불이라 쓰러질 때 다르다, boss 우두머리, blockRadius 막아 설 때 거리, stoneDamage 수호물을 한 대 칠 때 깎는 체력, special 그 요괴만의 기술",
  "common": {"_": "attackTime 때리는 동작 길이(초), stoneMax 수호물에 한꺼번에 달라붙는 수, stoneCooldown 수호물을 치는 사이(초)", "attackTime": 1.2, "stoneMax": 6, "stoneCooldown": 2.4},
  "list": [
   {
@@ -198,6 +198,7 @@
    "hitAt": 0.7,
    "barTop": 66,
    "walkFps": 9,
+   "walkStep": 3,
    "dust": ["#d04a28", "#3a3440", "#f0b040"],
    "special": {
     "_": "망치는 stR 안 모두를 친다. 모루 파쇄: suC초마다 R 안에 동료가 있으면 su초 동안 모루를 깨고(hit초에 맞음) 쇳조각이 동료 n마리에게 날아가 dur초 동안 공격 at배, 걸음 sp배",

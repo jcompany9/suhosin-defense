@@ -6,7 +6,7 @@ const DATA=(()=>{
 /* 이름 바꾸기. '_'로 시작하는 것은 설명이라 뺀다 */
 const ren=(o,m={})=>{const r={};for(const k in o)if(k[0]!='_')r[m[k]||k]=o[k]===true?1:o[k];return r},pick=(o,...no)=>{const r={...o};for(const k of no)delete r[k];return r};
 /* ── 요괴 ── EN[글자] */
-const FN={name:'n',speed:'sp',armor:'ar',damage:'D',gold:'m',height:'h',bodyRadius:'r',hitAt:'A',attackTime:'T',walkFrames:'M',walkFps:'wf',barTop:'top',throw:'sh',wispHp:'pot',jumpOver:'jump',blockRadius:'gd',boss:'big',dust:'c'};
+const FN={name:'n',speed:'sp',armor:'ar',damage:'D',gold:'m',height:'h',bodyRadius:'r',hitAt:'A',attackTime:'T',walkFrames:'M',walkFps:'wf',walkStep:'ws',barTop:'top',throw:'sh',wispHp:'pot',jumpOver:'jump',blockRadius:'gd',boss:'big',dust:'c'};
 const EN={},FTX={},FST={},SP={},SIEGE={n:YOGOE.common.stoneMax,cd:YOGOE.common.stoneCooldown,D:{}};
 for(const o of YOGOE.list){const e=EN[o.id]=ren(pick(o,'id','text','lore','stoneDamage','special'),FN);if(e.sh)e.sh=ren(e.sh,{range:'R',cooldown:'cd',sprite:'k'});FTX[o.id]=o.text;FST[o.id]=o.lore;SIEGE.D[o.id]=o.stoneDamage;if(o.special)SP[o.id]=ren(o.special)}
 /* ── 지신 ── 차례가 곧 지신 번호 */
