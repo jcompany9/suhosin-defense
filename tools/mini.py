@@ -370,5 +370,6 @@ if __name__ == '__main__':
         if x + im.width + 1 > 4096: x = 0; y += rh + 1; rh = 0
         SAME[q] = (x, y); S.paste(im, (x, y)); J[n] = [x, y, im.width, im.height, ax, ay]; x += im.width + 1; rh = max(rh, im.height)
     assert y + rh <= 4000, '그림 묶음이 넘침'
-    S = S.crop((0, 0, 4096, y + rh)); S.save('hub/mini.png'); json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
+    S = S.crop((0, 0, 4096, y + rh)); S.save('hub/mini.png'); S.convert('RGBA').save('hub/mini.webp', lossless=True, quality=100, method=6)  # 게임에는 webp(점 하나도 안 달라지고 크기는 1/3). png는 도구들이 읽는 원본
+    json.dump({'f': J, 'map': [mx, my]}, open('mini.json', 'w'), separators=(',', ':')); print(S.size, len(J))
     t = Image.new('RGBA', S.size, (122, 176, 92, 255)); t.alpha_composite(S); t.convert('RGB').save('/tmp/tw.png')
