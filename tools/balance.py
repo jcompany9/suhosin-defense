@@ -21,7 +21,7 @@ for i,l in enumerate(ls):
         out+=l[pos:m.start()]+f"(DS.s={tag},hit)(";pos=m.end()
     ls[i]=out+l[pos:]
 s='\n'.join(ls);a="function hit(e,a,mg,q){"
-s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{set slow","return{DS,set slow").replace("return{get gfx","return{DS,get gfx")
+s=s.replace(a,"const DS={s:'',m:{}};"+a+"const k=DS.s,h=e.hp;if(!e.dead)DS.m[k]=(DS.m[k]||0)+Math.min(Math.max(0,h),a*(1-(mg?0:EN[e.k].ar)));_hit(e,a,mg,q)}function _hit(e,a,mg,q){").replace("return{set slow","return{DS,set slow").replace("return{set moon(v)","return{DS,set moon(v)")
 open(T+'kr.js','w').write(s);print(subprocess.run('npm run build 2>&1 | grep "완성\\|rror"',shell=True,cwd=T,capture_output=True,text=True).stdout)
 
 import asyncio,json,time
@@ -32,6 +32,7 @@ PL=['mix','mag','foot']
 def run(jobs,W=6):
   """jobs: dict 목록 → [(이김 별점, 피해 몫)]"""
   R=[None]*len(jobs)
+  if os.environ.get('MOON'):jobs=[{**j,'moon':1,'o':{('rh' if k=='hp' else k):v for k,v in j.get('o',{}).items()}} for j in jobs]  # MOON=1: 붉은 달로. pair는 redHp를 맞춘다
   # 수호물 강화: UP=3 이면 열두 가지 모두 3단계, UP=hp:3,gold:1 처럼 골라서도
   if os.environ.get('UP'):jobs=[{**j,'up':({k:int(v) for k,v in(q.split(':') for q in os.environ['UP'].split(','))} if ':' in os.environ['UP'] else {k:int(os.environ['UP']) for k in('hp','thorn','root','heal','gold','early','first','tot','god','cd','call','boss')})} for j in jobs]
   async def main():
@@ -51,7 +52,7 @@ if sys.argv[1]=='pair':
   # 지신 둘(교대)로 판마다 이길 확률을 맞춘다. 적 체력에 곱할 값을 찾는다: pair 목표(.6) 되풀이 판수 → /tmp/w/hp_out.json
   import math,random
   # 날마다 목표 승률(사용자: 쉬웠다가 어려웠다가). pair curve 로 쓴다
-  CV={1:.9,2:.8,3:.7,4:.45,5:.6,6:.75,7:.65,8:.55,9:.5,10:.35};GS=sys.argv[2];G=.6 if GS=='curve' else float(GS);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))['days'][str(n)]['enemyHp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
+  CV={1:.9,2:.8,3:.7,4:.45,5:.6,6:.75,7:.65,8:.55,9:.5,10:.35};GS=sys.argv[2];G=.6 if GS=='curve' else float(GS);IT=int(sys.argv[3]);N=int(sys.argv[4]);H0={n:json.load(open('/home/claude/suhosin-defense/kr_stage.json'))['days'][str(n)]['redHp' if os.environ.get('MOON') else 'enemyHp'] for n in ([int(c) for c in sys.argv[5].split(",")] if len(sys.argv)>5 else range(1,11))};D={n:[] for n in H0};X={n:math.log(1.12) for n in H0};lg=lambda p:math.log(p/(1-p));SL=7
   for it in range(IT):
     J=[]
     for n in H0:

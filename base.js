@@ -26,7 +26,7 @@ const UPC=[1,2,4],UPG=[/* 야영지에서 이 차례로 시계처럼 놓인다. 
  {k:'call',N:'빠른 부름',D:['쓰러진 지신이 일어나는 시간','-','%'],V:[.2,.35,.5]},
  {k:'boss',N:'두목 사냥',D:['두목에게 주는 피해','+','%'],V:[.08,.16,.25]}],
  chOf=n=>1/* 열두 날이 한 장. 지금은 1장뿐 */,upBox=(c=1)=>{const m=Q.S.m;m.up=m.up||{};return m.up[c]=m.up[c]||{}},upLv=(k,c)=>Math.min(3,upBox(c)[k]|0),upV=(k,n)=>{const l=upLv(k,chOf(n));return l?UPG.find(u=>u.k==k).V[l-1]:0},
- stBox=()=>{const m=Q.S.m;if(!m.st){/* 별을 안 적던 때에 깬 날은 하나로 친다 */m.st={};for(let i=1;i<wno(m.wmx);i++)m.st[i]=1}return m.st},starOf=n=>stBox()[n]|0,redOf=n=>(Q.S.m.rs||{})[n]|0/* 빨간 별(0~2). 붉은 달·핏빛 달을 만들면 m.rs에 쌓인다 */,starWin=(n,s)=>{const b=stBox();b[n]=Math.max(b[n]|0,s)},
+ stBox=()=>{const m=Q.S.m;if(!m.st){/* 별을 안 적던 때에 깬 날은 하나로 친다 */m.st={};for(let i=1;i<wno(m.wmx);i++)m.st[i]=1}return m.st},starOf=n=>stBox()[n]|0,redOf=n=>(Q.S.m.rs||{})[n]|0/* 빨간 별(0~2). 1 붉은 달을 깼다 */,redWin=(n,k)=>{const m=Q.S.m;m.rs=m.rs||{};m.rs[n]=Math.max(m.rs[n]|0,k)},starWin=(n,s)=>{const b=stBox();b[n]=Math.max(b[n]|0,s)},
  starAll=(c=1)=>Object.keys(stBox()).reduce((a,n)=>a+(chOf(+n)==c?stBox()[n]|0:0),0),starUsed=(c=1)=>UPG.reduce((a,u)=>{for(let i=0;i<upLv(u.k,c);i++)a+=UPC[i];return a},0),starLeft=c=>starAll(c)-starUsed(c),
  upBuy=(i,c=1)=>{const k=UPG[i].k,l=upLv(k,c);if(l>2||starLeft(c)<UPC[l])return 0;upBox(c)[k]=l+1;return 1},upReset=(c=1)=>{Q.S.m.up[c]={}};
 /* 그날을 처음 이기면 다음 날이 열린다 */const winDay=n=>{if(n>=wno(Q.S.m.wmx)){Q.S.m.wmx=ist(n+1);return n}return null};

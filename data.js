@@ -13,6 +13,7 @@ for(const o of YOGOE.list){const e=EN[o.id]=ren(pick(o,'id','text','lore','stone
 const C=JISIN.common,HN={damage:'D',range:'R',cooldown:'cd',respawn:'rs',reach:'W',halfHeight:'H',targets:'N',armor:'ar',guard:'eg',speed:'sp'},L=JISIN.list,god={},skill={};
 for(const o of L){god[o.id]={...ren(pick(o,'id','name','text','armor','guard','melee','start','tune','skill','summon','saveSlot'),HN),sp:C.walk};skill[o.id]=ren(pick(o.skill,'key','name','text','button'),{damage:'D',range:o.id=='yu'?'range':'R',cooldown:'cd'})}
 /* ── 날 ── */
-const DN={name:'n',goldRate:'m',enemyHp:'hp',bossHp:'bh',enemySpeed:'sp',jisinCount:'nf',jangseungSlots:'slot',jangseung:'kit',waves:'wv',jisinTune:'kh',roads:'rt',sky:'day',plots:'pl',fixedJisin:'fix',prebuilt:'pre',jisin:'us'},SN={label:'t',center:'c',shadow:'sun',shadowAlpha:'sa',groundTint:'gr',allTint:'ac',light:'top',weather:'w',night:'nt'};
+const DN={name:'n',goldRate:'m',enemyHp:'hp',redHp:'rh',bossHp:'bh',enemySpeed:'sp',jisinCount:'nf',jangseungSlots:'slot',jangseung:'kit',waves:'wv',jisinTune:'kh',roads:'rt',sky:'day',plots:'pl',fixedJisin:'fix',prebuilt:'pre',jisin:'us'},SN={label:'t',center:'c',shadow:'sun',shadowAlpha:'sa',groundTint:'gr',allTint:'ac',light:'top',weather:'w',night:'nt'};
 const STG={};for(const n in NAL.days){const d=STG[n]=ren(NAL.days[n],DN);if(d.day)d.day=ren(d.day,SN);if(d.kh)d.kh=L.map(o=>d.kh[o.name])}
-return{EN,FKS:YOGOE.list.map(o=>o.id),FTX,FST,SP,SIEGE,AT:YOGOE.common.attackTime,L,C,god,skill,summon:ren(L.find(o=>o.summon).summon,HN),STG}})();
+/* 붉은 달 */const RED={k:NAL.red.count,day:ren(NAL.red.sky,SN)};
+return{RED,EN,FKS:YOGOE.list.map(o=>o.id),FTX,FST,SP,SIEGE,AT:YOGOE.common.attackTime,L,C,god,skill,summon:ren(L.find(o=>o.summon).summon,HN),STG}})();
