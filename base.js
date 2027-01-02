@@ -8,6 +8,7 @@ const Q=(()=>{const HRL=30,HRN=l=>180+35*l/* 다음 레벨까지 필요한 경�
  /* 한 번도 안 키운 지신은 깬 날 수만큼 채워 준다 */{const[l,x]=lvAt(wno(S.m.wmx)-1);for(let t=0;t<12;t++)if(!S.lv[t]&&!S.m.xp[t]){S.lv[t]=l;S.m.xp[t]=x}}
  return{S,HRL,HRN,lvAt}})();
 const save=()=>{try{Q.S.m.last=Date.now();localStorage.setItem(KEY,JSON.stringify(Q.S))}catch{}};
+/* 처음부터: 소리와 풍경 효과만 남기고 기록을 모두 비운 뒤 다시 연다 */const wipeAll=()=>{const S=Q.S;for(const k in S)if(!['v','snd','bgm','nofx'].includes(k))delete S[k];S.lv=Array(12).fill(0);S.m={wmx:1,xp:Array(12).fill(0)};save();location.reload()};
 const wmTop=()=>wno(Q.S.m.wmx)-1/* 닿은 마지막 날 (0부터) */,wmDone=wmTop;
 /* ── 별과 수호물 강화 ── (2027-01-02, 사용자) 별은 날마다 가장 많이 딴 수만 남는다(m.st). 강화는 별로 사고 그 장에서만 통한다(m.up[장]).
    N 이름, D 설명, V 단계마다의 값, 값은 UPC. 다른 장이 생기면 chOf만 맞추면 된다 */
